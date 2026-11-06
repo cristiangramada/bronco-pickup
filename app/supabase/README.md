@@ -62,11 +62,31 @@ the RPCs re-check confirmation and domain on every call.
    authorized dev project).
 2. **Auth > Hooks**: enable "Before User Created" → Postgres function
    `app_private.hook_before_user_created`.
-3. **Auth > Providers > Email**: confirm email ON, minimum password length 8. Configure the team's
-   free SMTP provider (A01 deployment prerequisite).
+3. **Auth > Providers > Email**: confirm email ON, minimum password length 8 (A09: 8–72).
+   Configure custom SMTP as described in "Hosted email (A10)" below.
 4. **Auth > URL configuration**: site URL and `/auth/callback` redirect URLs for the deployment.
 5. Keep the provider's default rate limits (the local config raises them for tests only).
 6. Never put the secret key in Vercel's `NEXT_PUBLIC_*` variables or any browser code.
+
+## Hosted email (A10)
+
+Resend free tier as custom SMTP, sending from a student-pack domain. Order of steps:
+
+1. Claim a free domain through the GitHub Student Developer Pack (education.github.com/pack).
+2. In Resend, add the domain and create the DNS records it lists (SPF/DKIM) at the registrar.
+   Wait until Resend shows the domain as verified.
+3. Create a Resend API key with sending access only.
+4. Supabase dashboard > **Auth > SMTP settings**: enable custom SMTP with the host, port and
+   username from Resend's SMTP page; the password is the API key. Sender: `no-reply@<domain>`,
+   name "Bronco Pickup".
+5. **Auth > Rate limits**: the email limit starts at 30 per hour after custom SMTP; raise it only
+   if a usability session needs more.
+6. Send confirmation and password-reset emails to at least two real `@cpp.edu` inboxes, and check
+   delivery and spam placement before any demo.
+
+The API key lives only in the Supabase dashboard, never in the repo, `.env` files or Vercel.
+Fallback, if the domain or Resend isn't available: Gmail SMTP with an app password on a new
+team-owned Gmail account.
 
 ## Administrator provisioning (D09)
 
