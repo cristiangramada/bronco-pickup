@@ -54,3 +54,14 @@ Database-layer evidence only. UI integration and the remaining verification stay
 - FR-11: own-membership RLS is in place. The My Games query and page are pending (Stage 8).
 - NFR-06: database/API bypass tests pass for visitor, student, organizer and administrator identities. App-route tests are pending.
 - NFR-07: final-slot race passes at the database level. Cross-view agreement is checked between details, roster and own membership rows; My Games agreement is pending.
+
+---
+
+## Status update — Stage 3, 2026-11-05
+
+Evidence: `app/tests/db/auth-flow.test.ts` (real local Auth + Mailpit), `app/e2e/auth.spec.ts` (production build, real local Auth), unit tests in `app/src/domain/auth-rules.test.ts`, `app/src/application/auth.test.ts`, `app/src/data/auth-gateway.test.ts`. Recorded in `phase-handoffs/stage-03.md`.
+
+- FR-01: implemented and verified locally. Register (exact `@cpp.edu`, A09 8–72 password), email confirmation via `/auth/confirm`, sign-in, sign-out, password reset, safe return paths, and profile bootstrap with retry. Direct Auth API sign-ups with ineligible domains are rejected at the provider boundary. Email confirmation is a format and inbox-control check, not identity verification or SSO. Hosted email delivery (A10) is pending deployment.
+- NFR-06: app-route checks added. Visitors are redirected from every protected route (create, edit, room, My Games, profile, admin); students are denied the administrator page; forged, revoked and removed session cookies are treated as signed out. Feature-level authorization for create/edit/join/leave pages follows in their stages (the database already enforces it).
+- NFR-05: account pages pass axe (no critical/serious violations), including an error state; fields are labelled, errors are announced and focused, and sign-in works by keyboard alone. Manual screen-reader review is still pending (phase 12).
+- NFR-10: coverage for the authentication core: `application/auth.ts` 100%, `domain/auth-rules.ts` 97%, `data/auth-gateway.ts` 85% statements. Server Actions, guards and forms are covered by Playwright, which does not report coverage.

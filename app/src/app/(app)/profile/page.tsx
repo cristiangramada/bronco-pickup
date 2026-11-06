@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { RequireStudent } from "@/components/layout/require-auth";
 import { UnavailableFeature } from "@/components/layout/unavailable";
+import { LoadingBlock } from "@/components/ui/feedback";
 
 export const metadata: Metadata = { title: "Profile" };
 
 export default function ProfilePage() {
   return (
-    <UnavailableFeature eyebrow="Your player card" title="Profile" feature="Student profiles" plannedStage="Stage 4 (requires sign-in from Stage 3)" requirement="FR-02" />
+    <Suspense fallback={<LoadingBlock label="Checking your account…" />}>
+      <RequireStudent returnTo="/profile">
+        <UnavailableFeature eyebrow="Your player card" title="Profile" feature="Profile editing" plannedStage="Stage 4" requirement="FR-02" />
+      </RequireStudent>
+    </Suspense>
   );
 }

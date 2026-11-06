@@ -28,7 +28,7 @@ npm run dev                  # http://localhost:3000
 | `npm run typecheck` | Generate route types, then `tsc --noEmit` |
 | `npm test` | Vitest unit/component tests |
 | `npm run test:coverage` | Unit tests with V8 coverage |
-| `npm run test:e2e` | Playwright (builds and serves on port 3100; run `npx playwright install chromium` once) |
+| `npm run test:e2e` | Playwright (builds and serves on port 3100; run `npx playwright install chromium` once). Needs the local Supabase stack and `.env.local`: the auth tests register, confirm via Mailpit, sign in and out. Test accounts `bp-e2e-*@cpp.edu` are deleted afterwards. |
 | `npm run check` | lint + typecheck + unit tests + build |
 | `npm run db:start` / `db:stop` / `db:status` | Local Supabase stack |
 | `npm run db:reset` | Rebuild the local database from migrations |
@@ -45,7 +45,9 @@ src/
   features/       Feature-specific presentation (preview/ = labeled sample data only)
   application/    Use cases, DTOs, error contract (no React/DB imports)
   domain/         Pure rules: vocabulary, lifecycle (no React/Next/Supabase imports)
-  data/           Supabase adapters (typed client, RPC repositories, error mapping, generated types)
+  data/           Supabase adapters (typed client, cookie-based server client, auth gateway, RPC repositories, error mapping, generated types)
+  server/         Server-only composition root: trusted session helpers (getViewer, requireSignedIn, recovery marker)
+  proxy.ts        Request proxy: refreshes the Supabase session cookies, early redirect for protected routes
   config/         Environment validation: env.public.ts (browser-safe), env.server.ts (server-only)
   lib/            Small pure helpers (campus time, contrast, cn)
 ```
@@ -53,6 +55,14 @@ src/
 Database: `supabase/migrations/` (schema, RLS, RPCs, storage), tests in `tests/db/`.
 
 Rules: pages call application services; domain modules stay framework-free; database access lives only in `src/data/`; the secret key is read only in `server-only` modules and never used for ordinary student requests.
+
+## Accounts (Stage 3, FR-01)
+
+- Pages: `/register`, `/sign-in`, `/forgot-password`, `/reset-password`, `/auth/confirm` (email-link landing page with a confirm button) and `/auth/callback` (PKCE fallback).
+- Forms post to Server Actions in `src/features/auth/actions.ts`; Next.js accepts them only from the same origin. Use cases are in `src/application/auth.ts`, the Supabase adapter in `src/data/auth-gateway.ts`.
+- Who is signed in is decided only on the server (`src/server/session.ts`), by validating the session cookie with Supabase Auth on every request. Protected pages: `/games/new`, `/games/[id]/edit`, `/games/[id]/room`, `/my-games`, `/profile`, and `/admin/reports` (administrators only, role from the profile row).
+- Only addresses ending exactly in `@cpp.edu` can register, and the email must be confirmed before sign-in. This checks the address format and inbox access; it is not official university sign-in.
+- Locally, confirmation and reset emails arrive in Mailpit: http://127.0.0.1:54324.
 
 ## Health checks
 

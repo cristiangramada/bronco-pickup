@@ -1,7 +1,7 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { HeaderAccount, SidebarAccount, ViewerAuthSync } from "./account-area";
 import { BrandLink } from "./brand";
 import { MobileNav, SidebarNav } from "./primary-nav";
 
@@ -9,8 +9,9 @@ import { MobileNav, SidebarNav } from "./primary-nav";
  * Signed-in style application shell from BroncoPickup-UI.html: fixed sidebar on desktop, sticky top
  * bar, and bottom navigation on mobile.
  *
- * Account area: real authentication arrives in Stage 3. Until then the shell honestly shows the
- * visitor state; it never displays a sample identity.
+ * Account area (Stage 3): the static shell prerenders; the session-aware parts stream in behind
+ * <Suspense> with a neutral placeholder, so no identity is ever shown before the server has checked
+ * the session.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -24,7 +25,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarNav />
         </nav>
         <div className="mt-auto border-t border-white/15 px-2 pt-[18px]">
-          <AccountSummary />
+          <Suspense fallback={<AccountPlaceholder />}>
+            <SidebarAccount />
+          </Suspense>
         </div>
       </aside>
 
@@ -37,9 +40,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Icon name="plus" />
               <span className="max-[450px]:sr-only">Create game</span>
             </ButtonLink>
-            <ButtonLink href="/sign-in" variant="secondary" size="sm" className="md:hidden">
-              Sign in
-            </ButtonLink>
+            <div className="md:hidden">
+              <Suspense fallback={<span className="inline-block min-h-11 w-[84px]" aria-hidden />}>
+                <HeaderAccount />
+              </Suspense>
+            </div>
           </div>
         </header>
 
@@ -49,22 +54,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <MobileNav />
+      <Suspense fallback={null}>
+        <ViewerAuthSync />
+      </Suspense>
     </div>
   );
 }
 
-function AccountSummary() {
+function AccountPlaceholder() {
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="grid size-[42px] shrink-0 place-items-center rounded-full bg-white/15" aria-hidden>
-        <Icon name="user" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm font-bold">Not signed in</p>
-        <Link href="/sign-in" className="text-sm text-[#ffd66c] underline-offset-2 hover:underline">
-          Sign in or register
-        </Link>
-      </div>
+    <div className="flex items-center gap-2.5" aria-hidden>
+      <span className="size-[42px] shrink-0 animate-pulse rounded-full bg-white/15" />
+      <span className="h-4 w-28 animate-pulse rounded bg-white/15" />
     </div>
   );
 }

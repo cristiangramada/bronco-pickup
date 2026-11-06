@@ -164,7 +164,9 @@ site_url = "http://localhost:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://127.0.0.1:3000/auth/callback", "http://localhost:3100/auth/callback"]
+# Stage 3: email links go to /auth/confirm (token hash) and /auth/callback (PKCE code); `next` paths are
+# re-checked by the app (safe local paths only). Port 3100 is the Playwright server.
+additional_redirect_urls = ["http://localhost:3000/**", "http://127.0.0.1:3000/**", "http://localhost:3100/**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -250,6 +252,16 @@ otp_expiry = 3600
 # pass = "env(SENDGRID_API_KEY)"
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
+
+# Stage 3: token-hash links to /auth/confirm work on any device (no PKCE verifier needed).
+# Hosted projects must paste the same templates into Auth > Email Templates (see supabase/README.md).
+[auth.email.template.confirmation]
+subject = "Confirm your Bronco Pickup account"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Bronco Pickup password"
+content_path = "./supabase/templates/recovery.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]

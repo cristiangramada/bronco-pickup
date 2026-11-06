@@ -54,6 +54,15 @@ Two layers, both in the migrations:
 Email confirmation is required (`enable_confirmations = true`); unconfirmed users cannot sign in, and
 the RPCs re-check confirmation and domain on every call.
 
+## Email links (Stage 3)
+
+Local email goes to Mailpit (http://127.0.0.1:54324). Templates live in `supabase/templates/` and are
+wired up in `config.toml`. Both link to `{{ .SiteURL }}/auth/confirm?token_hash=…&type=…&next=…`:
+opening the link changes nothing until the student presses the button on that page. A password
+reset link also sets a 15-minute, httpOnly marker cookie in that browser, which `/reset-password`
+requires; Supabase records both kinds of link as the same sign-in method, so the session alone can't
+tell them apart.
+
 ## Hosted Supabase project (when the team authorizes one)
 
 `config.toml` only configures the local stack. On a hosted project, in the dashboard:
@@ -64,9 +73,17 @@ the RPCs re-check confirmation and domain on every call.
    `app_private.hook_before_user_created`.
 3. **Auth > Providers > Email**: confirm email ON, minimum password length 8 (A09: 8–72).
    Configure custom SMTP as described in "Hosted email (A10)" below.
-4. **Auth > URL configuration**: site URL and `/auth/callback` redirect URLs for the deployment.
-5. Keep the provider's default rate limits (the local config raises them for tests only).
-6. Never put the secret key in Vercel's `NEXT_PUBLIC_*` variables or any browser code.
+4. **Auth > URL configuration**: Site URL = the deployment origin (the same value as
+   `NEXT_PUBLIC_SITE_URL`). Redirect URLs: `<origin>/**` so a registration can carry its return path
+   (the app re-checks every `next` path and keeps only safe local ones).
+5. **Auth > Email Templates**: paste `supabase/templates/confirmation.html` into "Confirm signup" and
+   `supabase/templates/recovery.html` into "Reset password" (subjects are in `config.toml`). The
+   default templates send a `?code=` link that only works in the browser that registered; ours link
+   to `/auth/confirm` with a one-time token hash and a button, so they work on any device and mail
+   scanners that pre-open links can't use them up. `/auth/callback` still handles `?code=` links as
+   a fallback.
+6. Keep the provider's default rate limits (the local config raises them for tests only).
+7. Never put the secret key in Vercel's `NEXT_PUBLIC_*` variables or any browser code.
 
 ## Hosted email (A10)
 

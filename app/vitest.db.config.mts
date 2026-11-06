@@ -15,7 +15,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/db/**/*.test.ts"],
+    // The pure adapter-mapping tests run here too, so coverage of src/data counts both halves.
+    include: ["tests/db/**/*.test.ts", "src/data/auth-gateway.test.ts", "src/data/errors.test.ts"],
     globalSetup: ["./tests/db/global-setup.ts"],
     fileParallelism: false,
     testTimeout: 60_000,

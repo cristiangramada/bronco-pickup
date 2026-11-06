@@ -16,6 +16,7 @@ declare module "vitest" {
     secretKey: string;
     dbUrl: string;
     runId: string;
+    mailpitUrl: string;
   }
 }
 
@@ -49,9 +50,16 @@ export default function setup(project: TestProject) {
   project.provide("secretKey", status.SECRET_KEY);
   project.provide("dbUrl", dbUrl);
   project.provide("runId", runId);
+  const mailpitUrl = status.MAILPIT_URL || status.INBUCKET_URL || "http://127.0.0.1:54324";
+  if (!isLocal(mailpitUrl)) throw new Error("Refusing to read a non-local test inbox.");
+  project.provide("mailpitUrl", mailpitUrl);
 
   return async function teardown() {
     if (process.env.KEEP_TEST_DATA === "1") return;
+    // Local test inbox: drop this run's emails (best effort).
+    await fetch(`${status.MAILPIT_URL || "http://127.0.0.1:54324"}/api/v1/search?query=${encodeURIComponent(`to:bp-test-${runId}-`)}`, {
+      method: "DELETE",
+    }).catch(() => undefined);
     const client = new pg.Client({ connectionString: dbUrl });
     await client.connect();
     try {
