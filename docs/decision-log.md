@@ -41,3 +41,57 @@ An authenticated student can report an active game they can view or a nonremoved
 ## D10 Release scope
 
 The initial assignment package may omit messaging and moderation if explicitly disclosed. The final project must include both. No broadening to cancellations, groups, followers, reservations, calendar integration, notifications, private messaging, rankings, leagues, native apps or multiple universities. Do not invent a submission deadline; none was supplied.
+
+---
+
+# Amendments — team review, 2026-11-05
+
+Decided by the project owner (Cristian) in a structured review before Stage 2. Each amendment **supersedes** the matching part of D01–D10 above. These remain team product decisions, not instructor requirements.
+
+## A01 Email eligibility and confirmation (confirms D01)
+
+Registration accepts only addresses whose domain is exactly `cpp.edu` (no subdomains or look-alikes). Email confirmation is required before any protected action. Local development uses the Supabase local test inbox. A hosted deployment needs a free outside email (SMTP) service, which is a deployment prerequisite.
+
+## A02 Password length (amends D01)
+
+Passwords must be **8–128 characters** (was 12–128). Owner's choice for easier sign-up. Note: NIST guidance asks for 15+ when a password is the only factor; revisit before any real public launch.
+
+## A03 Roster and organizer privacy (amends D02)
+
+Visitors (signed out, or signed in but unconfirmed) may browse games and see details, counts and open spots, but **not names or avatars**. They see a prompt to sign in to see who's playing. Only signed-in, confirmed students see the organizer's display name/avatar and the participant list. Applies to every data path: pages, API responses, RPCs and RLS, not just the UI. The "limited roster" for visitors in data-and-api-contracts.md and implementation-baseline.md therefore becomes "counts only".
+
+## A04 Organizer and capacity (confirms D03)
+
+The organizer counts as one player and cannot leave their own game. Capacity stays an integer from 2 to 30.
+
+## A05 Cancellation (confirms D10 exclusion)
+
+No game cancellation in Assignment 2. **Known gap:** an organizer whose plans change cannot call a game off; they can only edit its details. This must be disclosed in the implemented-versus-pending checklist and is a candidate for the final project.
+
+## A06 Editing after others join (extends D03/D05)
+
+Organizers may edit all fields until the game starts. Capacity cannot drop below current attendance. Game details show a visible "Updated <campus time>" note whenever the game was edited after creation (games.updated_at > created_at). There are no notifications (out of scope).
+
+## A07 Locations and sports (replaces D06 sports and locations)
+
+Fixed reference data. Each game's sport must be offered at its location, enforced in the database (a location–sport mapping table checked by game create/update), the domain layer and the form.
+
+| Location | Sports offered |
+|---|---|
+| BRIC | Basketball, Volleyball, Indoor Soccer, Badminton, Pickleball, Racquetball, Squash, Rock Climbing, Swimming |
+| Tennis Courts | Tennis, Pickleball |
+| Auxiliary Athletics Field | Soccer, Flag Football, Frisbee |
+| Bronco Commons | Badminton, Soccer, Flag Football, Frisbee |
+
+The full sport list is the union of the above: Basketball, Volleyball, Indoor Soccer, Soccer, Badminton, Pickleball, Racquetball, Squash, Rock Climbing, Swimming, Tennis, Flag Football and Frisbee. Labels are the owner's, title-cased. These names imply no facility access or reservation. Store sports and locations as reference tables (not hard-coded enums) so the team can correct names later with a small migration.
+
+## A08 Skill levels (replaces D06 skill vocabulary)
+
+- Game skill level: Beginner, Intermediate, Advanced, All levels.
+- Profile skill per preferred sport: Beginner, Intermediate, Advanced.
+
+Atmosphere (Casual, Competitive) and all other D06 limits are unchanged.
+
+## Follow-up for implementation
+
+`app/src/domain/vocabulary.ts` and the preview sample data still reflect the original D06 lists. Stage 2 updates them together with the database reference data.

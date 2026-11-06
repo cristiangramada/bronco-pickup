@@ -94,3 +94,16 @@ Work:
 - `src/data/` adapters.
 - Database readiness in `/api/health/ready`.
 - Integration tests: RLS bypass attempts, constraint rollback, and 20 simultaneous joins for the last spot.
+
+## Addendum — decision review before Stage 2 (2026-11-05)
+
+After Stage 1, the owner reviewed the proposed defaults one question at a time. The results are recorded as amendments **A01–A08 at the end of `docs/decision-log.md`**, and Stage 2 must build on them. Changes that affect the schema:
+- Locations and sports become reference tables with a location→sport mapping that create/update enforce (A07: 4 locations, 13 sports).
+- Game skill levels gain Advanced; profile skill uses Beginner/Intermediate/Advanced (A08).
+- Visitors see counts only, never roster or organizer names. This must hold in RLS and safe read functions, not just the UI (A03).
+- Passwords are 8–128 characters (A02). Email confirmation is required (A01).
+- Games keep `updated_at` for the "Updated" note (A06). No cancellation (A05, a disclosed gap).
+
+Also update `app/src/domain/vocabulary.ts` and the preview sample data to match A07/A08 in Stage 2.
+
+Docker Desktop was confirmed running (engine 29.9.2) after this stage, so the Stage 2 prerequisite is met.

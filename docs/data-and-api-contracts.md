@@ -68,7 +68,7 @@ Counts and details may change between requests; refresh after mutations and on f
 
 ## Actor and operation authorization
 
-- Visitor: discover, filter and active game details/limited roster; register/sign in/recover account. All protected mutations, full profiles, schedules, messages and reports denied.
+- Visitor: discover, filter and active game details with counts only, no names (amended by decision-log A03); register/sign in/recover account. All protected mutations, full profiles, schedules, messages and reports denied.
 - Confirmed student: visitor reads, own profile read/edit/avatar, create, own join/leave before start, own schedule, report visible targets. No other student's profile edits or game edits; no queue/removal access.
 - Organizer: student permissions plus own future active game edit; mandatory membership, no self-leave. Does not gain administrator privileges.
 - Current participant: reads active-game messages (including past history); posts only before start. Leaving revokes access. Nonparticipants get no history through UI, API, direct table access or subscriptions.
