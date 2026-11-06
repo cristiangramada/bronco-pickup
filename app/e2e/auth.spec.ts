@@ -10,11 +10,27 @@ import { createConfirmedUser, e2eEmail, e2ePassword, emailLink, sql, userCount }
 
 const SIDEBAR = "aside";
 
-async function signInViaForm(page: Page, email: string, password: string, next?: string) {
+/**
+ * Signs in through the form and waits for the outcome, so the next step never races the session
+ * cookie: by default until the browser has left /sign-in (success), or with `expectFailure` until
+ * the form shows its error.
+ */
+async function signInViaForm(page: Page, email: string, password: string, next?: string, opts: { expectFailure?: boolean } = {}) {
   await page.goto(next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in");
   await page.getByLabel("CPP email").fill(email);
   await page.getByLabel(/^Password/).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  if (opts.expectFailure) {
+    await expect(page.locator("main").getByRole("alert")).toBeVisible();
+  } else {
+    await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"), { timeout: 15_000 });
+  }
+}
+
+/** Signs out from the sidebar and waits until the server has cleared the session. */
+async function signOut(page: Page) {
+  await page.locator(SIDEBAR).getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/sign-in\?signed_out=1$/);
 }
 
 async function expectSignedInAs(page: Page, name: string) {
@@ -51,7 +67,7 @@ test.describe("registration and confirmation", () => {
     expect(await userCount(email)).toBe(1);
 
     // Unconfirmed: sign-in is refused with a way to resend the link.
-    await signInViaForm(page, email, password);
+    await signInViaForm(page, email, password, undefined, { expectFailure: true });
     await expect(page.locator("main").getByRole("alert")).toContainText(/confirm your email address first/i);
     await expect(page.getByRole("button", { name: "Send a new confirmation link" })).toBeVisible();
     expect(await authCookie(page.context())).toHaveLength(0);
@@ -154,7 +170,7 @@ test.describe("sign-in, return paths and sign-out", () => {
 
   test("wrong password: generic error, email kept, password cleared, focus on the error", async ({ page }) => {
     const user = await createConfirmedUser("wrongpw");
-    await signInViaForm(page, user.email, "not-the-password");
+    await signInViaForm(page, user.email, "not-the-password", undefined, { expectFailure: true });
     const alert = page.locator("main").getByRole("alert");
     await expect(alert).toContainText("Email or password is incorrect.");
     await expect(page.locator(":focus")).toContainText("Email or password is incorrect.");
@@ -186,7 +202,7 @@ test.describe("sign-in, return paths and sign-out", () => {
     const b = await createConfirmedUser("switch-b", "Bravo Student");
     await signInViaForm(page, a.email, a.password, "/profile");
     await expectSignedInAs(page, "Alpha Student");
-    await page.locator(SIDEBAR).getByRole("button", { name: "Sign out" }).click();
+    await signOut(page);
     await signInViaForm(page, b.email, b.password, "/profile");
     await expectSignedInAs(page, "Bravo Student");
     expect(await page.content()).not.toContain("Alpha Student");
@@ -196,6 +212,7 @@ test.describe("sign-in, return paths and sign-out", () => {
     const user = await createConfirmedUser("tabs", "Tabs Student");
     const first = await context.newPage();
     await signInViaForm(first, user.email, user.password, "/my-games");
+    await expect(first).toHaveURL(/\/my-games$/);
     const second = await context.newPage();
     await second.goto("/my-games");
     await expectSignedInAs(second, "Tabs Student");
@@ -258,7 +275,7 @@ test.describe("roles", () => {
 
     const adminUser = await createConfirmedUser("admin", "Admin Person");
     await sql("select app_private.set_administrator($1, true)", [adminUser.email]);
-    await page.locator(SIDEBAR).getByRole("button", { name: "Sign out" }).click();
+    await signOut(page);
     await signInViaForm(page, adminUser.email, adminUser.password, "/admin/reports");
     await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
     await expect(page.locator(SIDEBAR).getByText("Signed in · Administrator")).toBeVisible();
@@ -293,7 +310,7 @@ test.describe("password reset", () => {
     await expect(page.getByText("Your password was changed.")).toBeVisible();
 
     await page.context().clearCookies();
-    await signInViaForm(page, user.email, user.password);
+    await signInViaForm(page, user.email, user.password, undefined, { expectFailure: true });
     await expect(page.locator("main").getByRole("alert")).toContainText("Email or password is incorrect.");
     await signInViaForm(page, user.email, newPassword, "/profile");
     await expect(page).toHaveURL(/\/profile$/);
@@ -306,6 +323,7 @@ test.describe("password reset", () => {
 
     const user = await createConfirmedUser("noreset");
     await signInViaForm(page, user.email, user.password);
+    await expectSignedInAs(page, "E2E noreset");
     await page.goto("/reset-password");
     await expect(page.getByText("Open the link from your email first")).toBeVisible();
     await expect(page.getByLabel(/^New password/)).toHaveCount(0);
