@@ -1,19 +1,20 @@
 # Bronco Pickup — web app
 
-Next.js 16 (App Router, Cache Components) · React 19 · TypeScript 5.9 · Tailwind CSS 4 · Supabase (from Stage 2).
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript 5.9 · Tailwind CSS 4 · Supabase (local stack via CLI 3.0).
 Project status and plan: `../docs/progress-checklist.md`, `../docs/implementation-plan.md`.
 
 ## Requirements
 
 - Node.js 24 LTS (`.nvmrc`; `engines` enforces `>=24 <25`) and npm 11.
-- From Stage 2: Docker Desktop running (for the local Supabase stack).
+- Docker Desktop running (for the local Supabase stack). Database guide: [`supabase/README.md`](supabase/README.md).
 
 ## Setup
 
 ```bash
 cd app
 npm ci
-cp .env.example .env.local   # values may stay blank in Stage 1
+npm run db:start             # local Supabase (first run downloads images)
+cp .env.example .env.local   # fill from `npm run db:status` (API_URL, PUBLISHABLE_KEY, SECRET_KEY)
 npm run dev                  # http://localhost:3000
 ```
 
@@ -29,6 +30,11 @@ npm run dev                  # http://localhost:3000
 | `npm run test:coverage` | Unit tests with V8 coverage |
 | `npm run test:e2e` | Playwright (builds and serves on port 3100; run `npx playwright install chromium` once) |
 | `npm run check` | lint + typecheck + unit tests + build |
+| `npm run db:start` / `db:stop` / `db:status` | Local Supabase stack |
+| `npm run db:reset` | Rebuild the local database from migrations |
+| `npm run db:types` | Regenerate `src/data/database.types.ts` |
+| `npm run db:seed` | Local-only demo accounts and games (needs `LOCAL_SEED_PASSWORD`) |
+| `npm run test:db` | Database integration tests: RLS, RPCs, constraints, 20-student race (local stack only) |
 
 ## Source layout (layers)
 
@@ -39,17 +45,19 @@ src/
   features/       Feature-specific presentation (preview/ = labeled sample data only)
   application/    Use cases, DTOs, error contract (no React/DB imports)
   domain/         Pure rules: vocabulary, lifecycle (no React/Next/Supabase imports)
-  data/           Supabase adapters (added from Stage 2)
+  data/           Supabase adapters (typed client, RPC repositories, error mapping, generated types)
   config/         Environment validation: env.public.ts (browser-safe), env.server.ts (server-only)
   lib/            Small pure helpers (campus time, contrast, cn)
 ```
+
+Database: `supabase/migrations/` (schema, RLS, RPCs, storage), tests in `tests/db/`.
 
 Rules: pages call application services; domain modules stay framework-free; database access lives only in `src/data/`; the secret key is read only in `server-only` modules and never used for ordinary student requests.
 
 ## Health checks
 
 - `GET /api/health` — liveness (server up). No config or secrets.
-- `GET /api/health/ready` — readiness. 503 until Supabase is configured; a database round-trip is added in Stage 2.
+- `GET /api/health/ready` — readiness. 200 only when Supabase is configured and the database answers `health_check()` within 2 s; otherwise 503 with `supabase_config` / `database` status words (never values).
 
 ## Design preview
 

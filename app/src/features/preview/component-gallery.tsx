@@ -26,7 +26,9 @@ export function ComponentGallery() {
               Choose a sport
             </option>
             {SPORTS.map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
             ))}
           </SelectField>
           <TextAreaField label="Description" error="Add a short description so players know what to expect." />

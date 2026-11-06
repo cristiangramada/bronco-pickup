@@ -38,3 +38,19 @@ Use A organizer, B/C ordinary students, D administrator and V signed out in sepa
 ## Submission gate
 
 Initial Assignment 2 candidate requires verified FR-01–FR-09 and FR-11, responsive core screens, relevant authorization/persistence/concurrency checks, source ZIP, screenshots, original and consolidated planning documents, setup instructions and clearly disclosed remaining features. This is the team's proposed initial-release scope, not an instructor guarantee of grading. Final project acceptance requires all FR/NFR evidence above; no omitted feature is silently dropped.
+
+---
+
+## Status update — Stage 2, 2026-11-05
+
+Database-layer evidence only. UI integration and the remaining verification stay pending in the listed phases. Evidence: `app/tests/db/` (92 tests, local Supabase, real Auth sessions), recorded in `phase-handoffs/stage-02.md`.
+
+- FR-01: eligibility enforced at the Auth boundary (hook + `auth.users` trigger) and confirmation required. Profile bootstrap and retry are done. Sign-up/sign-in UI is pending (Stage 3).
+- FR-02: profile schema, own-row RLS, column allowlist, validation and the avatar bucket are done. UI and image processing are pending (Stage 4).
+- FR-05/FR-06: `create_game` (atomic organizer membership, idempotent, D04 campus time) and `update_game` (organizer-only, version conflict, attendance floor) are done. UI is pending (Stage 5).
+- FR-07: `get_game` details, counts, derived status and the A03 roster projection are done. UI is pending (Stage 6).
+- FR-08/FR-09: `join_game`/`leave_game` with row locking, plus a capacity trigger for every writer. The 20-contender race passes three times through the API and once on 20 parallel connections. A capacity-edit-vs-join race also passes. UI is pending (Stage 7).
+- FR-10/FR-12: tables and constraints only, default deny. Policies and RPCs are pending (phases 10–11).
+- FR-11: own-membership RLS is in place. The My Games query and page are pending (Stage 8).
+- NFR-06: database/API bypass tests pass for visitor, student, organizer and administrator identities. App-route tests are pending.
+- NFR-07: final-slot race passes at the database level. Cross-view agreement is checked between details, roster and own membership rows; My Games agreement is pending.

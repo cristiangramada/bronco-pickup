@@ -16,5 +16,52 @@ export interface GameSummary {
   participantCount: number;
   maxPlayers: number;
   status: DisplayGameStatus;
-  organizerName: string;
+  /** A03: null for visitors (signed out or unconfirmed) — they see counts only, never names. */
+  organizerName: string | null;
+}
+
+/** Limited person projection (A03: only for signed-in, confirmed students). */
+export interface PersonRef {
+  id: string;
+  displayName: string;
+  avatarPath: string | null;
+}
+
+/** Committed game details from get_game / create_game / update_game. */
+export interface GameDetail {
+  id: string;
+  title: string;
+  sport: Sport;
+  description: string;
+  startsAt: string;
+  location: Location;
+  skillLevel: SkillLevel;
+  atmosphere: Atmosphere;
+  maxPlayers: number;
+  participantCount: number;
+  spotsLeft: number;
+  /** Derived with database time (D05). Removed games are never returned to ordinary users. */
+  status: Exclude<DisplayGameStatus, "removed">;
+  createdAt: string;
+  updatedAt: string;
+  /** A06: true when an editable field changed after creation ("Updated <time>" note). */
+  isUpdated: boolean;
+  /** Exact database updated_at, passed back as update_game's optimistic version. Do not reformat. */
+  version: string;
+  /** Null for visitors (A03). */
+  viewer: { isOrganizer: boolean; isMember: boolean } | null;
+  organizer: PersonRef | null;
+  participants: (PersonRef & { isOrganizer: boolean })[] | null;
+}
+
+/** Committed participation state after join_game / leave_game. */
+export interface ParticipationResult {
+  gameId: string;
+  isMember: boolean;
+  /** False when the call was an idempotent no-op (already joined / not a member). */
+  changed: boolean;
+  participantCount: number;
+  maxPlayers: number;
+  spotsLeft: number;
+  status: Exclude<DisplayGameStatus, "removed">;
 }

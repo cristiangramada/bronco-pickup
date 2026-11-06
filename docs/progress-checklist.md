@@ -5,7 +5,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 ## Assignment 2 stages
 
 - [x] Stage 1 — Foundation & accessible UI shell (2026-11-05)
-- [ ] Stage 2 — Database & security (Docker running; build on decision-log amendments A01–A08)
+- [x] Stage 2 — Database & security (2026-11-05; password rule 8–72 confirmed as A09)
 - [ ] Stage 3 — Authentication
 - [ ] Stage 4 — Profiles & avatars
 - [ ] Stage 5 — Game creation & editing
@@ -23,4 +23,5 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 
 ## Handoffs
 
-- [Stage 1](phase-handoffs/stage-01.md) (+ decision review addendum) — next: Stage 2
+- [Stage 1](phase-handoffs/stage-01.md) (+ decision review addendum)
+- [Stage 2](phase-handoffs/stage-02.md) — next: Stage 3 (Authentication)

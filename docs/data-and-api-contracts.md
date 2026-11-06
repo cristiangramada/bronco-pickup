@@ -76,3 +76,20 @@ Counts and details may change between requests; refresh after mutations and on f
 - Removed game: ordinary access denied regardless of former membership/ownership. Related reports/review remain administrator-only.
 
 RLS applies to all exposed tables; expose limited profile projections through an audited safe query/function, never a view that accidentally bypasses underlying policies and leaks private columns. Prevent role escalation through direct updates, signup metadata, Storage or RPC parameters. Refresh/membership rules from D07–D09 apply to every data path.
+
+---
+
+# Amendment — Stage 2 implementation, 2026-11-05
+
+Records where the implemented schema refines the target contracts above (A01–A08 applied). Source of truth: `app/supabase/migrations/`.
+
+- **Reference data (A07):** `sports(id, name, sort_order)`, `locations(id, name, sort_order)` and `location_sports(location_id, sport_id)`. Ids are stable snake_case slugs (e.g. `indoor_soccer`, `tennis_courts`); labels can be corrected by migration. `games` stores `sport_id` and `location_id`, with a composite foreign key to `location_sports`, so a game can never name a sport its location doesn't offer.
+- **Vocabulary values:** game `skill_level` ∈ `beginner|intermediate|advanced|all_levels` (A08); `atmosphere` ∈ `casual|competitive`; profile `skill_levels` values ∈ `beginner|intermediate|advanced`, keys ⊆ `preferred_sports` (sport ids). Labels live in `app/src/domain/vocabulary.ts`.
+- **games** adds `create_request_id` + `create_request_hash` (unique per organizer) for create idempotency. They are not readable through the API.
+- **RPC signatures:** `create_game(p_input jsonb, p_request_id uuid)`, `update_game(p_game_id uuid, p_input jsonb, p_expected_updated_at timestamptz)`, `join_game(p_game_id uuid)`, `leave_game(p_game_id uuid)`. Added: `get_game(p_game_id uuid)` (A03-safe details for every caller), `ensure_profile()` (D07 bootstrap retry), `health_check()`. `p_input` keys: `title, sport, description, local_date, local_time, timezone, utc_offset?, location, skill_level, atmosphere, max_players`; unknown keys are VALIDATION errors.
+- **Error convention:** functions raise SQLSTATE `P0001` with message = contract code, detail = user text, hint = JSON field errors. `app/src/data/errors.ts` maps these (and privilege/JWT/network errors) to the response contract.
+- **Version token:** `update_game` compares the exact `updated_at` value. DTOs expose it unmodified as `version`; `updatedAt` is the ISO display value. `updated_at` moves only when an editable field changes (A06 "Updated" note = `is_updated`).
+- **Visitor projection (A03):** visitors get no column privilege on `games.organizer_id`. `get_game` returns `organizer`, `participants` and `viewer` as null unless the caller is a confirmed `@cpp.edu` student. `participations` and `profiles` aren't readable by visitors at all.
+- **Privileges:** default Supabase grants are revoked. `service_role` has no table privileges. Trusted maintenance (administrator provisioning, fixtures) runs as the database owner. Administrator provisioning: `app_private.set_administrator(email, bool)`, owner-only, not exposed by the API.
+- **Avatars:** private Storage bucket `avatars` (JPEG/PNG/WebP, 2 MiB). Readable by confirmed students only (A03), writable only under `<user id>/`. `profiles.avatar_path` must start with the owner's id.
+- **Password length:** Supabase Auth rejects passwords over 72 characters. A02's 128 maximum is not achievable with this provider; the range is 8–72, confirmed by the owner as decision-log A09.

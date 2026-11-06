@@ -1,0 +1,90 @@
+# Bronco Pickup database — environment and security guide
+
+Everything here is defined by the migrations in `migrations/` and rebuilt from empty with
+`npm run db:reset`. Run commands from `app/`.
+
+## Local environment
+
+1. Start Docker Desktop.
+2. `npm run db:start` — first run downloads the Supabase images (several GB).
+3. `npm run db:status` — copy `API_URL`, `PUBLISHABLE_KEY` and `SECRET_KEY` into `app/.env.local`
+   as `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`.
+   `.env.local` is gitignored. These local keys are only valid for your own containers.
+4. `npm run test:db` — integration tests (local stack only; they refuse any other target).
+5. Optional demo data: set `LOCAL_SEED_PASSWORD` in `.env.local`, then `npm run db:seed`.
+
+| Script | What it does |
+|---|---|
+| `db:start` / `db:stop` | Start / stop the local stack |
+| `db:reset` | Drop the local database and apply every migration from empty (local only) |
+| `db:types` | Regenerate `src/data/database.types.ts` after a schema change |
+| `db:seed` | Local-only demo accounts and time-relative games (see below) |
+| `test:db` / `test:db:coverage` | Database integration tests |
+
+Local services: API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, Mailpit test inbox
+`http://127.0.0.1:54324` (confirmation emails land here, nothing is sent out).
+
+## Security model (what the tests prove)
+
+- **RLS on every table.** Default Supabase grants are revoked (also for future objects); each role
+  gets only what it needs. `service_role` has no table privileges at all.
+- **Visitors** (publishable key, no session): read reference data, read active games' public columns
+  (no `organizer_id`), call `get_game` (counts only, A03) and `health_check`. Nothing else.
+- **Students** (confirmed `@cpp.edu` session): read/update only their own profile's editable columns
+  (`display_name`, `avatar_path`, `bio`, `preferred_sports`, `skill_levels`); read their own
+  membership rows; call `create_game`, `update_game`, `join_game`, `leave_game`, `ensure_profile`.
+  No direct inserts/updates/deletes on games or participations.
+- **Messages and reports**: tables exist with constraints; no grants or policies yet (default deny)
+  until the messaging and moderation phases add tested policy paths.
+- **Locking protocol**: every membership/capacity operation locks the game row first
+  (`select … for update`). Triggers repeat the capacity, lifecycle and organizer checks for any
+  writer, including the database owner.
+- **Avatars**: private `avatars` bucket (JPEG/PNG/WebP, 2 MiB). Confirmed students read; a student
+  writes only under `<their user id>/`. Content validation and re-encoding arrive in Stage 4.
+
+## Email eligibility (D01/A01)
+
+Two layers, both in the migrations:
+
+1. Auth hook `app_private.hook_before_user_created` — rejects any address whose domain is not
+   exactly `cpp.edu` with a readable 403. Enabled locally in `config.toml`.
+2. Trigger on `auth.users` (insert or email change) — the database refuses ineligible emails even if
+   the hook is not configured.
+
+Email confirmation is required (`enable_confirmations = true`); unconfirmed users cannot sign in, and
+the RPCs re-check confirmation and domain on every call.
+
+## Hosted Supabase project (when the team authorizes one)
+
+`config.toml` only configures the local stack. On a hosted project, in the dashboard:
+
+1. Apply migrations with `npx supabase link` + `npx supabase db push` (only to the team's
+   authorized dev project).
+2. **Auth > Hooks**: enable "Before User Created" → Postgres function
+   `app_private.hook_before_user_created`.
+3. **Auth > Providers > Email**: confirm email ON, minimum password length 8. Configure the team's
+   free SMTP provider (A01 deployment prerequisite).
+4. **Auth > URL configuration**: site URL and `/auth/callback` redirect URLs for the deployment.
+5. Keep the provider's default rate limits (the local config raises them for tests only).
+6. Never put the secret key in Vercel's `NEXT_PUBLIC_*` variables or any browser code.
+
+## Administrator provisioning (D09)
+
+Administrator status is never taken from signup metadata or profile edits. The only path is the
+owner-only function, run in the Supabase SQL editor (hosted) or psql (local) by the database owner:
+
+```sql
+select app_private.set_administrator('someone@cpp.edu', true);   -- grant
+select app_private.set_administrator('someone@cpp.edu', false);  -- revoke
+```
+
+It is not exposed through the API (private schema, no grants), and a trigger rejects role changes
+made any other way, including plain SQL `update` statements.
+
+## Local demo accounts (`npm run db:seed`)
+
+Four accounts marked "(local demo)" — `demo-organizer-a@cpp.edu`, `demo-student-b@cpp.edu`,
+`demo-student-c@cpp.edu`, `demo-admin-d@cpp.edu` (administrator) — with the password from
+`LOCAL_SEED_PASSWORD`. They exist only in the local Auth container. Four upcoming games are created
+relative to today through the real RPCs. The script refuses non-local targets and prints no secrets.
+Re-running on the same day is idempotent; `npm run db:reset && npm run db:seed` starts fresh.

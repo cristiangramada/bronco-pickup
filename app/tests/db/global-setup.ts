@@ -1,0 +1,74 @@
+import { execSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import pg from "pg";
+import type { TestProject } from "vitest/node";
+
+/**
+ * Reads connection details from the running local stack (`supabase status`) and refuses to run
+ * against anything that is not on this machine, so tests can never touch a hosted project.
+ * Teardown deletes only the records created by this run (emails bp-test-<runId>-*@cpp.edu).
+ */
+
+declare module "vitest" {
+  export interface ProvidedContext {
+    apiUrl: string;
+    publishableKey: string;
+    secretKey: string;
+    dbUrl: string;
+    runId: string;
+  }
+}
+
+function isLocal(url: string): boolean {
+  const host = new URL(url).hostname;
+  return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]";
+}
+
+let dbUrl = "";
+let runId = "";
+
+export default function setup(project: TestProject) {
+  let raw: string;
+  try {
+    raw = execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  } catch {
+    throw new Error("Local Supabase is not running. Start Docker Desktop, then run `npm run db:start`.");
+  }
+  const status = JSON.parse(raw.slice(raw.indexOf("{"))) as Record<string, string>;
+  const apiUrl = status.API_URL;
+  dbUrl = status.DB_URL;
+  if (!apiUrl || !dbUrl || !status.PUBLISHABLE_KEY || !status.SECRET_KEY) {
+    throw new Error("`supabase status` did not report API_URL, DB_URL, PUBLISHABLE_KEY and SECRET_KEY.");
+  }
+  if (!isLocal(apiUrl) || !isLocal(dbUrl)) {
+    throw new Error("Refusing to run database tests against a non-local Supabase target.");
+  }
+  runId = randomBytes(4).toString("hex");
+  project.provide("apiUrl", apiUrl);
+  project.provide("publishableKey", status.PUBLISHABLE_KEY);
+  project.provide("secretKey", status.SECRET_KEY);
+  project.provide("dbUrl", dbUrl);
+  project.provide("runId", runId);
+
+  return async function teardown() {
+    if (process.env.KEEP_TEST_DATA === "1") return;
+    const client = new pg.Client({ connectionString: dbUrl });
+    await client.connect();
+    try {
+      const pattern = `bp-test-${runId}-%`;
+      await client.query("begin");
+      const users = "select id from auth.users where email like $1";
+      const games = `select id from public.games where organizer_id in (${users})`;
+      await client.query(`delete from public.reports where reporter_id in (${users}) or game_id in (${games})`, [pattern]);
+      await client.query(`delete from public.messages where author_id in (${users}) or game_id in (${games})`, [pattern]);
+      await client.query(`delete from public.games where organizer_id in (${users})`, [pattern]);
+      await client.query(`delete from auth.users where email like $1`, [pattern]);
+      await client.query("commit");
+    } catch (err) {
+      await client.query("rollback");
+      throw err;
+    } finally {
+      await client.end();
+    }
+  };
+}

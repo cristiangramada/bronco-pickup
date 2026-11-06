@@ -26,3 +26,23 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: "true"
+
+  database:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npx supabase start
+      - name: Generated types match migrations
+        run: npx supabase gen types typescript --local --schema public | diff - src/data/database.types.ts
+      - run: npm run test:db
+      - if: always()
+        run: npx supabase stop --no-backup

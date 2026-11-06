@@ -1,6 +1,6 @@
 import type { GameSummary } from "@/application/dto";
 import { STATUS_LABELS, spotsRemaining } from "@/domain/game-status";
-import type { Sport } from "@/domain/vocabulary";
+import { atmosphereLabel, locationLabel, skillLevelLabel, sportLabel, type Sport } from "@/domain/vocabulary";
 import { formatCampusDate, formatCampusTime } from "@/lib/campus-time";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -8,11 +8,19 @@ import { ProgressBar } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
 
 export const SPORT_VISUALS: Record<Sport, { gradient: string; glyph: string }> = {
-  Tennis: { gradient: "from-[#759d2d] to-[#b7d45c]", glyph: "🎾" },
-  Basketball: { gradient: "from-[#b9542f] to-[#e49c4e]", glyph: "🏀" },
-  Soccer: { gradient: "from-[#277362] to-[#6cad91]", glyph: "⚽" },
-  Volleyball: { gradient: "from-[#38528d] to-[#778cbe]", glyph: "🏐" },
-  Badminton: { gradient: "from-[#7a4f8c] to-[#b18cc2]", glyph: "🏸" },
+  basketball: { gradient: "from-[#b9542f] to-[#e49c4e]", glyph: "🏀" },
+  volleyball: { gradient: "from-[#38528d] to-[#778cbe]", glyph: "🏐" },
+  indoor_soccer: { gradient: "from-[#1f5f63] to-[#5fa3a0]", glyph: "⚽" },
+  soccer: { gradient: "from-[#277362] to-[#6cad91]", glyph: "⚽" },
+  badminton: { gradient: "from-[#7a4f8c] to-[#b18cc2]", glyph: "🏸" },
+  pickleball: { gradient: "from-[#5f8a2a] to-[#c3d85a]", glyph: "🏓" },
+  racquetball: { gradient: "from-[#2f5f8f] to-[#6fa0c8]", glyph: "🎾" },
+  squash: { gradient: "from-[#8a5a2b] to-[#d3a467]", glyph: "🎾" },
+  rock_climbing: { gradient: "from-[#6b4f3a] to-[#b28c6a]", glyph: "🧗" },
+  swimming: { gradient: "from-[#1f6f9a] to-[#64b5d9]", glyph: "🏊" },
+  tennis: { gradient: "from-[#759d2d] to-[#b7d45c]", glyph: "🎾" },
+  flag_football: { gradient: "from-[#7a3b2e] to-[#c9774f]", glyph: "🏈" },
+  frisbee: { gradient: "from-[#3d6b4f] to-[#8cc29a]", glyph: "🥏" },
 };
 
 const statusTone = { open: "mint", full: "gold", past: "neutral", removed: "danger" } as const;
@@ -37,9 +45,9 @@ export function GameCard({ game, href }: { game: GameSummary; href: string }) {
       </div>
       <div className="flex flex-1 flex-col p-[18px]">
         <div className="flex flex-wrap gap-1.5">
-          <Badge>{game.sport}</Badge>
-          <Badge tone="gold">{game.skillLevel}</Badge>
-          <Badge tone="rust">{game.atmosphere}</Badge>
+          <Badge>{sportLabel(game.sport)}</Badge>
+          <Badge tone="gold">{skillLevelLabel(game.skillLevel)}</Badge>
+          <Badge tone="rust">{atmosphereLabel(game.atmosphere)}</Badge>
         </div>
         <h3 className="mt-2.5 mb-2 text-lg font-bold tracking-tight">{game.title}</h3>
         <dl className="grid gap-2 text-sm text-muted">
@@ -59,14 +67,14 @@ export function GameCard({ game, href }: { game: GameSummary; href: string }) {
               <Icon name="pin" size={18} />
               <span className="sr-only">Where</span>
             </dt>
-            <dd>{game.location}</dd>
+            <dd>{locationLabel(game.location)}</dd>
           </div>
           <div className="flex items-center gap-2">
             <dt>
               <Icon name="user" size={18} />
               <span className="sr-only">Organizer</span>
             </dt>
-            <dd>Hosted by {game.organizerName}</dd>
+            <dd>{game.organizerName ? `Hosted by ${game.organizerName}` : "Sign in to see who's playing"}</dd>
           </div>
         </dl>
         <div className="mt-auto pt-4">

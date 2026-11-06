@@ -95,3 +95,11 @@ Atmosphere (Casual, Competitive) and all other D06 limits are unchanged.
 ## Follow-up for implementation
 
 `app/src/domain/vocabulary.ts` and the preview sample data still reflect the original D06 lists. Stage 2 updates them together with the database reference data.
+
+---
+
+# Amendment — owner confirmation after Stage 2, 2026-11-05
+
+## A09 Password maximum (amends A02)
+
+Passwords must be **8–72 characters** (was 8–128). Supabase Auth rejects passwords longer than 72 characters (bcrypt limit); Stage 2 verified this against the local Auth server (72 accepted, 73 rejected). D01 already made length subject to verified provider policy. The project owner (Cristian) confirmed 8–72 on 2026-11-05. The A02 minimum and its NIST note are unchanged.
