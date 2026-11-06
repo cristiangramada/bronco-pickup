@@ -145,7 +145,7 @@ test.describe("sign-in, return paths and sign-out", () => {
     }
     await signInViaForm(page, user.email, user.password, "/profile");
     await expect(page).toHaveURL(/\/profile$/);
-    await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your player card", level: 1 })).toBeVisible();
     await expectSignedInAs(page, "Return Student");
   });
 

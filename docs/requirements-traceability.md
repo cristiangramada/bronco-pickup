@@ -65,3 +65,27 @@ Evidence: `app/tests/db/auth-flow.test.ts` (real local Auth + Mailpit), `app/e2e
 - NFR-06: app-route checks added. Visitors are redirected from every protected route (create, edit, room, My Games, profile, admin); students are denied the administrator page; forged, revoked and removed session cookies are treated as signed out. Feature-level authorization for create/edit/join/leave pages follows in their stages (the database already enforces it).
 - NFR-05: account pages pass axe (no critical/serious violations), including an error state; fields are labelled, errors are announced and focused, and sign-in works by keyboard alone. Manual screen-reader review is still pending (phase 12).
 - NFR-10: coverage for the authentication core: `application/auth.ts` 100%, `domain/auth-rules.ts` 97%, `data/auth-gateway.ts` 85% statements. Server Actions, guards and forms are covered by Playwright, which does not report coverage.
+
+## Status update — Stage 4, 2026-11-05
+
+Evidence: `app/tests/db/profiles.test.ts` and `app/tests/db/storage.test.ts` (real local database and Storage, students' own sessions), `app/e2e/profile.spec.ts` (production build, real local Auth/database/Storage), unit tests in `app/src/domain/profile-rules.test.ts`, `app/src/domain/avatar-rules.test.ts`, `app/src/application/profile.test.ts`, `app/src/data/avatar-image.test.ts` (real image decoding), `app/src/data/profile-repository.test.ts`, `app/src/components/ui/avatar.test.tsx`. Recorded in `phase-handoffs/stage-04.md`.
+
+- FR-02: implemented and verified locally. `/profile` views and edits display name, short bio, preferred sports with one skill level per preferred sport (A08), and an optional avatar (D06) with an initials fallback. Edits persist across reloads and appear in the shell and in game details (`get_game` reads live profile data; the organizer id is unchanged). No games-played/hosted counts are shown. There is no public profile page (D02): other students see only the display name and avatar, and visitors see neither (A03). Messages (phase 10) will use the same `Avatar` component and live profile data.
+- NFR-06: profile and avatar bypass tests pass with students' own sessions. A student can't:
+  - read or edit another student's profile;
+  - change role or id;
+  - point their profile at another student's image or a missing one;
+  - write, overwrite or delete another student's Storage objects.
+  
+  Visitors can't read avatars through Storage or through the app's avatar route.
+- NFR-05: `/profile` passes axe (no critical/serious violations) in normal and error states. All inputs are labelled, sports are real checkboxes, errors are announced and focused, the form works by keyboard alone, and photos have alt text (empty where the name is printed right next to them). Manual screen-reader review is still pending (phase 12).
+- NFR-01: `/profile` has no horizontal overflow at 375/768/1024/1440 px with a long display name.
+- NFR-10: coverage for the profile core (statements/branches):
+  - `application/profile.ts` 95/92%
+  - `domain/profile-rules.ts` 96/93%
+  - `domain/avatar-rules.ts` 100/100%
+  - `data/avatar-image.ts` 94/90%
+  - `data/profile-repository.ts` 92/87%
+  - `components/ui/avatar.tsx` 100/89%
+  
+  Profile Server Actions and form components are covered by Playwright, which does not report coverage.

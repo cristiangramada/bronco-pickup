@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
 import type { TestProject } from "vitest/node";
 
@@ -23,6 +24,16 @@ declare module "vitest" {
 function isLocal(url: string): boolean {
   const host = new URL(url).hostname;
   return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]";
+}
+
+/** Teardown only: delete every avatar object in these users' folders (local stack, secret key). */
+async function removeAvatarFolders(apiUrl: string, secretKey: string, userIds: string[]): Promise<void> {
+  const storage = createClient(apiUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } }).storage.from("avatars");
+  for (const id of userIds) {
+    const { data } = await storage.list(id, { limit: 100 });
+    const names = (data ?? []).map((o) => `${id}/${o.name}`);
+    if (names.length > 0) await storage.remove(names);
+  }
 }
 
 let dbUrl = "";
@@ -64,6 +75,9 @@ export default function setup(project: TestProject) {
     await client.connect();
     try {
       const pattern = `bp-test-${runId}-%`;
+      // Avatar objects first, through the Storage API (Storage refuses direct SQL deletes).
+      const { rows: owners } = await client.query<{ id: string }>("select id from auth.users where email like $1", [pattern]);
+      await removeAvatarFolders(apiUrl, status.SECRET_KEY, owners.map((o) => o.id));
       await client.query("begin");
       const users = "select id from auth.users where email like $1";
       const games = `select id from public.games where organizer_id in (${users})`;

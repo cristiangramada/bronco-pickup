@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { signOutAction } from "@/features/auth/actions";
@@ -9,12 +10,8 @@ import { SignInLink } from "./sign-in-link";
 /*
  * Session-aware parts of the app shell. They read the session cookie, so each sits behind its own
  * <Suspense> boundary in AppShell and streams in after the static shell (Cache Components).
- * They show only the student's own display name; the email is never put in the shell.
+ * They show only the student's own display name and avatar; the email is never put in the shell.
  */
-
-function initial(name: string): string {
-  return (name.trim()[0] ?? "?").toUpperCase();
-}
 
 function accountKey(viewer: Viewer): string {
   return viewer.status === "visitor" ? "visitor" : viewer.userId;
@@ -57,9 +54,13 @@ export async function SidebarAccount() {
       ) : (
         <div className="grid gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-[42px] shrink-0 place-items-center rounded-full bg-gold font-extrabold text-gold-ink" aria-hidden>
-              {viewer.status === "student" ? initial(viewer.profile.displayName) : <Icon name="user" />}
-            </span>
+            {viewer.status === "student" ? (
+              <Avatar name={viewer.profile.displayName} path={viewer.profile.avatarPath} decorative />
+            ) : (
+              <span className="grid size-[42px] shrink-0 place-items-center rounded-full bg-gold font-extrabold text-gold-ink" aria-hidden>
+                <Icon name="user" />
+              </span>
+            )}
             <div className="min-w-0">
               <p className="truncate text-sm font-bold">{viewer.status === "student" ? viewer.profile.displayName : "Profile setup incomplete"}</p>
               <p className="text-xs text-white/75">

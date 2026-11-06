@@ -39,8 +39,13 @@ Local services: API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, M
 - **Locking protocol**: every membership/capacity operation locks the game row first
   (`select … for update`). Triggers repeat the capacity, lifecycle and organizer checks for any
   writer, including the database owner.
-- **Avatars**: private `avatars` bucket (JPEG/PNG/WebP, 2 MiB). Confirmed students read; a student
-  writes only under `<their user id>/`. Content validation and re-encoding arrive in Stage 4.
+- **Avatars** (Stage 4): private `avatars` bucket. Confirmed students can read; visitors never can.
+  - The app validates uploads (JPEG/PNG/WebP, 2 MiB, real image content) and stores only a
+    re-encoded, metadata-free 512×512 WebP.
+  - Storage accepts only `image/webp` objects named `<own user id>/<uuid>.webp`, at most 3 per
+    student, and never overwrites one.
+  - `profiles.avatar_path` must name an existing object in the student's own folder.
+  - Storage blocks SQL deletes of stored objects; delete them through the Storage API.
 
 ## Email eligibility (D01/A01)
 
