@@ -1,0 +1,37 @@
+BRONCO PICKUP CLAUDE CODE STARTER
+
+Build an independent version of Bronco Pickup from scratch in this extracted folder. This package contains planning documents and HTML prototypes, not the Codex implementation. Do not edit or reuse a sibling Codex project's source, environment files, local database or Git repository.
+
+FIRST MILESTONE: CS 4800.02 FALL 2026 ASSIGNMENT 2
+
+Prioritize a customer-facing functional initial application and user experience. See ASSIGNMENT_2.txt for the supplied assignment requirements. The first deliverable is the assignment submission package, not the entire final-project backlog.
+
+Read the original business plan, requirements, architecture, UML, backlog and test specification. Treat functional-requirements.md as the requirements authority. Use BroncoPickup-UI.html as the preferred visual and interaction reference; Cristian-bronco-pickup-prototype.html is supplemental storyboard context. The prototypes simulate behavior: their sign-in, sample identities, administrator toggle and local state are not production features.
+
+The six documents in docs/ consolidate requirements and proposed implementation contracts. Original FR/NFR wording takes precedence. Distinguish proposed product defaults from instructor requirements. Status references from the existing Codex build have been removed from the relevant archive copies. Every test in this new implementation starts unexecuted. Do not assume any code, migrations, backend, hosting account, credentials or test passes exist.
+
+Use the specified Next.js, TypeScript, Tailwind and Supabase architecture. Verify supported software versions and your local environment. Focus first on working registration/sign-in/sign-out, profiles, game creation/editing, discovery/search/filtering, game details, joining/leaving with database-enforced capacity, and My Games. Persist real data and protect ownership/private information. Provide usable loading, empty, validation and error states on mobile and desktop.
+
+Treat that feature list as our proposed Assignment 2 initial-release scope, not a promise about instructor grading. Messaging and moderation remain final-project requirements; disclose them as pending if absent from the initial submission. Do not remove them from the full project requirements or call the whole app complete.
+
+WORK SEQUENCE
+
+Review phase 00 contracts using the supplied docs, then use implementation-prompts/01 through 09 in order as implementation guidance. You are authorized to continue between those phases without asking me to resubmit each phase prompt. This instruction overrides their per-phase stopping language. Reconcile existing docs instead of assuming phase 00 code exists or needlessly rewriting the same planning material. Preserve the original artifacts.
+
+Run the quality checks relevant to the initial implemented scope using phase 12 as guidance, and fix failures caused by your changes. Do not delay the initial functional release solely to finish messaging/moderation, broad final-project acceptance studies or deployment. Keep unmet final criteria clearly pending. Relevant security, persistence, capacity and core-workflow checks must still be real. A visual-only prototype with fake saves is not a functional submission.
+
+If accounts or infrastructure are missing, complete independent implementation/setup work and identify the exact remaining access needed. Do not fabricate data persistence, successful authentication, human usability results, concurrency results, or test passes. Never place privileged keys in browser code or submission archives. No paid AI runtime is required. Keep hosted resources unprovisioned until their concrete setup/deployment is authorized.
+
+ASSIGNMENT DELIVERABLES
+
+1. A working, responsive initial application with the implemented scope above.
+2. A source ZIP including necessary source, configuration examples, migrations, dependency lockfile and setup instructions. Exclude node_modules, generated build output, .git and secrets.
+3. Screenshots of the running implemented application, clearly distinguishing any sample/demo data from actual operations.
+4. The original supporting project materials and consolidated SRS/use-case documentation, with an honest implemented-versus-pending feature checklist.
+5. Actual validation commands/results and any remaining setup or execution limitations. A hosted link is optional for this milestone.
+
+STOP once the Assignment 2 package is ready and tell me exactly where its ZIP and screenshots are. If a required external prerequisite remains unavailable, say what prevents submission and what work is already complete. We will decide when to continue with remaining messaging, moderation, broader acceptance and deployment. Do not claim the assignment has been submitted to Canvas.
+
+PACKAGE CONTENTS
+
+Nine original project artifacts and all phase prompts are unchanged copies. Six consolidated Markdown specifications are included; implementation-status sections were removed from the relevant copies for a clean independent start. No app source, handoff reports, generated database types, migrations, previous test results, secrets or local service state is included. PACKAGE_MANIFEST.txt lists all packaged files and their SHA-256 hashes.

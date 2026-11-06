@@ -1,0 +1,5 @@
+# App-specific ignores live in app/.gitignore
+.env*
+!.env.example
+*.zip
+.DS_Store

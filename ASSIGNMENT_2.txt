@@ -1,0 +1,18 @@
+CS 4800.02 - Fall 2026 - Assignment 2
+
+Assignment requirements supplied by the student from Canvas:
+
+- Create an initial version of your class project application.
+- Use ChatGPT, Claude, or another generative AI tool to generate the app.
+- Attach and use the Business Plan, Software Requirements Specification, Use Case Specification and Architecture Specification created in the in-class exercises.
+- Include the Assignment 1 prototype if relevant.
+- The application should be a customer-facing functional version.
+- Focus primarily on user experience. Backends, databases and external API calls may be included if needed.
+- This is a group assignment. One team member submits the work on Canvas.
+
+Submission must include:
+- Source ZIP files containing all source files.
+- Screenshots of the application.
+- A viewable Git or other hosting link may also be provided.
+
+No due date or additional rubric was supplied in this conversation. A deployed link is optional under the supplied instructions. The initial-release feature scope in CLAUDE_START_HERE.txt is the team's development target, not an additional instructor requirement or a guarantee of a grade.

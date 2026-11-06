@@ -1,0 +1,40 @@
+# Bronco Pickup Requirements Traceability
+
+All requirements are specified; implementation and verification are pending for this independent build. This package includes no test results from another implementation.
+
+## Functional coverage
+
+- FR-01 → UC-01; implementation phases 03; planned original tests TC-01, TC-02. Status: specified; implementation and verification pending.
+- FR-02 → UC-02; implementation phases 05; planned original tests TC-03. Status: specified; implementation and verification pending.
+- FR-03 → UC-03; implementation phases 07; planned original tests TC-04, TC-16. Status: specified; implementation and verification pending.
+- FR-04 → UC-04; implementation phases 07; planned original tests TC-04, TC-16. Status: specified; implementation and verification pending.
+- FR-05 → UC-05; implementation phases 04,06; planned original tests TC-06, TC-07, TC-16. Status: specified; implementation and verification pending.
+- FR-06 → UC-06; implementation phases 06; planned original tests TC-08. Status: specified; implementation and verification pending.
+- FR-07 → UC-07; implementation phases 07; planned original tests TC-05, TC-06, TC-09, TC-10, TC-11, TC-16. Status: specified; implementation and verification pending.
+- FR-08 → UC-08; implementation phases 08; planned original tests TC-09, TC-10, TC-11, TC-16. Status: specified; implementation and verification pending.
+- FR-09 → UC-09; implementation phases 02,08; planned original tests TC-08, TC-09, TC-10, TC-11, TC-16. Status: specified; implementation and verification pending.
+- FR-10 → UC-10; implementation phases 10; planned original tests TC-12, TC-13, TC-16. Status: specified; implementation and verification pending.
+- FR-11 → UC-11; implementation phases 09; planned original tests TC-06, TC-09, TC-11, TC-14, TC-16. Status: specified; implementation and verification pending.
+- FR-12 → UC-12; implementation phases 11; planned original tests TC-15. Status: specified; implementation and verification pending.
+
+## Nonfunctional coverage
+
+- NFR-01 → phases 01,05–12; complete primary workflow at 375/768/1024/1440 pixels without clipping, overlap or horizontal scrolling. Evidence: screenshots and workflow results. Pending.
+- NFR-02 → phases 02,07–12; 25 simultaneous users, at least 95% of list/details/My Games/join/leave/message requests within 2 seconds; initial loads within 3 seconds on documented simulated broadband. Evidence: reproducible harness, environment and latency report. Pending.
+- NFR-03 → phase 13; full workflow immediately before each scheduled demonstration; 100% successful once-per-minute checks throughout each 30-minute demo/test session. Evidence: timestamped health logs. Pending.
+- NFR-04 → phases 12–13; at least five representative students, at least 80% finish create/find/join/message/My Games unassisted within 10 minutes; average ease rating at least 4/5. Evidence: anonymized observed results. Pending external participants.
+- NFR-05 → phases 01,05–12; zero critical/serious automated accessibility violations, all controls keyboard operable, associated labels, appropriate alt text, WCAG 2.1 AA text contrast. Evidence: axe plus manual keyboard/contrast review. Pending.
+- NFR-06 → phases 02,03,05,06,08,10–12; deny every defined unauthorized operation through UI/API/direct database/Storage paths; original TC-02/03/08/13/15 plus expanded role/removed-game checks. Evidence: real authenticated RLS integration results. Pending.
+- NFR-07 → phases 02,08–12; exactly one success among at least 20 distinct final-slot join contenders, no overcapacity, 100% view/data agreement after join/leave. Original TC-09/11 plus simultaneous capacity-edit/removal races. Evidence: synchronized real database requests and committed rows. Pending.
+- NFR-08 → phases 04,08–12; original TC-16, 20 consecutive primary-workflow runs with three test accounts and correct game/membership/message records. Evidence: isolated run IDs and assertions. Pending.
+- NFR-09 → phases 12–13; full workflow on actual latest stable Chrome, Edge, Firefox and Safari at final execution. Record actual versions; WebKit automation alone is not Safari proof. Pending.
+- NFR-10 → phases 01–12; production build, TypeScript and lint with zero errors, all unit/integration tests pass, at least 80% statement coverage individually for authentication/creation/filtering/participation/messaging/My Games. Evidence: commands and coverage reports. Pending.
+- NFR-11 → phases 01–13 and every sprint end; hosted billing shows $0, measured usage within then-current Supabase/Vercel quotas, no paid AI runtime requirement. Evidence: dated dashboards/terms and configuration audit. Pending hosted access.
+
+## Test accounts and integration matrix
+
+Use A organizer, B/C ordinary students, D administrator and V signed out in separate sessions. Add 20 distinct eligible nonmembers for final-slot concurrency. Test own/other resources, current/former/nonparticipant membership, upcoming/full/past/removed games, own/other profile writes and administrator escalation attempts. Confirm sessions through real Auth and keep fixtures isolated. Do not email uncontrolled real addresses. Clean up only run-owned test records.
+
+## Submission gate
+
+Initial Assignment 2 candidate requires verified FR-01–FR-09 and FR-11, responsive core screens, relevant authorization/persistence/concurrency checks, source ZIP, screenshots, original and consolidated planning documents, setup instructions and clearly disclosed remaining features. This is the team's proposed initial-release scope, not an instructor guarantee of grading. Final project acceptance requires all FR/NFR evidence above; no omitted feature is silently dropped.

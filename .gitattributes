@@ -1,0 +1,8 @@
+# Keep files byte-exact (original materials are hash-verified in PACKAGE_MANIFEST.txt).
+* text=auto eol=lf
+*.pdf binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary

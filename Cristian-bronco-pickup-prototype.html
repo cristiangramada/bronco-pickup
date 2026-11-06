@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clickable proof-of-concept for Bronco Pickup, a campus pickup sports platform.">
+  <title>Bronco Pickup - Interactive Storyboard</title>
+  <style>
+    :root {
+      --ink: #17352f;
+      --muted: #64746f;
+      --canvas: #f4f7f3;
+      --surface: #ffffff;
+      --green: #0d644f;
+      --green-2: #178366;
+      --mint: #dff2e9;
+      --gold: #ffb81c;
+      --gold-soft: #fff2cb;
+      --rust: #a54b25;
+      --line: #dce5df;
+      --danger: #ad2e2e;
+      --shadow: 0 18px 45px rgba(20, 58, 49, .11);
+      --shadow-sm: 0 8px 24px rgba(20, 58, 49, .08);
+      --radius: 22px;
+      --radius-sm: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255, 184, 28, .11), transparent 25rem),
+        var(--canvas);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    button, a, input, select, textarea { outline-color: var(--gold); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(255, 184, 28, .55);
+      outline-offset: 2px;
+    }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* Icon system */
+    .icon { width: 20px; height: 20px; display: inline-block; flex: 0 0 auto; }
+    .icon-lg { width: 26px; height: 26px; }
+
+    /* Shared controls */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 44px; border: 1px solid transparent; border-radius: 999px;
+      padding: 10px 18px; background: var(--green); color: white; font-weight: 760;
+      cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: var(--green-2); box-shadow: 0 8px 18px rgba(13, 100, 79, .2); }
+    .btn:active { transform: translateY(0); }
+    .btn.secondary { background: white; color: var(--ink); border-color: var(--line); }
+    .btn.secondary:hover { background: #f7faf8; box-shadow: var(--shadow-sm); }
+    .btn.gold { background: var(--gold); color: #332300; }
+    .btn.gold:hover { background: #ffc544; box-shadow: 0 8px 18px rgba(255, 184, 28, .24); }
+    .btn.ghost { background: transparent; color: var(--green); padding-inline: 12px; }
+    .btn.ghost:hover { background: var(--mint); box-shadow: none; }
+    .btn.danger { background: transparent; border-color: #eccaca; color: var(--danger); }
+    .btn.small { min-height: 36px; padding: 7px 13px; font-size: .86rem; }
+    .icon-btn {
+      width: 42px; height: 42px; display: inline-grid; place-items: center; border-radius: 50%;
+      border: 1px solid var(--line); background: white; cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--mint); }
+    .eyebrow { color: var(--rust); font-size: .76rem; text-transform: uppercase; letter-spacing: .14em; font-weight: 850; }
+    .badge, .chip {
+      display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+      padding: 7px 11px; font-size: .78rem; font-weight: 760; line-height: 1;
+    }
+    .badge { background: var(--mint); color: var(--green); }
+    .badge.gold { background: var(--gold-soft); color: #765000; }
+    .badge.rust { background: #f8e7df; color: var(--rust); }
+    .chip { border: 1px solid var(--line); background: white; color: var(--ink); cursor: pointer; }
+    .chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: white; }
+    .progress { height: 7px; background: #e7ede9; border-radius: 999px; overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--gold); border-radius: inherit; }
+    .muted { color: var(--muted); }
+
+    /* Authentication */
+    #authView {
+      min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 1.08fr) minmax(320px, .92fr);
+      background: var(--surface);
+    }
+    .auth-hero {
+      position: relative; overflow: hidden; padding: clamp(34px, 6vw, 80px);
+      display: flex; flex-direction: column; justify-content: space-between; color: white;
+      background: linear-gradient(145deg, #0a4f40 0%, #0d6d54 55%, #198667 100%);
+    }
+    .auth-hero::before {
+      content: ""; position: absolute; width: 520px; height: 520px; border: 90px solid rgba(255,255,255,.055);
+      border-radius: 50%; right: -250px; top: -180px;
+    }
+    .auth-hero::after {
+      content: ""; position: absolute; inset: auto -130px -230px auto; width: 420px; height: 420px;
+      border-radius: 50%; background: var(--gold); opacity: .13;
+    }
+    .brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 12px; font-weight: 900; letter-spacing: -.025em; font-size: 1.25rem; }
+    .brand-mark {
+      width: 43px; height: 43px; border-radius: 14px; display: grid; place-items: center;
+      color: #2d2100; background: var(--gold); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+    }
+    .hero-copy { position: relative; z-index: 1; max-width: 690px; margin: 80px 0; }
+    .hero-copy h1 { font-size: clamp(3rem, 7vw, 6.7rem); line-height: .93; margin: 14px 0 24px; letter-spacing: -.065em; }
+    .hero-copy p { font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.65; max-width: 590px; color: rgba(255,255,255,.82); }
+    .hero-flow { position: relative; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: rgba(255,255,255,.82); font-size: .82rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .hero-flow b { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+    .auth-panel { display: grid; place-items: center; padding: clamp(28px, 6vw, 72px); background: #fbfcfb; }
+    .auth-card { width: min(100%, 470px); }
+    .auth-card h2 { margin: 10px 0; font-size: clamp(2rem, 3.5vw, 3rem); letter-spacing: -.04em; }
+    .auth-card > p { margin: 0 0 28px; line-height: 1.65; color: var(--muted); }
+    .field { display: grid; gap: 7px; margin-bottom: 16px; }
+    .field label { font-size: .83rem; font-weight: 800; }
+    .field input, .field select, .field textarea, .search-box {
+      width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 13px;
+      background: white; padding: 12px 14px; color: var(--ink); transition: border-color .15s, box-shadow .15s;
+    }
+    .field textarea { min-height: 110px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus, .search-box:focus {
+      border-color: var(--green-2); box-shadow: 0 0 0 4px rgba(23, 131, 102, .1); outline: none;
+    }
+    .input-help { margin-top: -7px; color: var(--muted); font-size: .75rem; }
+    .auth-actions { display: grid; gap: 11px; margin-top: 24px; }
+    .auth-actions .btn { width: 100%; }
+    .demo-note { margin-top: 22px; padding: 14px 16px; background: var(--gold-soft); border-radius: var(--radius-sm); font-size: .79rem; line-height: 1.5; color: #664700; }
+
+    /* App shell */
+    #appView { min-height: 100vh; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; width: 252px; z-index: 20; display: flex; flex-direction: column;
+      padding: 26px 18px; background: #0c4d3f; color: white;
+    }
+    .sidebar .brand { padding: 0 8px 24px; }
+    .nav-label { margin: 20px 12px 10px; color: rgba(255,255,255,.48); font-size: .68rem; font-weight: 850; text-transform: uppercase; letter-spacing: .15em; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 13px;
+      border: 0; border-radius: 13px; background: transparent; color: rgba(255,255,255,.72);
+      text-align: left; cursor: pointer; font-weight: 720;
+    }
+    .nav-item:hover { color: white; background: rgba(255,255,255,.08); }
+    .nav-item.active { color: white; background: rgba(255,255,255,.14); box-shadow: inset 3px 0 0 var(--gold); }
+    .sidebar-bottom { margin-top: auto; }
+    .story-launch {
+      width: 100%; padding: 16px; border: 1px solid rgba(255,255,255,.13); border-radius: 17px;
+      background: rgba(255,255,255,.08); color: white; text-align: left; cursor: pointer;
+    }
+    .story-launch strong { display: block; margin: 5px 0; }
+    .story-launch small { color: rgba(255,255,255,.64); line-height: 1.4; }
+    .user-mini { display: flex; align-items: center; gap: 10px; padding: 18px 8px 0; margin-top: 18px; border-top: 1px solid rgba(255,255,255,.12); }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; background: var(--gold-soft); color: #6f4b00; font-weight: 900; }
+    .user-mini strong { display: block; font-size: .86rem; }
+    .user-mini small { color: rgba(255,255,255,.57); }
+    .main-shell { margin-left: 252px; min-height: 100vh; }
+    .topbar {
+      position: sticky; top: 0; z-index: 15; min-height: 76px; display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 14px clamp(20px, 4vw, 58px); background: rgba(244,247,243,.88); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(220,229,223,.8);
+    }
+    .topbar-title strong { display: block; font-size: 1.05rem; }
+    .topbar-title span { color: var(--muted); font-size: .78rem; }
+    .topbar-actions { display: flex; align-items: center; gap: 9px; }
+    .mobile-brand, .mobile-nav { display: none; }
+    main { padding: clamp(24px, 4vw, 52px); padding-bottom: 110px; }
+    .screen { display: none; animation: screenIn .28s ease both; }
+    .screen.active { display: block; }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .content-wrap { max-width: 1280px; margin: 0 auto; }
+
+    /* Browse */
+    .welcome-row { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 28px; }
+    .welcome-row h1, .page-head h1 { margin: 8px 0 7px; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1; letter-spacing: -.05em; }
+    .welcome-row p, .page-head p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .hero-card {
+      position: relative; overflow: hidden; display: grid; grid-template-columns: 1.15fr .85fr; min-height: 330px;
+      border-radius: 28px; background: #113e35; color: white; box-shadow: var(--shadow); margin-bottom: 30px;
+    }
+    .hero-card-copy { position: relative; z-index: 2; padding: clamp(28px, 5vw, 58px); align-self: center; }
+    .hero-card-copy h2 { max-width: 560px; margin: 12px 0 16px; font-size: clamp(2rem, 4.5vw, 4.1rem); line-height: .97; letter-spacing: -.055em; }
+    .hero-card-copy p { max-width: 560px; margin: 0 0 25px; color: rgba(255,255,255,.7); line-height: 1.6; }
+    .court-art { position: relative; min-height: 290px; overflow: hidden; background: #cb7250; }
+    .court-art::before {
+      content: ""; position: absolute; inset: 8%; border: 3px solid rgba(255,255,255,.78); border-radius: 8px;
+      background: linear-gradient(90deg, transparent 49.6%, rgba(255,255,255,.78) 49.6%, rgba(255,255,255,.78) 50.4%, transparent 50.4%);
+    }
+    .court-art::after {
+      content: ""; position: absolute; width: 104px; height: 104px; border-radius: 50%; top: 18%; left: 24%;
+      background: radial-gradient(circle at 35% 32%, #eaff77 0 13%, #b6d640 14% 100%);
+      box-shadow: 0 22px 24px rgba(48,30,17,.22); transform: rotate(-18deg);
+    }
+    .court-label { position: absolute; z-index: 2; right: 22px; bottom: 20px; padding: 10px 13px; border-radius: 12px; background: rgba(12, 57, 47, .86); backdrop-filter: blur(8px); font-size: .78rem; font-weight: 780; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin: 30px 0 17px; }
+    .section-head h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.025em; }
+    .section-head p { margin: 3px 0 0; color: var(--muted); font-size: .84rem; }
+    .filter-bar {
+      display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: 12px; margin-bottom: 19px;
+    }
+    .search-wrap { position: relative; }
+    .search-wrap .icon { position: absolute; left: 15px; top: 14px; color: var(--muted); }
+    .search-box { padding-left: 46px; }
+    .filter-panel {
+      display: none; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end;
+      padding: 17px; margin: -6px 0 18px; background: white; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm);
+    }
+    .filter-panel.open { display: grid; }
+    .filter-panel .field { margin: 0; }
+    .filter-panel .field select { min-height: 44px; padding: 8px 10px; }
+    .game-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .game-card {
+      position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .game-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .game-visual { min-height: 145px; position: relative; display: flex; align-items: flex-end; padding: 17px; overflow: hidden; }
+    .game-visual::before { content: ""; position: absolute; width: 150px; height: 150px; right: -35px; top: -55px; border: 30px solid rgba(255,255,255,.19); border-radius: 50%; }
+    .game-visual .sport-glyph { position: absolute; right: 19px; bottom: 8px; font-size: 4.4rem; filter: saturate(.85); transform: rotate(-8deg); }
+    .sport-tennis { background: linear-gradient(140deg, #759d2d, #b7d45c); }
+    .sport-basketball { background: linear-gradient(140deg, #b9542f, #e49c4e); }
+    .sport-soccer { background: linear-gradient(140deg, #277362, #6cad91); }
+    .sport-volleyball { background: linear-gradient(140deg, #38528d, #778cbe); }
+    .game-card-body { display: flex; flex-direction: column; flex: 1; padding: 18px; }
+    .game-card h3 { margin: 10px 0 8px; font-size: 1.18rem; letter-spacing: -.02em; }
+    .game-meta { display: grid; gap: 8px; color: var(--muted); font-size: .82rem; }
+    .game-meta span { display: flex; align-items: center; gap: 7px; }
+    .game-card-footer { margin-top: auto; padding-top: 17px; }
+    .capacity-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: .77rem; font-weight: 720; }
+    .view-link { width: 100%; margin-top: 15px; }
+    .empty-state { grid-column: 1 / -1; padding: 54px 24px; text-align: center; background: white; border: 1px dashed #b9c9c0; border-radius: var(--radius); }
+    .empty-state h3 { margin: 12px 0 5px; }
+
+    /* Details */
+    .back-link { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 0; color: var(--green); font-weight: 800; cursor: pointer; }
+    .detail-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .65fr); gap: 24px; margin-top: 20px; }
+    .detail-main, .detail-aside > section, .form-card, .profile-card, .my-card {
+      background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    }
+    .detail-cover { position: relative; min-height: 250px; display: flex; align-items: end; padding: clamp(24px, 5vw, 45px); border-radius: 21px 21px 0 0; overflow: hidden; }
+    .detail-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,37,31,.68), transparent 65%); }
+    .detail-cover-copy { position: relative; z-index: 2; color: white; }
+    .detail-cover-copy h1 { font-size: clamp(2rem, 4vw, 3.8rem); line-height: 1; margin: 9px 0 0; letter-spacing: -.05em; }
+    .detail-content { padding: clamp(22px, 4vw, 38px); }
+    .detail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 30px; }
+    .stat { padding: 15px; border-radius: 14px; background: #f4f8f5; }
+    .stat small { display: block; color: var(--muted); margin-bottom: 6px; }
+    .stat strong { font-size: .92rem; }
+    .detail-content h2 { margin: 28px 0 10px; font-size: 1.25rem; }
+    .detail-content p { color: var(--muted); line-height: 1.65; }
+    .participant-row { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 14px; }
+    .participant { display: flex; align-items: center; gap: 9px; padding: 8px 12px 8px 8px; border-radius: 999px; background: #f4f8f5; font-size: .8rem; font-weight: 760; }
+    .participant .avatar { width: 31px; height: 31px; font-size: .72rem; }
+    .chat-box { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .messages { max-height: 260px; overflow: auto; display: grid; gap: 15px; padding: 17px; background: #f7faf8; }
+    .message { display: grid; grid-template-columns: 34px 1fr; gap: 9px; align-items: start; }
+    .message .avatar { width: 34px; height: 34px; font-size: .69rem; }
+    .bubble { display: inline-block; max-width: 85%; padding: 10px 12px; border-radius: 5px 14px 14px 14px; background: white; box-shadow: 0 3px 8px rgba(20,58,49,.06); }
+    .bubble strong { font-size: .74rem; }
+    .bubble p { margin: 3px 0 0; color: var(--ink); font-size: .85rem; line-height: 1.45; }
+    .chat-compose { display: flex; gap: 9px; padding: 12px; background: white; }
+    .chat-compose input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; }
+    .detail-aside { display: grid; align-content: start; gap: 16px; }
+    .detail-aside > section { padding: 22px; }
+    .organizer { display: flex; align-items: center; gap: 12px; }
+    .organizer .avatar { width: 48px; height: 48px; }
+    .organizer strong { display: block; }
+    .organizer small { color: var(--muted); }
+    .join-card .capacity-row { margin-top: 15px; }
+    .join-card .btn { width: 100%; margin-top: 16px; }
+    .mini-notice { padding: 12px; border-radius: 12px; background: var(--gold-soft); color: #725000; font-size: .78rem; line-height: 1.45; }
+
+    /* My games */
+    .page-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 28px; }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tab-btn { border: 1px solid var(--line); border-radius: 999px; padding: 9px 15px; background: white; cursor: pointer; font-weight: 760; }
+    .tab-btn.active { background: var(--green); color: white; border-color: var(--green); }
+    .my-list { display: grid; gap: 15px; }
+    .my-card { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 19px; padding: 15px; align-items: center; }
+    .my-date { height: 100%; min-height: 106px; display: grid; place-items: center; align-content: center; border-radius: 16px; background: var(--mint); color: var(--green); }
+    .my-date strong { display: block; font-size: 2rem; line-height: 1; }
+    .my-date span { font-size: .75rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .my-card h3 { margin: 7px 0; }
+    .my-card p { margin: 0; color: var(--muted); font-size: .83rem; }
+    .my-actions { display: flex; gap: 8px; }
+
+    /* Create and profile */
+    .form-card { padding: clamp(22px, 4vw, 38px); max-width: 900px; }
+    .form-section { margin-bottom: 29px; }
+    .form-section h2 { margin: 0 0 4px; font-size: 1.18rem; }
+    .form-section > p { margin: 0 0 17px; color: var(--muted); font-size: .83rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 17px; }
+    .field.full { grid-column: 1 / -1; }
+    .radio-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .radio-card { position: relative; }
+    .radio-card input { position: absolute; opacity: 0; }
+    .radio-card label { display: block; height: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
+    .radio-card input:checked + label { border-color: var(--green); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green); }
+    .radio-card strong { display: block; margin-bottom: 3px; }
+    .radio-card small { color: var(--muted); }
+    .form-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .profile-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; }
+    .profile-card { padding: 25px; }
+    .profile-overview { text-align: center; }
+    .profile-overview .avatar { width: 104px; height: 104px; margin: 0 auto 15px; font-size: 2rem; }
+    .profile-overview h2 { margin: 0 0 4px; }
+    .profile-overview p { margin: 0; color: var(--muted); }
+    .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 22px; }
+    .profile-stats div { padding: 13px; border-radius: 13px; background: #f5f8f6; }
+    .profile-stats strong { display: block; font-size: 1.2rem; }
+    .profile-stats small { color: var(--muted); }
+    .sport-prefs { display: flex; flex-wrap: wrap; gap: 9px; }
+
+    /* Modal, toast, guided story */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(6, 31, 26, .64); backdrop-filter: blur(7px); }
+    .modal { width: min(100%, 480px); padding: 30px; border-radius: 25px; background: white; box-shadow: 0 28px 90px rgba(0,0,0,.3); animation: modalIn .22s ease both; }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+    .modal-icon { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: var(--mint); color: var(--green); }
+    .modal h2 { margin: 18px 0 8px; font-size: 1.7rem; letter-spacing: -.035em; }
+    .modal p { color: var(--muted); line-height: 1.55; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 24px; }
+    .toast {
+      position: fixed; z-index: 100; right: 24px; top: 24px; max-width: min(390px, calc(100vw - 40px));
+      display: flex; align-items: center; gap: 12px; padding: 15px 17px; border-radius: 15px;
+      background: #143e35; color: white; box-shadow: var(--shadow); transform: translateY(-130%); opacity: 0;
+      transition: transform .25s ease, opacity .25s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .story-dock {
+      position: fixed; z-index: 60; left: calc(252px + 28px); right: 28px; bottom: 22px;
+      display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center;
+      padding: 15px 17px; border-radius: 18px; background: #182e29; color: white; box-shadow: 0 18px 55px rgba(8,34,28,.35);
+    }
+    .story-count { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: var(--gold); color: #382600; font-weight: 900; }
+    .story-copy strong { display: block; font-size: .9rem; }
+    .story-copy span { display: block; margin-top: 3px; color: rgba(255,255,255,.67); font-size: .78rem; }
+    .story-actions { display: flex; gap: 7px; }
+    .story-actions .btn { min-height: 38px; }
+
+    /* Responsive */
+    @media (max-width: 1050px) {
+      .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-card { grid-template-columns: 1fr .68fr; }
+      .detail-layout { grid-template-columns: 1fr; }
+      .detail-aside { grid-template-columns: 1fr 1fr; }
+      .filter-panel { grid-template-columns: 1fr 1fr; }
+      .filter-panel .btn { align-self: end; }
+    }
+    @media (max-width: 760px) {
+      #authView { grid-template-columns: 1fr; }
+      .auth-hero { min-height: 430px; padding: 28px; }
+      .hero-copy { margin: 45px 0; }
+      .auth-panel { padding: 35px 22px 60px; }
+      .sidebar { display: none; }
+      .main-shell { margin-left: 0; }
+      .topbar { min-height: 66px; padding: 10px 17px; }
+      .topbar-title { display: none; }
+      .mobile-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; }
+      .mobile-brand .brand-mark { width: 38px; height: 38px; border-radius: 12px; }
+      main { padding: 23px 17px 105px; }
+      .mobile-nav {
+        position: fixed; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); left: 12px; right: 12px; bottom: 10px;
+        padding: 7px; border: 1px solid var(--line); border-radius: 19px; background: rgba(255,255,255,.94); backdrop-filter: blur(15px); box-shadow: var(--shadow);
+      }
+      .mobile-nav .nav-item { display: grid; justify-items: center; gap: 2px; min-height: 53px; padding: 5px; color: var(--muted); font-size: .65rem; text-align: center; }
+      .mobile-nav .nav-item.active { background: var(--mint); color: var(--green); box-shadow: none; }
+      .mobile-nav .nav-item span { display: block; }
+      .welcome-row, .page-head { align-items: start; flex-direction: column; }
+      .hero-card { grid-template-columns: 1fr; }
+      .court-art { min-height: 170px; }
+      .game-grid { grid-template-columns: 1fr; }
+      .filter-bar { grid-template-columns: 1fr auto; }
+      .filter-panel { grid-template-columns: 1fr; }
+      .detail-stats { grid-template-columns: 1fr 1fr; }
+      .detail-aside { grid-template-columns: 1fr; }
+      .my-card { grid-template-columns: 84px 1fr; }
+      .my-actions { grid-column: 1 / -1; justify-content: flex-end; }
+      .form-grid, .profile-layout { grid-template-columns: 1fr; }
+      .radio-cards { grid-template-columns: 1fr; }
+      .story-dock { left: 12px; right: 12px; bottom: 83px; grid-template-columns: auto 1fr; }
+      .story-actions { grid-column: 1 / -1; justify-content: flex-end; }
+    }
+    @media (max-width: 450px) {
+      .topbar .btn span { display: none; }
+      .filter-bar { grid-template-columns: 1fr; }
+      .detail-stats { grid-template-columns: 1fr; }
+      .form-actions { flex-direction: column-reverse; }
+      .form-actions .btn { width: 100%; }
+      .toast { right: 14px; top: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.7 6.2c3 2.2 5.7 6.1 6.4 11.8M18.4 5.8c-3.1 2.6-5.6 6.5-6.6 12.2M3.6 12.2c4.1-1.6 12.4-1.5 16.8.1" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H6v-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4m8-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 21c.8-4.3 3.3-6.4 7.5-6.4s6.7 2.1 7.5 6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5.3-8 11-8 11S4 15.3 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.5-3.4 2.3-5 5.5-5s5 1.6 5.5 5M15 6.5a3 3 0 0 1 0 5.8M16 14c2.7.2 4.2 1.9 4.5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-.7 4.7L8 20l11-11-4-4L4 16Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  </svg>
+
+  <section id="authView" aria-labelledby="authHeading">
+    <div class="auth-hero">
+      <div class="brand"><span class="brand-mark"><svg class="icon icon-lg"><use href="#i-ball"></use></svg></span> Bronco Pickup</div>
+      <div class="hero-copy">
+        <span class="eyebrow" style="color:#ffd66c">Built for CPP students</span>
+        <h1>Your next game is closer than you think.</h1>
+        <p>Discover casual campus sports, meet new teammates, and turn an open afternoon into a game worth remembering.</p>
+      </div>
+      <div class="hero-flow"><span>Create</span><b></b><span>Discover</span><b></b><span>Join</span><b></b><span>Coordinate</span><b></b><span>Play</span></div>
+    </div>
+    <div class="auth-panel">
+      <form class="auth-card" id="signInForm">
+        <span class="eyebrow">Prototype sign-in</span>
+        <h2 id="authHeading">Welcome back</h2>
+        <p>Use your CPP email to enter the interactive student experience.</p>
+        <div class="field">
+          <label for="email">CPP email</label>
+          <input id="email" type="email" value="maya@cpp.edu" autocomplete="email" required pattern=".+@cpp\.edu$" aria-describedby="emailHelp">
+          <span class="input-help" id="emailHelp">For this prototype, enter an address ending in @cpp.edu.</span>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" value="broncos" autocomplete="current-password" required>
+        </div>
+        <div class="auth-actions">
+          <button class="btn gold" type="submit">Sign in to Bronco Pickup <svg class="icon"><use href="#i-arrow"></use></svg></button>
+          <button class="btn secondary" type="button" id="storyStartAuth"><svg class="icon"><use href="#i-play"></use></svg> Start guided story</button>
+        </div>
+        <div class="demo-note"><strong>Classroom prototype:</strong> The credentials are pre-filled. No account is created and no information leaves this page.</div>
+      </form>
+    </div>
+  </section>
+
+  <section id="appView" class="hidden" aria-label="Bronco Pickup application">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand"><span class="brand-mark"><svg class="icon icon-lg"><use href="#i-ball"></use></svg></span> Bronco Pickup</div>
+      <div class="nav-label">Explore</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-screen="browse"><svg class="icon"><use href="#i-home"></use></svg> Discover</button>
+        <button class="nav-item" data-screen="mygames"><svg class="icon"><use href="#i-calendar"></use></svg> My Games</button>
+        <button class="nav-item" data-screen="create"><svg class="icon"><use href="#i-plus"></use></svg> Create a Game</button>
+        <button class="nav-item" data-screen="profile"><svg class="icon"><use href="#i-user"></use></svg> Profile</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="story-launch" id="storyStartSide">
+          <span class="eyebrow" style="color:#ffd66c">Interactive story</span>
+          <strong>A day in Maya's life</strong>
+          <small>Follow a 5-step student journey through the prototype.</small>
+        </button>
+        <div class="user-mini">
+          <div class="avatar">MR</div>
+          <div><strong>Maya Rodriguez</strong><small>CPP Student</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark"><svg class="icon"><use href="#i-ball"></use></svg></span> Bronco Pickup</div>
+        <div class="topbar-title"><strong id="topTitle">Discover games</strong><span id="topSubtitle">Find something happening on campus</span></div>
+        <div class="topbar-actions">
+          <button class="btn secondary small" type="button" id="storyStartTop"><svg class="icon"><use href="#i-play"></use></svg><span>Guided story</span></button>
+          <button class="icon-btn" type="button" id="signOutBtn" aria-label="Sign out"><svg class="icon"><use href="#i-user"></use></svg></button>
+        </div>
+      </header>
+
+      <main>
+        <section class="screen active" id="screen-browse" aria-labelledby="browseHeading">
+          <div class="content-wrap">
+            <div class="welcome-row">
+              <div><span class="eyebrow">Thursday, October 8</span><h1 id="browseHeading">Good afternoon, Maya.</h1><p>Three games near you still have room.</p></div>
+              <button class="btn" type="button" data-screen="create"><svg class="icon"><use href="#i-plus"></use></svg> Host a game</button>
+            </div>
+
+            <article class="hero-card">
+              <div class="hero-card-copy">
+                <span class="badge gold">Featured today</span>
+                <h2>Meet your match on campus.</h2>
+                <p>Whether you have twenty minutes or a free evening, there is a game—and a group of Broncos—waiting for you.</p>
+                <button class="btn gold" type="button" data-game="tennis"><svg class="icon"><use href="#i-ball"></use></svg> View tennis game</button>
+              </div>
+              <div class="court-art" role="img" aria-label="Stylized tennis court and ball"><span class="court-label">Kellogg Courts · 4:30 PM</span></div>
+            </article>
+
+            <div class="section-head">
+              <div><h2>Upcoming games</h2><p id="resultCount">4 games available</p></div>
+              <div class="sport-prefs" aria-label="Quick sport filters">
+                <button class="chip quick-filter" aria-pressed="true" data-sport="all">All</button>
+                <button class="chip quick-filter" aria-pressed="false" data-sport="Tennis">Tennis</button>
+                <button class="chip quick-filter" aria-pressed="false" data-sport="Basketball">Basketball</button>
+                <button class="chip quick-filter" aria-pressed="false" data-sport="Soccer">Soccer</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <div class="search-wrap"><svg class="icon"><use href="#i-search"></use></svg><label class="sr-only" for="searchGames">Search games</label><input class="search-box" id="searchGames" type="search" placeholder="Search by sport, title, or location…"></div>
+              <button class="btn secondary" type="button" id="filterToggle" aria-expanded="false" aria-controls="filterPanel"><svg class="icon"><use href="#i-filter"></use></svg> Filters</button>
+            </div>
+            <div class="filter-panel" id="filterPanel">
+              <div class="field"><label for="filterDate">Date</label><select id="filterDate"><option value="all">Any day</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select></div>
+              <div class="field"><label for="filterSkill">Skill</label><select id="filterSkill"><option value="all">Any level</option><option>Beginner</option><option>Intermediate</option><option>All levels</option></select></div>
+              <div class="field"><label for="filterMood">Atmosphere</label><select id="filterMood"><option value="all">Any atmosphere</option><option>Casual</option><option>Competitive</option></select></div>
+              <div class="field"><label for="filterSpace">Availability</label><select id="filterSpace"><option value="all">Any capacity</option><option value="open">Open spots</option></select></div>
+              <button class="btn secondary small" type="button" id="clearFilters">Clear</button>
+            </div>
+            <div class="game-grid" id="gameGrid"></div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-detail" aria-labelledby="detailTitle">
+          <div class="content-wrap">
+            <button class="back-link" type="button" data-screen="browse"><svg class="icon"><use href="#i-back"></use></svg> Back to games</button>
+            <div class="detail-layout">
+              <article class="detail-main">
+                <div class="detail-cover sport-tennis" id="detailCover">
+                  <div class="detail-cover-copy"><span class="badge gold" id="detailBadge">Intermediate · Casual</span><h1 id="detailTitle">Sunset Doubles Tennis</h1></div>
+                </div>
+                <div class="detail-content">
+                  <div class="detail-stats">
+                    <div class="stat"><small>Date & time</small><strong id="detailTime">Today · 4:30 PM</strong></div>
+                    <div class="stat"><small>Campus location</small><strong id="detailLocation">Kellogg Courts</strong></div>
+                    <div class="stat"><small>Duration</small><strong>About 90 min</strong></div>
+                  </div>
+                  <h2>About this game</h2>
+                  <p id="detailDescription">Looking for two more players for relaxed doubles after class. All intermediate players are welcome—bring a racquet if you have one.</p>
+                  <h2>Players <span class="muted" id="playerRatio">2 of 4</span></h2>
+                  <div class="participant-row" id="participantRow"></div>
+                  <h2>Game room</h2>
+                  <div class="chat-box">
+                    <div class="messages" id="messageList" aria-live="polite"></div>
+                    <form class="chat-compose" id="messageForm">
+                      <label class="sr-only" for="messageInput">Message game participants</label>
+                      <input id="messageInput" placeholder="Join the game to send a message" disabled>
+                      <button class="icon-btn" type="submit" aria-label="Send message" disabled id="sendMessage"><svg class="icon"><use href="#i-arrow"></use></svg></button>
+                    </form>
+                  </div>
+                </div>
+              </article>
+              <aside class="detail-aside">
+                <section class="join-card">
+                  <span class="eyebrow">Availability</span>
+                  <div class="capacity-row"><span id="spotsText">2 spots left</span><span id="capacityText">2 / 4 players</span></div>
+                  <div class="progress"><span id="detailProgress" style="width:50%"></span></div>
+                  <button class="btn" type="button" id="joinBtn"><svg class="icon"><use href="#i-plus"></use></svg><span>Join this game</span></button>
+                  <p class="mini-notice" id="joinNote">Joining lets you chat with the players and adds this event to My Games.</p>
+                </section>
+                <section>
+                  <span class="eyebrow">Organizer</span>
+                  <div class="organizer" style="margin-top:14px"><div class="avatar" id="organizerAvatar">JL</div><div><strong id="organizerName">Jordan Lee</strong><small>12 games hosted · ★ 4.9</small></div></div>
+                </section>
+                <section>
+                  <span class="eyebrow">Community safety</span>
+                  <p class="muted" style="font-size:.82rem;line-height:1.5">Help keep pickup games welcoming and respectful.</p>
+                  <button class="btn danger small" type="button" id="reportBtn"><svg class="icon"><use href="#i-flag"></use></svg> Report game</button>
+                </section>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-mygames" aria-labelledby="myGamesHeading">
+          <div class="content-wrap">
+            <div class="page-head"><div><span class="eyebrow">Your schedule</span><h1 id="myGamesHeading">My Games</h1><p>Everything you have joined or organized, in one place.</p></div><button class="btn" type="button" data-screen="create"><svg class="icon"><use href="#i-plus"></use></svg> Create a game</button></div>
+            <div class="tab-row" role="tablist" aria-label="My Games filters"><button class="tab-btn active" role="tab" aria-selected="true" data-mytab="upcoming">Upcoming</button><button class="tab-btn" role="tab" aria-selected="false" data-mytab="hosting">Hosting</button></div>
+            <div class="my-list" id="myGamesList"></div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-create" aria-labelledby="createHeading">
+          <div class="content-wrap">
+            <div class="page-head"><div><span class="eyebrow">Be the organizer</span><h1 id="createHeading">Create a game</h1><p>Set the plan. We will make it easy for other Broncos to find.</p></div></div>
+            <form class="form-card" id="createForm">
+              <div class="form-section">
+                <h2>Game basics</h2><p>Tell students what you want to play.</p>
+                <div class="form-grid">
+                  <div class="field full"><label for="gameTitle">Game title</label><input id="gameTitle" required maxlength="55" placeholder="e.g., Friday Friendly Volleyball"></div>
+                  <div class="field"><label for="gameSport">Sport</label><select id="gameSport" required><option value="">Select sport</option><option>Tennis</option><option>Basketball</option><option>Soccer</option><option>Volleyball</option><option>Badminton</option></select></div>
+                  <div class="field"><label for="gameCapacity">Maximum players</label><input id="gameCapacity" type="number" min="2" max="30" value="8" required></div>
+                  <div class="field full"><label for="gameDescription">Description</label><textarea id="gameDescription" required placeholder="What should players expect or bring?"></textarea></div>
+                </div>
+              </div>
+              <div class="form-section">
+                <h2>When and where</h2><p>Choose a clear campus meeting point.</p>
+                <div class="form-grid">
+                  <div class="field"><label for="gameDate">Date</label><input id="gameDate" type="date" value="2026-10-09" required></div>
+                  <div class="field"><label for="gameTime">Start time</label><input id="gameTime" type="time" value="16:00" required></div>
+                  <div class="field full"><label for="gameLocation">CPP location</label><select id="gameLocation" required><option value="">Select location</option><option>BRIC Courts</option><option>Kellogg Courts</option><option>University Quad</option><option>Bronco Recreation Field</option><option>Activity Center</option></select></div>
+                </div>
+              </div>
+              <div class="form-section">
+                <h2>Set expectations</h2><p>Help people find a game that feels right for them.</p>
+                <div class="field"><label>Skill level</label><div class="radio-cards"><div class="radio-card"><input id="skill1" type="radio" name="skill" value="Beginner"><label for="skill1"><strong>Beginner</strong><small>Learning is welcome</small></label></div><div class="radio-card"><input id="skill2" type="radio" name="skill" value="Intermediate" checked><label for="skill2"><strong>Intermediate</strong><small>Comfortable with basics</small></label></div><div class="radio-card"><input id="skill3" type="radio" name="skill" value="All levels"><label for="skill3"><strong>All levels</strong><small>Everyone can play</small></label></div></div></div>
+                <div class="field" style="margin-top:18px"><label>Atmosphere</label><div class="radio-cards"><div class="radio-card"><input id="mood1" type="radio" name="mood" value="Casual" checked><label for="mood1"><strong>Casual</strong><small>Social, relaxed play</small></label></div><div class="radio-card"><input id="mood2" type="radio" name="mood" value="Competitive"><label for="mood2"><strong>Competitive</strong><small>Focused and energetic</small></label></div></div></div>
+              </div>
+              <div class="form-actions"><button class="btn secondary" type="button" data-screen="browse">Cancel</button><button class="btn" type="submit"><svg class="icon"><use href="#i-check"></use></svg> Publish game</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-profile" aria-labelledby="profileHeading">
+          <div class="content-wrap">
+            <div class="page-head"><div><span class="eyebrow">Student profile</span><h1 id="profileHeading">Your player card</h1><p>Help organizers and teammates know who is joining.</p></div></div>
+            <div class="profile-layout">
+              <section class="profile-card profile-overview"><div class="avatar">MR</div><h2>Maya Rodriguez</h2><p>Computer Science · Junior</p><div class="profile-stats"><div><strong>7</strong><small>Games played</small></div><div><strong>2</strong><small>Games hosted</small></div></div></section>
+              <form class="profile-card" id="profileForm">
+                <div class="form-grid"><div class="field"><label for="profileName">Display name</label><input id="profileName" value="Maya Rodriguez"></div><div class="field"><label for="profileEmail">CPP email</label><input id="profileEmail" value="maya@cpp.edu" disabled></div><div class="field full"><label for="profileBio">Short bio</label><textarea id="profileBio">CS student who loves after-class tennis and low-key weekend games.</textarea></div></div>
+                <div class="field"><label>Preferred sports</label><div class="sport-prefs"><button class="chip profile-sport" type="button" aria-pressed="true">Tennis</button><button class="chip profile-sport" type="button" aria-pressed="true">Volleyball</button><button class="chip profile-sport" type="button" aria-pressed="false">Basketball</button><button class="chip profile-sport" type="button" aria-pressed="false">Soccer</button></div></div>
+                <div class="form-actions"><button class="btn" type="submit"><svg class="icon"><use href="#i-check"></use></svg> Save profile</button></div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="nav-item active" data-screen="browse"><svg class="icon"><use href="#i-home"></use></svg><span>Discover</span></button>
+      <button class="nav-item" data-screen="mygames"><svg class="icon"><use href="#i-calendar"></use></svg><span>My Games</span></button>
+      <button class="nav-item" data-screen="create"><svg class="icon"><use href="#i-plus"></use></svg><span>Create</span></button>
+      <button class="nav-item" data-screen="profile"><svg class="icon"><use href="#i-user"></use></svg><span>Profile</span></button>
+    </nav>
+  </section>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+      <div class="modal-icon" id="modalIcon"><svg class="icon icon-lg"><use href="#i-check"></use></svg></div>
+      <h2 id="modalTitle">You are in!</h2>
+      <p id="modalText">Sunset Doubles Tennis has been added to My Games.</p>
+      <div class="modal-actions" id="modalActions"><button class="btn" type="button" data-close-modal>Continue</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"></use></svg><span id="toastText">Saved</span></div>
+
+  <div class="story-dock hidden" id="storyDock" aria-live="polite">
+    <div class="story-count" id="storyCount">1/5</div>
+    <div class="story-copy"><strong id="storyTitle">A free afternoon</strong><span id="storyText">Maya wants to play tennis after class, but her usual group is busy.</span></div>
+    <div class="story-actions"><button class="btn ghost small" style="color:white" type="button" id="storyClose">Exit</button><button class="btn gold small" type="button" id="storyNext">Next <svg class="icon"><use href="#i-arrow"></use></svg></button></div>
+  </div>
+
+  <script>
+    const games = [
+      { id:'tennis', title:'Sunset Doubles Tennis', sport:'Tennis', glyph:'🎾', dateLabel:'Today', day:'today', time:'4:30 PM', location:'Kellogg Courts', skill:'Intermediate', mood:'Casual', max:4, players:['Jordan Lee','Avery Chen'], organizer:'Jordan Lee', initials:'JL', description:'Looking for two more players for relaxed doubles after class. All intermediate players are welcome—bring a racquet if you have one.', color:'sport-tennis', messages:[{name:'Jordan Lee', initials:'JL', text:'Court 3 is open. I’ll bring a fresh can of balls!'},{name:'Avery Chen', initials:'AC', text:'Perfect, I should be there about 10 minutes early.'}] },
+      { id:'basketball', title:'Lunch Break 3-on-3', sport:'Basketball', glyph:'🏀', dateLabel:'Today', day:'today', time:'12:15 PM', location:'BRIC Courts', skill:'All levels', mood:'Casual', max:6, players:['Sam Patel','Nia Brooks','Diego Kim','Taylor Young'], organizer:'Sam Patel', initials:'SP', description:'Quick half-court run during lunch. Teams rotate every game and all experience levels are welcome.', color:'sport-basketball', messages:[{name:'Sam Patel', initials:'SP', text:'Meet by the east-side court. Dark and light shirts if you have them!'}] },
+      { id:'soccer', title:'Friday Night Soccer', sport:'Soccer', glyph:'⚽', dateLabel:'Tomorrow', day:'tomorrow', time:'6:00 PM', location:'Bronco Recreation Field', skill:'Intermediate', mood:'Competitive', max:14, players:['Elena Park','Noah Williams','Riley Singh','Omar Diaz','Kai Turner','Mina Shah','Leo Garcia','Zoe Nguyen','Ben Harris','Ivy Reed'], organizer:'Elena Park', initials:'EP', description:'A friendly but fast-paced full-field game. Bring cleats, water, and both a light and dark shirt.', color:'sport-soccer', messages:[{name:'Elena Park', initials:'EP', text:'We have cones and two keepers. See everyone Friday!'}] },
+      { id:'volleyball', title:'Beginner Volleyball Mixer', sport:'Volleyball', glyph:'🏐', dateLabel:'Saturday', day:'later', time:'10:00 AM', location:'Activity Center', skill:'Beginner', mood:'Casual', max:12, players:['Priya Shah','Chris Walker','Maddie Kim'], organizer:'Priya Shah', initials:'PS', description:'New to volleyball? This is a low-pressure mixer with warmups, simple drills, and a casual game.', color:'sport-volleyball', messages:[{name:'Priya Shah', initials:'PS', text:'No gear needed—the Activity Center has volleyballs.'}] }
+    ];
+
+    const state = { signedIn:false, selected:'tennis', joined:new Set(), created:[], sport:'all', myTab:'upcoming', storyStep:-1 };
+    const titles = {
+      browse:['Discover games','Find something happening on campus'],
+      detail:['Game details','See the plan and meet the players'],
+      mygames:['My Games','Your upcoming schedule'],
+      create:['Create a game','Invite the campus to play'],
+      profile:['Your profile','Show teammates who you are']
+    };
+    const $ = s => document.querySelector(s);
+    const $$ = s => [...document.querySelectorAll(s)];
+    const esc = value => String(value).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    const icon = id => `<svg class="icon"><use href="#${id}"></use></svg>`;
+
+    function allGames(){ return [...state.created, ...games]; }
+    function getGame(id){ return allGames().find(g => g.id === id) || games[0]; }
+    function initials(name){ return name.split(/\s+/).map(n=>n[0]).slice(0,2).join('').toUpperCase(); }
+    function playerCount(game){ return game.players.length + (state.joined.has(game.id) ? 1 : 0); }
+
+    function gameCard(game){
+      const count = playerCount(game), left = Math.max(0, game.max-count), pct = Math.min(100, count/game.max*100);
+      return `<article class="game-card" data-card-sport="${esc(game.sport)}">
+        <div class="game-visual ${game.color}"><span class="badge gold">${esc(game.skill)}</span><span class="sport-glyph" aria-hidden="true">${game.glyph}</span></div>
+        <div class="game-card-body"><div><span class="badge">${esc(game.mood)}</span><h3>${esc(game.title)}</h3></div>
+          <div class="game-meta"><span>${icon('i-clock')} ${esc(game.dateLabel)} · ${esc(game.time)}</span><span>${icon('i-pin')} ${esc(game.location)}</span></div>
+          <div class="game-card-footer"><div class="capacity-row"><span>${left ? left+' spots left' : 'Game full'}</span><span>${count} / ${game.max}</span></div><div class="progress"><span style="width:${pct}%"></span></div>
+          <button class="btn secondary view-link" type="button" data-game="${esc(game.id)}">View game ${icon('i-arrow')}</button></div>
+        </div></article>`;
+    }
+
+    function renderGames(){
+      const query = $('#searchGames').value.trim().toLowerCase();
+      const skill = $('#filterSkill').value, mood = $('#filterMood').value, date = $('#filterDate').value, space = $('#filterSpace').value;
+      const filtered = allGames().filter(g => {
+        const searchable = `${g.title} ${g.sport} ${g.location}`.toLowerCase();
+        return (!query || searchable.includes(query)) && (state.sport==='all'||g.sport===state.sport) && (skill==='all'||g.skill===skill) && (mood==='all'||g.mood===mood) && (date==='all'||g.day===date) && (space==='all'||playerCount(g)<g.max);
+      });
+      $('#resultCount').textContent = `${filtered.length} game${filtered.length===1?'':'s'} available`;
+      $('#gameGrid').innerHTML = filtered.length ? filtered.map(gameCard).join('') : `<div class="empty-state"><span class="brand-mark" style="margin:auto">${icon('i-search')}</span><h3>No games match those filters</h3><p class="muted">Try clearing a filter or host the game you want to play.</p><button class="btn" type="button" data-screen="create">Create a game</button></div>`;
+    }
+
+    function openGame(id){ state.selected=id; renderDetail(); showScreen('detail'); }
+    function renderDetail(){
+      const g=getGame(state.selected), count=playerCount(g), joined=state.joined.has(g.id), hosting=state.created.some(c=>c.id===g.id), participating=joined||hosting, left=Math.max(0,g.max-count);
+      $('#detailTitle').textContent=g.title; $('#detailBadge').textContent=`${g.skill} · ${g.mood}`; $('#detailTime').textContent=`${g.dateLabel} · ${g.time}`; $('#detailLocation').textContent=g.location; $('#detailDescription').textContent=g.description;
+      $('#detailCover').className=`detail-cover ${g.color}`; $('#playerRatio').textContent=`${count} of ${g.max}`; $('#organizerName').textContent=g.organizer; $('#organizerAvatar').textContent=g.initials;
+      $('#participantRow').innerHTML=[...g.players,...(joined?['Maya Rodriguez']:[])].map(n=>`<div class="participant"><div class="avatar">${initials(n)}</div>${esc(n)}${n===g.organizer?' · Host':''}</div>`).join('');
+      $('#messageList').innerHTML=g.messages.map(m=>`<div class="message"><div class="avatar">${esc(m.initials)}</div><div class="bubble"><strong>${esc(m.name)}</strong><p>${esc(m.text)}</p></div></div>`).join('');
+      $('#spotsText').textContent=left?`${left} spot${left===1?'':'s'} left`:'Game full'; $('#capacityText').textContent=`${count} / ${g.max} players`; $('#detailProgress').style.width=`${count/g.max*100}%`;
+      const joinBtn=$('#joinBtn'); joinBtn.disabled=hosting||(!left&&!joined); joinBtn.className=`btn${joined||hosting?' secondary':''}`; joinBtn.innerHTML=hosting?`${icon('i-check')}<span>You’re hosting</span>`:joined?`${icon('i-check')}<span>Joined · Leave game</span>`:`${icon('i-plus')}<span>${left?'Join this game':'Game is full'}</span>`;
+      $('#joinNote').textContent=hosting?'You created this game. Use the game room below to coordinate with players.':joined?'You are on the player list. Use the game room below to coordinate.':'Joining lets you chat with the players and adds this event to My Games.';
+      $('#messageInput').disabled=!participating; $('#sendMessage').disabled=!participating; $('#messageInput').placeholder=participating?'Message the game room…':'Join the game to send a message';
+    }
+
+    function myGameCard(g, hosting=false){
+      const day = g.dateLabel==='Today'?'08':g.dateLabel==='Tomorrow'?'09':'10';
+      return `<article class="my-card"><div class="my-date"><span>OCT</span><strong>${day}</strong></div><div><span class="badge ${hosting?'gold':''}">${hosting?'Hosting':esc(g.sport)}</span><h3>${esc(g.title)}</h3><p>${esc(g.time)} · ${esc(g.location)} · ${playerCount(g)} of ${g.max} players</p></div><div class="my-actions"><button class="btn secondary small" type="button" data-game="${esc(g.id)}">Open game</button></div></article>`;
+    }
+    function renderMyGames(){
+      const hosting=state.myTab==='hosting'; const list=hosting?state.created:allGames().filter(g=>state.joined.has(g.id)||state.created.some(c=>c.id===g.id));
+      $('#myGamesList').innerHTML=list.length?list.map(g=>myGameCard(g,hosting||state.created.includes(g))).join(''):`<div class="empty-state"><span class="brand-mark" style="margin:auto">${icon('i-calendar')}</span><h3>${hosting?'You have not hosted a game yet':'Your schedule is wide open'}</h3><p class="muted">${hosting?'Create a game and invite the campus to play.':'Join a game and it will appear here automatically.'}</p><button class="btn" type="button" data-screen="${hosting?'create':'browse'}">${hosting?'Create a game':'Discover games'}</button></div>`;
+    }
+
+    function showScreen(name){
+      $$('.screen').forEach(s=>s.classList.toggle('active',s.id===`screen-${name}`));
+      $$('.nav-item[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
+      $('#topTitle').textContent=titles[name][0]; $('#topSubtitle').textContent=titles[name][1];
+      if(name==='mygames') renderMyGames(); if(name==='browse') renderGames();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function signIn(story=false){ state.signedIn=true; $('#authView').classList.add('hidden'); $('#appView').classList.remove('hidden'); renderGames(); renderMyGames(); if(story) startStory(); }
+    function toast(message){ $('#toastText').textContent=message; $('#toast').classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),2800); }
+    function closeModal(){ $('#modalBackdrop').classList.add('hidden'); }
+    function modal(title,text,actions){ $('#modalTitle').textContent=title; $('#modalText').textContent=text; $('#modalActions').innerHTML=actions||'<button class="btn" type="button" data-close-modal>Continue</button>'; $('#modalBackdrop').classList.remove('hidden'); $('#modalActions button')?.focus(); }
+
+    function toggleJoin(){
+      const g=getGame(state.selected), joined=state.joined.has(g.id);
+      if(state.created.some(c=>c.id===g.id)) return;
+      if(joined){ state.joined.delete(g.id); renderDetail(); renderMyGames(); modal('You left the game',`${g.title} has been removed from My Games.`); return; }
+      if(playerCount(g)>=g.max) return;
+      state.joined.add(g.id); renderDetail(); renderMyGames();
+      modal('You are in!',`${g.title} has been added to My Games. You can now message the group.`,`<button class="btn secondary" type="button" data-close-modal>Stay here</button><button class="btn" type="button" data-modal-screen="mygames">View My Games</button>`);
+    }
+
+    const storySteps=[
+      {screen:'browse',title:'1. A free afternoon',text:'Maya wants to play tennis after class, but her usual group is busy.'},
+      {screen:'browse',title:'2. Discover the right game',text:'She filters campus games and spots a casual doubles match nearby.'},
+      {screen:'detail',game:'tennis',title:'3. Check the details',text:'The time, skill level, atmosphere, location, and remaining capacity all feel right.'},
+      {screen:'detail',game:'tennis',join:true,title:'4. Join and coordinate',text:'One tap adds Maya to the roster and unlocks the game-room conversation.'},
+      {screen:'mygames',title:'5. Ready to play',text:'The match is now in My Games, giving Maya one reliable place to return for updates.'}
+    ];
+    function startStory(){ state.storyStep=0; $('#storyDock').classList.remove('hidden'); applyStory(); }
+    function applyStory(){
+      const step=storySteps[state.storyStep]; if(step.game) state.selected=step.game; if(step.join) state.joined.add(step.game);
+      if(step.screen==='detail') renderDetail(); showScreen(step.screen); $('#storyCount').textContent=`${state.storyStep+1}/5`; $('#storyTitle').textContent=step.title; $('#storyText').textContent=step.text; $('#storyNext').innerHTML=state.storyStep===storySteps.length-1?`${icon('i-check')} Finish story`:`Next ${icon('i-arrow')}`;
+    }
+    function nextStory(){ if(state.storyStep>=storySteps.length-1){ $('#storyDock').classList.add('hidden'); state.storyStep=-1; toast('Story complete — Maya is ready to play!'); return; } state.storyStep++; applyStory(); }
+
+    $('#signInForm').addEventListener('submit',e=>{ e.preventDefault(); signIn(false); });
+    $('#storyStartAuth').addEventListener('click',()=>signIn(true));
+    $('#signOutBtn').addEventListener('click',()=>{ $('#appView').classList.add('hidden'); $('#authView').classList.remove('hidden'); $('#storyDock').classList.add('hidden'); state.storyStep=-1; });
+    ['#storyStartSide','#storyStartTop'].forEach(id=>$(id).addEventListener('click',startStory));
+    $('#storyNext').addEventListener('click',nextStory); $('#storyClose').addEventListener('click',()=>{state.storyStep=-1;$('#storyDock').classList.add('hidden');});
+
+    document.addEventListener('click',e=>{
+      const nav=e.target.closest('[data-screen]'); if(nav){ showScreen(nav.dataset.screen); return; }
+      const game=e.target.closest('[data-game]'); if(game){ openGame(game.dataset.game); return; }
+      if(e.target.closest('[data-close-modal]')) closeModal();
+      const modalScreen=e.target.closest('[data-modal-screen]'); if(modalScreen){ closeModal(); showScreen(modalScreen.dataset.modalScreen); }
+    });
+    $('#modalBackdrop').addEventListener('click',e=>{ if(e.target===$('#modalBackdrop')) closeModal(); });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); $('#storyDock').classList.add('hidden'); } });
+    $('#filterToggle').addEventListener('click',()=>{ const open=$('#filterPanel').classList.toggle('open'); $('#filterToggle').setAttribute('aria-expanded',open); });
+    $('#searchGames').addEventListener('input',renderGames);
+    ['#filterDate','#filterSkill','#filterMood','#filterSpace'].forEach(id=>$(id).addEventListener('change',renderGames));
+    $$('.quick-filter').forEach(b=>b.addEventListener('click',()=>{ state.sport=b.dataset.sport; $$('.quick-filter').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderGames(); }));
+    $('#clearFilters').addEventListener('click',()=>{ state.sport='all'; $('#searchGames').value=''; ['#filterDate','#filterSkill','#filterMood','#filterSpace'].forEach(id=>$(id).value='all'); $$('.quick-filter').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sport==='all')); renderGames(); });
+    $('#joinBtn').addEventListener('click',toggleJoin);
+    $('#messageForm').addEventListener('submit',e=>{ e.preventDefault(); const input=$('#messageInput'), text=input.value.trim(), canMessage=state.joined.has(state.selected)||state.created.some(c=>c.id===state.selected); if(!text||!canMessage)return; const g=getGame(state.selected); g.messages.push({name:'Maya Rodriguez',initials:'MR',text}); input.value=''; renderDetail(); $('#messageList').scrollTop=$('#messageList').scrollHeight; toast('Message sent to the game room'); });
+    $('#reportBtn').addEventListener('click',()=>modal('Report this game?','This prototype demonstrates the reporting flow. No report will actually be submitted.','<button class="btn secondary" type="button" data-close-modal>Cancel</button><button class="btn danger" type="button" id="confirmReport">Submit demo report</button>'));
+    document.addEventListener('click',e=>{ if(e.target.closest('#confirmReport')){ closeModal(); toast('Demo report submitted for review'); } });
+    $$('.tab-btn').forEach(b=>b.addEventListener('click',()=>{ state.myTab=b.dataset.mytab; $$('.tab-btn').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b)}); renderMyGames(); }));
+    $$('.profile-sport').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')));
+    $('#profileForm').addEventListener('submit',e=>{e.preventDefault();toast('Profile changes saved for this demo');});
+    $('#createForm').addEventListener('submit',e=>{
+      e.preventDefault(); const title=$('#gameTitle').value.trim(), sport=$('#gameSport').value, max=Number($('#gameCapacity').value), location=$('#gameLocation').value;
+      const id='created-'+Date.now(), glyphs={Tennis:'🎾',Basketball:'🏀',Soccer:'⚽',Volleyball:'🏐',Badminton:'🏸'}, colors={Tennis:'sport-tennis',Basketball:'sport-basketball',Soccer:'sport-soccer',Volleyball:'sport-volleyball',Badminton:'sport-tennis'};
+      const timeRaw=$('#gameTime').value, [h,m]=timeRaw.split(':').map(Number), time=`${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
+      const game={id,title,sport,glyph:glyphs[sport]||'🏅',dateLabel:'Tomorrow',day:'tomorrow',time,location,skill:document.querySelector('[name="skill"]:checked').value,mood:document.querySelector('[name="mood"]:checked').value,max,players:['Maya Rodriguez'],organizer:'Maya Rodriguez',initials:'MR',description:$('#gameDescription').value.trim(),color:colors[sport]||'sport-soccer',messages:[{name:'Maya Rodriguez',initials:'MR',text:'Welcome! Drop a message if you have any questions.'}]};
+      state.created.unshift(game); state.selected=id; $('#createForm').reset(); $('#gameCapacity').value='8'; $('#gameDate').value='2026-10-09'; $('#gameTime').value='16:00'; document.querySelector('#skill2').checked=true; document.querySelector('#mood1').checked=true; renderGames(); renderMyGames();
+      modal('Game published!',`${title} is now visible to students. It is also listed under your hosted games.`,`<button class="btn secondary" type="button" data-modal-screen="mygames">View My Games</button><button class="btn" type="button" data-modal-screen="detail">Open game</button>`);
+    });
+    renderGames();
+  </script>
+</body>
+</html>

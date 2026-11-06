@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050">
+<defs>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#24404a" flood-opacity=".16"/></filter>
+  <marker id="arrow" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#627780"/></marker>
+  <style>
+    .title{font:700 32px Arial,sans-serif;fill:#102B34}.subtitle{font:400 16px Arial,sans-serif;fill:#52666f}.section{font:700 15px Arial,sans-serif;fill:#fff;letter-spacing:1px}.boxt{font:700 20px Arial,sans-serif;fill:#18323B}.body{font:400 15px Arial,sans-serif;fill:#42565e}.tiny{font:400 13px Arial,sans-serif;fill:#627780}.badge{font:700 13px Arial,sans-serif;fill:#0B5D4C}.label{font:600 13px Arial,sans-serif;fill:#536871}
+  </style>
+</defs>
+<rect width="1600" height="1050" fill="#FAFCFC"/>
+<rect x="0" y="0" width="1600" height="103" fill="#0B5D4C"/>
+<text x="60" y="49" class="title" fill="#fff" style="fill:#fff">Bronco Pickup Software Architecture</text>
+<text x="60" y="78" class="subtitle" style="fill:#D5E7E1">MVP deployment architecture for CPP pickup sports coordination</text>
+
+<!-- Actor lane -->
+<rect x="55" y="145" width="240" height="715" rx="18" fill="#EEF5F3" stroke="#A8C9BF" stroke-width="2"/>
+<rect x="55" y="145" width="240" height="48" rx="18" fill="#16745F"/><rect x="55" y="175" width="240" height="18" fill="#16745F"/>
+<text x="175" y="176" text-anchor="middle" class="section">ACTORS AND CLIENTS</text>
+<g filter="url(#shadow)"><rect x="82" y="245" width="186" height="142" rx="13" fill="#fff" stroke="#D6A021" stroke-width="2"/></g>
+<circle cx="175" cy="282" r="19" fill="#FFF2CB" stroke="#D6A021" stroke-width="2"/><circle cx="175" cy="276" r="6" fill="#D6A021"/><path d="M163 299 Q175 286 187 299" fill="none" stroke="#D6A021" stroke-width="4" stroke-linecap="round"/>
+<text x="175" y="333" text-anchor="middle" class="boxt">CPP Student</text><text x="175" y="358" text-anchor="middle" class="body">Mobile or desktop browser</text><text x="175" y="378" text-anchor="middle" class="body">Create, discover, join, message</text>
+<g filter="url(#shadow)"><rect x="82" y="471" width="186" height="142" rx="13" fill="#fff" stroke="#D6A021" stroke-width="2"/></g>
+<circle cx="175" cy="508" r="19" fill="#FFF2CB" stroke="#D6A021" stroke-width="2"/><circle cx="175" cy="502" r="6" fill="#D6A021"/><path d="M163 525 Q175 512 187 525" fill="none" stroke="#D6A021" stroke-width="4" stroke-linecap="round"/>
+<text x="175" y="559" text-anchor="middle" class="boxt">Administrator</text><text x="175" y="584" text-anchor="middle" class="body">Protected browser access</text><text x="175" y="604" text-anchor="middle" class="body">Review and remove reports</text>
+<text x="175" y="735" text-anchor="middle" class="badge">Accessible client baseline</text><text x="175" y="759" text-anchor="middle" class="tiny">Keyboard operation</text><text x="175" y="779" text-anchor="middle" class="tiny">Assistive technology support</text>
+
+<!-- Application boundary -->
+<rect x="370" y="145" width="705" height="715" rx="18" fill="#F4F8F8" stroke="#6B9297" stroke-width="2.5"/>
+<rect x="370" y="145" width="705" height="48" rx="18" fill="#143642"/><rect x="370" y="175" width="705" height="18" fill="#143642"/>
+<text x="722" y="176" text-anchor="middle" class="section">BRONCO PICKUP APPLICATION ON VERCEL</text>
+<g filter="url(#shadow)"><rect x="405" y="225" width="635" height="125" rx="14" fill="#E3F0ED" stroke="#0B5D4C" stroke-width="2"/></g>
+<text x="438" y="266" class="boxt">Presentation Layer</text><text x="438" y="291" class="body">Next.js pages and Tailwind UI</text><text x="438" y="315" class="body">Responsive forms, semantic markup, accessibility states</text>
+<text x="963" y="266" text-anchor="end" class="badge">HTTPS</text><text x="963" y="291" text-anchor="end" class="tiny">Browser session</text>
+<g filter="url(#shadow)"><rect x="405" y="385" width="635" height="125" rx="14" fill="#fff" stroke="#5A8587" stroke-width="2"/></g>
+<text x="438" y="426" class="boxt">Application Layer</text><text x="438" y="451" class="body">Route handlers and server actions</text><text x="438" y="475" class="body">Input validation, session resolution, error mapping</text>
+<g filter="url(#shadow)"><rect x="405" y="545" width="195" height="200" rx="14" fill="#fff" stroke="#5A8587" stroke-width="2"/></g>
+<text x="502" y="584" text-anchor="middle" class="boxt">Game Module</text><text x="502" y="615" text-anchor="middle" class="body">Create and edit</text><text x="502" y="638" text-anchor="middle" class="body">Browse and filter</text><text x="502" y="661" text-anchor="middle" class="body">Details and status</text>
+<g filter="url(#shadow)"><rect x="625" y="545" width="195" height="200" rx="14" fill="#fff" stroke="#5A8587" stroke-width="2"/></g>
+<text x="722" y="584" text-anchor="middle" class="boxt">Participation</text><text x="722" y="615" text-anchor="middle" class="body">Join and leave</text><text x="722" y="638" text-anchor="middle" class="body">Capacity transaction</text><text x="722" y="661" text-anchor="middle" class="body">My Games query</text>
+<g filter="url(#shadow)"><rect x="845" y="545" width="195" height="200" rx="14" fill="#fff" stroke="#5A8587" stroke-width="2"/></g>
+<text x="942" y="584" text-anchor="middle" class="boxt">Game Room</text><text x="942" y="615" text-anchor="middle" class="body">Messages</text><text x="942" y="638" text-anchor="middle" class="body">Reports</text><text x="942" y="661" text-anchor="middle" class="body">Moderation workflow</text>
+<path d="M722 350 V385 M722 510 V545 M600 645 H625 M820 645 H845" stroke="#627780" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+<!-- Data boundary -->
+<rect x="1150" y="145" width="395" height="715" rx="18" fill="#FFF9EB" stroke="#D6A021" stroke-width="2.5"/>
+<rect x="1150" y="145" width="395" height="48" rx="18" fill="#B97708"/><rect x="1150" y="175" width="395" height="18" fill="#B97708"/>
+<text x="1348" y="176" text-anchor="middle" class="section">SUPABASE MANAGED PLATFORM</text>
+<g filter="url(#shadow)"><rect x="1180" y="225" width="335" height="115" rx="13" fill="#fff" stroke="#D6A021" stroke-width="2"/></g><text x="1210" y="267" class="boxt">Supabase Auth</text><text x="1210" y="293" class="body">Identity, registration, session tokens</text><text x="1210" y="316" class="body">CPP email format validation</text>
+<g filter="url(#shadow)"><rect x="1180" y="380" width="335" height="145" rx="13" fill="#fff" stroke="#D6A021" stroke-width="2"/></g><text x="1210" y="422" class="boxt">PostgreSQL and Row Level Security</text><text x="1210" y="449" class="body">Profiles, games, participations</text><text x="1210" y="472" class="body">Messages and reports</text><text x="1210" y="495" class="body">Ownership and capacity enforcement</text>
+<g filter="url(#shadow)"><rect x="1180" y="565" width="335" height="115" rx="13" fill="#fff" stroke="#D6A021" stroke-width="2"/></g><text x="1210" y="607" class="boxt">Storage and Realtime</text><text x="1210" y="633" class="body">Optional avatars and message updates</text><text x="1210" y="656" class="body">Participant scoped subscriptions</text>
+<path d="M1075 285 H1150 M1075 448 H1150 M1075 623 H1150" stroke="#627780" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="1087" y="273" class="label">authenticated</text><text x="1087" y="436" class="label">RLS protected</text><text x="1087" y="611" class="label">realtime events</text>
+<!-- Client connectors -->
+<path d="M295 316 H370 M295 542 H370" stroke="#627780" stroke-width="3" fill="none" marker-end="url(#arrow)"/><text x="311" y="304" class="label">HTTPS</text><text x="311" y="530" class="label">HTTPS</text>
+<!-- footer principles -->
+<rect x="55" y="905" width="1490" height="90" rx="14" fill="#EAF3F1" stroke="#A8C9BF" stroke-width="1.5"/>
+<text x="90" y="941" class="boxt" style="font-size:18px">Architecture safeguards</text>
+<text x="90" y="968" class="body">The browser never decides capacity or authorization. The participation operation is atomic in PostgreSQL, and every exposed data path is protected by authenticated identity and Row Level Security.</text>
+<text x="1540" y="1025" text-anchor="end" class="tiny">Bronco Pickup | Software Architecture Specification | Fall 2026</text>
+</svg>
