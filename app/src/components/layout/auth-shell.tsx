@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Eyebrow } from "@/components/ui/badge";
+import { ViewerAuthSync } from "./account-area";
 import { BrandLink } from "./brand";
 
 /** Split-screen account layout from the UI reference (hero left, form card right). */
@@ -26,6 +27,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <main id="main-content" tabIndex={-1} className="grid place-items-center bg-[#fbfcfb] px-[22px] pt-9 pb-16 focus:outline-none md:p-[clamp(28px,6vw,72px)]">
         <div className="w-full max-w-[470px]">{children}</div>
       </main>
+      <Suspense fallback={null}>
+        <ViewerAuthSync />
+      </Suspense>
     </div>
   );
 }

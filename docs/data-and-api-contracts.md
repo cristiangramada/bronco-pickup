@@ -93,3 +93,18 @@ Records where the implemented schema refines the target contracts above (A01–A
 - **Privileges:** default Supabase grants are revoked. `service_role` has no table privileges. Trusted maintenance (administrator provisioning, fixtures) runs as the database owner. Administrator provisioning: `app_private.set_administrator(email, bool)`, owner-only, not exposed by the API.
 - **Avatars:** private Storage bucket `avatars` (JPEG/PNG/WebP, 2 MiB). Readable by confirmed students only (A03), writable only under `<user id>/`. `profiles.avatar_path` must start with the owner's id.
 - **Password length:** Supabase Auth rejects passwords over 72 characters. A02's 128 maximum is not achievable with this provider; the range is 8–72, confirmed by the owner as decision-log A09.
+
+---
+
+# Amendment — Stage 3 implementation, 2026-11-05
+
+Records how authentication was implemented against the contracts above (D01, D07, A01, A03, A09, A10). No database migration was added in Stage 3.
+
+- **Account routes:** `/register`, `/sign-in`, `/forgot-password`, `/reset-password` and `/auth/callback` as listed above, plus **`/auth/confirm`**: the landing page for links in confirmation and reset emails. Opening it changes nothing; a button posts the one-time token hash, so mail scanners that pre-open links can't use them up. `/auth/callback` remains as the fallback for PKCE `?code=` links.
+- **Form submissions are Server Actions**, not JSON route handlers. Next.js accepts them only as same-origin POSTs (Origin checked against Host), which is the CSRF protection for the cookie session. Each action derives identity from the session cookie and never accepts a user id. Results use the same codes as the error contract (`VALIDATION`, `UNAUTHENTICATED`, `FORBIDDEN`, `RATE_LIMITED`, `UNAVAILABLE`, `INTERNAL`) with field errors; passwords are never echoed back.
+- **Sessions:** `@supabase/ssr` cookie sessions. `src/proxy.ts` refreshes the cookies on every page request and sends visitors on protected routes to `/sign-in?next=<path>`. Pages and actions then validate the session with the Auth server (`auth.getUser`, which also rejects revoked sessions). Sign-out revokes this browser's refresh token and clears the cookies.
+- **Viewer resolution:** a session counts only when its email is confirmed and exactly `@cpp.edu` (otherwise the caller is a visitor, A03). The role comes from the RLS-protected `profiles` row, never from metadata. A missing profile triggers one server-side `ensure_profile()` retry; if that fails the student sees a retry/sign-out panel and dependent pages stay locked (D07).
+- **Return paths (D07):** only local paths are accepted. Absolute, protocol-relative, backslash, control-character (also percent-encoded) and account-page targets fall back to `/games`. An absolute URL on the app's own origin, as Supabase echoes it back in email links, is reduced to its path.
+- **No account discovery:** registering an existing address, requesting a reset for an unknown address and resending a confirmation all give the same answer as the normal case. A sign-in for an unconfirmed account says so, because the provider reports it.
+- **Password reset:** the recovery link sets a 15-minute httpOnly marker cookie bound to the user; `/reset-password` and its action require it. Supabase records confirmation and recovery links as the same sign-in method, so the session alone can't distinguish them. Reset goes through the same eligible inbox, so it doesn't bypass eligibility or confirmation.
+- **Cross-tab consistency:** each tab records an opaque account key (user id or `visitor`) in `localStorage`; when another tab changes it, the tab clears `bp:`-prefixed session storage and re-renders from the server.

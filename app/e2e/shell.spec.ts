@@ -62,11 +62,19 @@ test.describe("accessibility (NFR-05 subset)", () => {
 });
 
 test.describe("honest placeholders", () => {
-  test("unfinished routes say they are unavailable and offer no fake forms", async ({ page }) => {
-    for (const route of ["/games/new", "/my-games", "/profile", "/sign-in", "/register"]) {
+  test("unfinished public routes say they are unavailable and offer no fake forms", async ({ page }) => {
+    for (const route of ["/games/any-id"]) {
       await page.goto(route);
       await expect(page.getByText(/not available yet/i).first()).toBeVisible();
-      await expect(page.locator("form")).toHaveCount(0);
+      await expect(page.locator("main form")).toHaveCount(0);
+    }
+  });
+
+  test("protected placeholders ask visitors to sign in first (Stage 3)", async ({ page }) => {
+    for (const route of ["/games/new", "/my-games", "/profile"]) {
+      await page.goto(route);
+      await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent(route)}`);
+      await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
     }
   });
 
