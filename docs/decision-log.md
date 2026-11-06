@@ -103,3 +103,15 @@ Atmosphere (Casual, Competitive) and all other D06 limits are unchanged.
 ## A09 Password maximum (amends A02)
 
 Passwords must be **8–72 characters** (was 8–128). Supabase Auth rejects passwords longer than 72 characters (bcrypt limit); Stage 2 verified this against the local Auth server (72 accepted, 73 rejected). D01 already made length subject to verified provider policy. The project owner (Cristian) confirmed 8–72 on 2026-11-05. The A02 minimum and its NIST note are unchanged.
+
+## A10 Hosted email delivery (extends A01)
+
+Decided by the project owner (Cristian), 2026-11-05.
+
+- **Provider:** Resend's free tier, connected to hosted Supabase Auth as custom SMTP. Supabase's built-in email sends only 2 emails per hour, and only to project team members, so it can't serve real students.
+- **Sender domain:** a domain claimed free for the first year through the GitHub Student Developer Pack (for example a `.me` or `.tech` name). It is verified in Resend with the DNS records Resend gives (SPF/DKIM), and email is sent from a `no-reply@` address on that domain. The same domain may later serve the Vercel deployment.
+- **Email confirmation stays on (A01).** Password reset (D01) also depends on this delivery path.
+- **Fallback:** if the student-pack domain or Resend isn't available at deployment, use Gmail SMTP with an app password on a new team-owned Gmail account (never a personal one). Turning off confirmation is a last resort, because it allows registering with someone else's `@cpp.edu` address.
+- **Cost (NFR-11):** $0 for the Assignment 2 and final-project period. The domain renews at the registrar's normal price after the first year, so decide before renewal whether to keep it. Re-check Resend's free limits on its official pricing page at setup.
+- **Verification before any demo:** send confirmation and reset emails to at least two real `@cpp.edu` inboxes and check they arrive and don't land in spam.
+- **Scope:** this affects only hosted deployment. Local development and tests keep using the Mailpit test inbox, and no application code depends on the provider. No secrets in the repo: the Resend API key (used as the SMTP password) lives only in the Supabase dashboard.

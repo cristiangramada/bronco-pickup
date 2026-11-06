@@ -19,7 +19,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [ ] Game-room messaging (FR-10)
 - [ ] Reporting & moderation (FR-12)
 - [ ] Final acceptance: NFR-02 load, NFR-03 uptime, NFR-04 usability, NFR-09 browsers, NFR-10 coverage
-- [ ] Deployment & final handoff
+- [ ] Deployment & final handoff (hosted email: Resend + student-pack domain, decision-log A10)
 
 ## Handoffs
 
