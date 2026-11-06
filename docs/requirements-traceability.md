@@ -89,3 +89,17 @@ Evidence: `app/tests/db/profiles.test.ts` and `app/tests/db/storage.test.ts` (re
   - `components/ui/avatar.tsx` 100/89%
   
   Profile Server Actions and form components are covered by Playwright, which does not report coverage.
+
+## Status update — Stage 5, 2026-11-06
+
+Evidence: `app/tests/db/game-management.test.ts` (real local database, students' own sessions, through the same use cases the Server Actions call), `app/e2e/games.spec.ts` (production build, real local Auth/database), unit tests in `app/src/domain/game-rules.test.ts`, `app/src/domain/campus-local-time.test.ts`, `app/src/application/games.test.ts`, `app/src/features/games/game-form.test.tsx`. Recorded in `phase-handoffs/stage-05.md`.
+
+- FR-05: implemented and verified locally. `/games/new` collects title, sport, description, campus date and time, location (only those offering the sport, A07), skill level (A08), atmosphere and maximum players (2–30), with a meeting-point notice. The game and exactly one organizer membership are saved atomically; the confirmation appears only after the commit, on the game's own page, which survives a refresh and a new session. Double submits, duplicated requests and lost responses publish one game.
+- FR-06: implemented and verified locally. Only the organizer gets the edit form, until the game starts. Every field can be changed; capacity can't drop below attendance (checked again under the game lock); stale forms get a version conflict instead of overwriting; other students, administrators and visitors are refused by the page, the use case and the database.
+- FR-07 (partial): a basic details view at `/games/[id]` shows the saved values, organizer, players, availability, status and the A06 "Updated" note. The full page is Stage 6.
+- Create-game activity flow (UML): sign in → open Create → fill fields (client checks) → Publish → server/database validation → atomic insert of game + organizer membership → details page with confirmation; failures keep the input and write nothing.
+- NFR-06: create/edit bypass tests pass: spoofed `organizer_id`/`status`/`id` keys, non-organizer and administrator edits, visitor RPC calls and direct table updates are all refused, with the row unchanged.
+- NFR-07: concurrent saves from two stale tabs (one wins, one conflicts), duplicated create requests (one game), capacity below attendance, and a forced failure after the game insert (full rollback) are covered. The capacity-edit vs join race from Stage 2 still passes.
+- NFR-05: create (normal and error states), details and edit pass axe with no critical/serious violations; a game can be created with the keyboard alone; errors are announced and focused.
+- NFR-01: create, details and edit have no horizontal overflow at 375/768/1024/1440 px with long names and titles.
+- NFR-10: coverage (statements/branches): `application/games.ts` 100/94%, `domain/game-rules.ts` 100/99%, `domain/campus-local-time.ts` 100/100%, `features/games/game-form.tsx` 87/83%, `data/game-repository.ts` 92/87% (DB run). The Server Actions and pages are covered by Playwright, which doesn't report coverage.

@@ -144,3 +144,20 @@ Records how profiles and avatars were implemented against the contracts above (F
   - Leftovers from failed cleanups are deleted before the next upload.
   - Removal clears `avatar_path` first, then deletes the object.
 - **Public projection unchanged:** other students see `id`, `display_name` and `avatar_path` through `get_game` only. Visitors see neither names nor avatars (A03). There is no public profile route.
+
+---
+
+# Amendment — Stage 5 implementation, 2026-11-06
+
+Records how game creation and editing were implemented against the contracts above (FR-05, FR-06, D03, D04, D06, A04, A06, A07, A08). No database migration was added; `create_game`, `update_game` and `get_game` from Stage 2 are used unchanged.
+
+- **Routes:** `/games/new` (signed-in student), `/games/[id]/edit` (signed-in student; the form is shown only to the organizer of a game that hasn't started) and `/games/[id]` (public details at the game's stable URL; see below).
+  - Instead of `POST /api/games` and `PATCH /api/games/[id]`, the forms post to **Server Actions**: `createGameAction` and `updateGameAction` in `app/src/features/games/actions.ts`. Same reason as Stages 3–4: same-origin POSTs give CSRF protection for the cookie session.
+  - The actions take no organizer id, status or timestamps. Hidden fields carry only the create `request_id`, or the game id and version token for an edit; the database authorizes every write as the session user.
+- **Use cases:** `createGame`, `updateGame` and `loadGameForEdit` in `app/src/application/games.ts`. Field rules in `app/src/domain/game-rules.ts`; campus time conversion in `app/src/domain/campus-local-time.ts` (mirrors `app_private.campus_local_to_utc`).
+- **Form field names:** `title, sport, description, localDate, localTime, utcOffset, location, skillLevel, atmosphere, maxPlayers`. The game repository maps the database's snake_case field errors (`local_time`, `max_players`, …) to these names, so `AppError.fieldErrors` from `createGame`/`updateGame` now use the form names.
+- **Results:** `{ ok: true, gameId, message, unchanged? }` or `{ ok: false, code, message, fieldErrors?, values, requestId?, latest? }`, with the error-contract codes. Input is always echoed back on failure.
+- **Create idempotency:** the page issues one `request_id` (UUID) per page load. Retries after a double submit or a lost response reuse it and get the same game. After `IDEMPOTENCY_CONFLICT` (the same form already published a game with other details) the result carries a fresh `request_id`, so publishing again creates a separate game only when the student chooses to.
+- **Edit versioning:** the form sends `GameDetail.version` unchanged. On `VERSION_CONFLICT` the result includes the latest saved values and version; the form lists what differs and offers "Load the latest details" or "Save my edits over them". Nothing is overwritten without that explicit choice. A save that changes nothing (version unchanged) is reported as "Nothing changed".
+- **Campus time (D04):** the form shows campus time regardless of the device zone, previews the resulting start, flags spring-forward gaps, and shows a PDT/PST choice only for the repeated fall-back hour. `utcOffset` is sent only when the time is ambiguous.
+- **Details page:** `/games/[id]` reads `get_game` (organizer, roster and viewer only for confirmed students, A03) and shows the A06 "Updated <campus time>" note, availability, status and an Edit link for the organizer before the start. Missing, removed and malformed ids share one "This game isn't available" view. This basic view delivers phase 04's "read back through its stable URL"; the full FR-07 page, discovery and join/leave remain Stages 6–7.

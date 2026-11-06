@@ -62,10 +62,10 @@ test.describe("accessibility (NFR-05 subset)", () => {
 });
 
 test.describe("honest placeholders", () => {
-  test("unfinished public routes say they are unavailable and offer no fake forms", async ({ page }) => {
-    for (const route of ["/games/any-id"]) {
+  test("unknown game links say the game isn't available and offer no forms (Stage 5)", async ({ page }) => {
+    for (const route of ["/games/any-id", "/games/00000000-0000-4000-8000-000000000000"]) {
       await page.goto(route);
-      await expect(page.getByText(/not available yet/i).first()).toBeVisible();
+      await expect(page.getByRole("heading", { name: "This game isn't available", level: 1 })).toBeVisible();
       await expect(page.locator("main form")).toHaveCount(0);
     }
   });
