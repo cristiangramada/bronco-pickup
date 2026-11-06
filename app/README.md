@@ -65,6 +65,13 @@ Rules: pages call application services; domain modules stay framework-free; data
 - Only addresses ending exactly in `@cpp.edu` can register, and the email must be confirmed before sign-in. This checks the address format and inbox access; it is not official university sign-in.
 - Locally, confirmation and reset emails arrive in Mailpit: http://127.0.0.1:54324.
 
+## Profiles and avatars (Stage 4, FR-02)
+
+- `/profile`: display name, short bio, preferred sports with one skill level each, and an optional photo (initials otherwise). The email is shown read-only to its owner; the role is never editable.
+- Forms post to Server Actions in `src/features/profile/actions.ts`. Use cases are in `src/application/profile.ts`, the Supabase adapter in `src/data/profile-repository.ts`.
+- Photos are decoded and re-encoded on the server with `sharp` (`src/data/avatar-image.ts`): JPEG/PNG/WebP up to 2 MB in, a 512×512 WebP with no EXIF/GPS metadata out.
+- Photos are served to signed-in students only, by `GET /api/avatars/<user id>/<file>.webp`. Use `<Avatar>` (`src/components/ui/avatar.tsx`) wherever a student is shown.
+
 ## Health checks
 
 - `GET /api/health` — liveness (server up). No config or secrets.

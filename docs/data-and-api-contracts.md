@@ -108,3 +108,39 @@ Records how authentication was implemented against the contracts above (D01, D07
 - **No account discovery:** registering an existing address, requesting a reset for an unknown address and resending a confirmation all give the same answer as the normal case. A sign-in for an unconfirmed account says so, because the provider reports it.
 - **Password reset:** the recovery link sets a 15-minute httpOnly marker cookie bound to the user; `/reset-password` and its action require it. Supabase records confirmation and recovery links as the same sign-in method, so the session alone can't distinguish them. Reset goes through the same eligible inbox, so it doesn't bypass eligibility or confirmation.
 - **Cross-tab consistency:** each tab records an opaque account key (user id or `visitor`) in `localStorage`; when another tab changes it, the tab clears `bp:`-prefixed session storage and re-renders from the server.
+
+---
+
+# Amendment — Stage 4 implementation, 2026-11-05
+
+Records how profiles and avatars were implemented against the contracts above (FR-02, D02, D06, A03, A08). Source of truth: `app/supabase/migrations/20261105000700_profile_avatars.sql` and the `profile*` / `avatar*` modules in `app/src/{domain,application,data}/`.
+
+- **Routes:** `/profile` (signed-in student; own full profile).
+  - Instead of `GET/PATCH /api/profile` and `POST /api/profile/avatar`, the page reads the profile on the server and the forms post to **Server Actions**: `saveProfileAction`, `uploadAvatarAction` and `removeAvatarAction` in `src/features/profile/actions.ts`. The reason is the same as Stage 3: same-origin POSTs give CSRF protection for the cookie session.
+  - The actions take no user id, role or email. Identity comes from the session, and every write runs as the student under RLS.
+  - Results use the error contract codes, with field errors for `displayName`, `bio`, `sports`, `skill_<sport id>` and `avatar`.
+- **Added route:** `GET /api/avatars/<user id>/<object id>.webp` serves an avatar to signed-in, confirmed students only.
+  - Anything else (visitors, malformed or missing paths) gets the same 404.
+  - Responses are always `image/webp`, with `nosniff`, a sandboxing CSP, `Cross-Origin-Resource-Policy: same-origin` and `Cache-Control: private, max-age=3600`.
+  - Storage RLS checks the caller again.
+- **Profile model (A08):**
+  - `skill_levels` holds exactly one level (`beginner|intermediate|advanced`) for **every** preferred sport. The app requires this; the database still allows keys ⊆ `preferred_sports`.
+  - Preferred sports are stored in canonical sport order.
+  - The bio is stored with LF line breaks, and its 500-character limit is counted after that conversion.
+- **Editable fields:** `display_name`, `bio`, `preferred_sports` and `skill_levels`; `avatar_path` only through the avatar actions. The email is shown read-only to its owner. The role is shown but never editable.
+- **Avatar processing (D06):**
+  - Accepted uploads: JPEG, PNG or WebP up to 2 MiB, identified by magic bytes, not the declared type.
+  - Each upload is fully decoded with libvips (`sharp`). The decoded format must match the magic bytes, the image must be at least 16×16 px and at most 40 MP.
+  - EXIF orientation is applied, then the image is re-encoded to a 512×512 WebP with no metadata (first frame only). Only that output is stored.
+  - The Server Action body limit is raised to 2200 KB for this.
+- **Storage (narrowed):**
+  - Bucket `avatars` accepts `image/webp` only (2 MiB).
+  - Insert requires an eligible student, the name `<own id>/<lower-case uuid>.webp`, and fewer than 3 existing objects in the folder.
+  - The update policy was dropped, so objects are immutable. Replacing a photo means: store the new object, update the profile, then delete the old object.
+  - Read (confirmed students) and delete (own folder) policies are unchanged.
+- **`profiles.avatar_path`:** must match the same name pattern for the row's own id (constraint `profiles_avatar_path_owned`) and must name an existing object (trigger `profiles_avatar_exists`). New helpers: `app_private.is_avatar_object_name`, `app_private.avatar_object_count`, `app_private.avatar_object_exists`.
+- **Replacement/removal cleanup:**
+  - If the profile update fails after an upload, the new object is deleted again.
+  - Leftovers from failed cleanups are deleted before the next upload.
+  - Removal clears `avatar_path` first, then deletes the object.
+- **Public projection unchanged:** other students see `id`, `display_name` and `avatar_path` through `get_game` only. Visitors see neither names nor avatars (A03). There is no public profile route.

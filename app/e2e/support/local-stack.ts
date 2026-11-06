@@ -93,8 +93,21 @@ export async function emailLink(email: string, subject: RegExp): Promise<URL> {
   throw new Error(`no email matching ${subject} for ${email}`);
 }
 
+/** Avatar objects must be deleted through the Storage API (Storage refuses direct SQL deletes). */
+async function deleteAvatarObjects(pattern: string): Promise<void> {
+  const s = stack();
+  const owners = await sql<{ id: string }>("select id from auth.users where email like $1", [pattern]);
+  const storage = createClient(s.API_URL, s.SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } }).storage.from("avatars");
+  for (const { id } of owners) {
+    const { data } = await storage.list(id, { limit: 100 });
+    const names = (data ?? []).map((o) => `${id}/${o.name}`);
+    if (names.length > 0) await storage.remove(names);
+  }
+}
+
 export async function deleteRunData(run: string): Promise<void> {
   const pattern = `bp-e2e-${run}-%`;
+  await deleteAvatarObjects(pattern);
   await sql(
     `with u as (select id from auth.users where email like $1)
      delete from public.games where organizer_id in (select id from u)`,

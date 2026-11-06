@@ -115,3 +115,13 @@ Decided by the project owner (Cristian), 2026-11-05.
 - **Cost (NFR-11):** $0 for the Assignment 2 and final-project period. The domain renews at the registrar's normal price after the first year, so decide before renewal whether to keep it. Re-check Resend's free limits on its official pricing page at setup.
 - **Verification before any demo:** send confirmation and reset emails to at least two real `@cpp.edu` inboxes and check they arrive and don't land in spam.
 - **Scope:** this affects only hosted deployment. Local development and tests keep using the Mailpit test inbox, and no application code depends on the provider. No secrets in the repo: the Resend API key (used as the SMTP password) lives only in the Supabase dashboard.
+
+## A11 Avatar re-encoding and direct Storage uploads (extends D06)
+
+Decided by the project owner (Cristian), 2026-11-05.
+
+- **Decision:** keep the Stage 4 design. Photos uploaded through the app are always checked and re-encoded on the server (512×512 WebP, no metadata). Students keep upload rights on their own folder in the `avatars` bucket, and the server never uses the secret key for photo uploads.
+- **Accepted gap:** a student who calls the Storage API directly with their own session can store a WebP that skipped re-encoding (for example one that still carries metadata) and use it as their own photo.
+- **Why it's acceptable:** Storage still accepts only WebP, at most 2 MiB, in the student's own folder, named `<own id>/<uuid>.webp`, at most 3 objects. It is served only as `image/webp` with `nosniff` and a sandbox CSP, it is visible only to signed-in students (A03), and it affects only that student's own photo and data.
+- **Rejected alternative:** publishing processed photos with the secret key and removing students' insert rights. It would close the gap but uses the service role for a step of an ordinary student request, which the plan avoids.
+- **Revisit** before any real public launch, together with moderation of photo content.

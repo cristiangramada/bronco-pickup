@@ -6,8 +6,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 
 - [x] Stage 1 — Foundation & accessible UI shell (2026-11-05)
 - [x] Stage 2 — Database & security (2026-11-05; password rule 8–72 confirmed as A09)
-- [x] Stage 3 — Authentication (2026-11-05; approved by the owner; branch `stage-03-auth`, not committed)
-- [ ] Stage 4 — Profiles & avatars
+- [x] Stage 3 — Authentication (2026-11-05; approved by the owner; merged to `main` via PR #2, test fix via PR #3)
+- [x] Stage 4 — Profiles & avatars (2026-11-05; approved by the owner; direct-upload gap accepted as A11; branch `stage-04-profiles`, not committed)
 - [ ] Stage 5 — Game creation & editing
 - [ ] Stage 6 — Discovery, filters, details
 - [ ] Stage 7 — Join/leave & capacity
@@ -25,4 +25,5 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 
 - [Stage 1](phase-handoffs/stage-01.md) (+ decision review addendum)
 - [Stage 2](phase-handoffs/stage-02.md)
-- [Stage 3](phase-handoffs/stage-03.md) — next: Stage 4 (Profiles & avatars), after approval
+- [Stage 3](phase-handoffs/stage-03.md)
+- [Stage 4](phase-handoffs/stage-04.md) — next: Stage 5 (Game creation & editing), when you give the go-ahead
