@@ -123,6 +123,7 @@ What the new tests cover (all against the real local Auth server; nothing is moc
 - The account UI costs one Auth round-trip per page render (`getUser`). That's acceptable at this scale; revisit with `getClaims` plus a short-lived check if NFR-02 load tests show it matters.
 - After this run the local database is reset with no demo data. Run `npm run db:seed` for demo accounts (sign in with `LOCAL_SEED_PASSWORD`).
 - npm audit dev-tooling advisories, carried over.
+- **CI (added after approval):** the browser tests need the local stack, so they moved from the `app` job into a new `integration` job (formerly `database`) that starts Supabase, runs `npm run test:db`, writes `.env.local` with the new `npm run env:local` script and then runs Playwright. The first CI result is on PR #2.
 
 ## How to review
 

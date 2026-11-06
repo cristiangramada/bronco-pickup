@@ -14,7 +14,7 @@ Project status and plan: `../docs/progress-checklist.md`, `../docs/implementatio
 cd app
 npm ci
 npm run db:start             # local Supabase (first run downloads images)
-cp .env.example .env.local   # fill from `npm run db:status` (API_URL, PUBLISHABLE_KEY, SECRET_KEY)
+npm run env:local            # writes .env.local from `npm run db:status` (or copy .env.example and fill it in)
 npm run dev                  # http://localhost:3000
 ```
 
@@ -33,6 +33,7 @@ npm run dev                  # http://localhost:3000
 | `npm run db:start` / `db:stop` / `db:status` | Local Supabase stack |
 | `npm run db:reset` | Rebuild the local database from migrations |
 | `npm run db:types` | Regenerate `src/data/database.types.ts` |
+| `npm run env:local` | Write `.env.local` for the running local stack (never overwrites; `--force` to replace) |
 | `npm run db:seed` | Local-only demo accounts and games (needs `LOCAL_SEED_PASSWORD`) |
 | `npm run test:db` | Database integration tests: RLS, RPCs, constraints, 20-student race (local stack only) |
 
