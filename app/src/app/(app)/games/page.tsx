@@ -50,8 +50,8 @@ export default function DiscoverPage() {
         </div>
         <Notice tone="warning" title="Game listings are not connected yet" live={false}>
           <p>
-            Discovery, search and filters will load real games from the database in Stage 6 (FR-03, FR-04). No games are shown because none
-            can be loaded yet.{" "}
+            Discovery, search and filters will list real games from the database in Stage 6 (FR-03, FR-04). Until then no games are listed
+            here, but games you create are saved and open on their own page.{" "}
             <Link href="/preview" className="font-bold underline underline-offset-2">
               View the design preview
             </Link>{" "}

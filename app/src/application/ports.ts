@@ -1,5 +1,5 @@
+import type { GameInput } from "@/domain/game-rules";
 import type { GameDetail, ParticipationResult } from "./dto";
-import type { Atmosphere, Location, SkillLevel, Sport } from "@/domain/vocabulary";
 
 /**
  * Repository ports implemented by src/data adapters. Use cases depend on these interfaces, never on
@@ -8,22 +8,8 @@ import type { Atmosphere, Location, SkillLevel, Sport } from "@/domain/vocabular
  * All methods throw AppError (src/application/errors.ts) on failure.
  */
 
-/** Full editable game fields in campus local time (D04). */
-export interface GameInput {
-  title: string;
-  sport: Sport;
-  description: string;
-  /** Campus date, YYYY-MM-DD. */
-  localDate: string;
-  /** Campus time, HH:MM (24-hour). */
-  localTime: string;
-  /** Required only for the repeated hour when clocks fall back. */
-  utcOffset?: "-07:00" | "-08:00" | null;
-  location: Location;
-  skillLevel: SkillLevel;
-  atmosphere: Atmosphere;
-  maxPlayers: number;
-}
+/** Full editable game fields in campus local time (D04); defined with the rules in the domain layer. */
+export type { GameInput };
 
 export interface GameRepository {
   getGame(gameId: string): Promise<GameDetail>;

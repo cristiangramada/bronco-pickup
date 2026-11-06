@@ -72,6 +72,12 @@ Rules: pages call application services; domain modules stay framework-free; data
 - Photos are decoded and re-encoded on the server with `sharp` (`src/data/avatar-image.ts`): JPEG/PNG/WebP up to 2 MB in, a 512×512 WebP with no EXIF/GPS metadata out.
 - Photos are served to signed-in students only, by `GET /api/avatars/<user id>/<file>.webp`. Use `<Avatar>` (`src/components/ui/avatar.tsx`) wherever a student is shown.
 
+## Games: create and edit (Stage 5, FR-05/FR-06)
+
+- `/games/new` creates a game; `/games/[id]/edit` edits it (organizer only, until it starts); `/games/[id]` shows the saved game.
+- Forms post to Server Actions in `src/features/games/actions.ts`. Use cases are in `src/application/games.ts`, field rules in `src/domain/game-rules.ts`, campus time in `src/domain/campus-local-time.ts`; the database functions `create_game`/`update_game` check everything again.
+- Times are entered and shown in campus time (America/Los_Angeles) on every device. Each create page has its own request id, so a retried submit can't publish twice; edits carry a version token, so a stale tab can't overwrite a newer save without asking.
+
 ## Health checks
 
 - `GET /api/health` — liveness (server up). No config or secrets.

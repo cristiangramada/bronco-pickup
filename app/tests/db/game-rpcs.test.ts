@@ -95,12 +95,12 @@ describe("create_game", () => {
     const repo = createGameRepository(c.db);
     await expect(repo.createGame(gameInput({ localDate: nextDstDate("spring"), localTime: "02:30" }), newRequestId())).rejects.toMatchObject({
       code: "VALIDATION",
-      fieldErrors: { local_time: [expect.stringMatching(/does not exist/)] },
+      fieldErrors: { localTime: [expect.stringMatching(/does not exist/)] },
     });
     const fall = nextDstDate("fall");
     await expect(repo.createGame(gameInput({ localDate: fall, localTime: "01:30" }), newRequestId())).rejects.toMatchObject({
       code: "VALIDATION",
-      fieldErrors: { utc_offset: [expect.stringMatching(/twice/)] },
+      fieldErrors: { utcOffset: [expect.stringMatching(/twice/)] },
     });
     const pdt = await repo.createGame(gameInput({ localDate: fall, localTime: "01:30", utcOffset: "-07:00" }), newRequestId());
     const pst = await repo.createGame(gameInput({ localDate: fall, localTime: "01:30", utcOffset: "-08:00" }), newRequestId());
@@ -135,7 +135,7 @@ describe("update_game", () => {
     await createParticipationRepository(c.db).joinGame(game.id);
     await expect(repo.updateGame(game.id, gameInput({ maxPlayers: 2 }), game.version)).rejects.toMatchObject({
       code: "VALIDATION",
-      fieldErrors: { max_players: [expect.stringMatching(/at least 3/)] },
+      fieldErrors: { maxPlayers: [expect.stringMatching(/at least 3/)] },
     });
     const ok = await repo.updateGame(game.id, gameInput({ maxPlayers: 3 }), game.version);
     expect(ok.status).toBe("full");
