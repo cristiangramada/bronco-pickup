@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * LOCAL-ONLY demo data: four representative accounts and time-relative games.
+ * LOCAL-ONLY demo data: four representative accounts and time-relative games (tennis, basketball,
+ * soccer, volleyball, badminton and more; open and full; every skill level and atmosphere).
  *
  *   npm run db:seed            (reads LOCAL_SEED_PASSWORD from .env.local)
  *
@@ -80,6 +81,14 @@ const GAMES = [
   { key: "tennis", days: 2, time: "16:00", title: "Doubles Tennis", sport: "tennis", location: "tennis_courts", skill: "intermediate", atmosphere: "casual", max: 4, joiners: ["b", "c"] },
   { key: "frisbee", days: 3, time: "12:00", title: "Lunchtime Frisbee", sport: "frisbee", location: "bronco_commons", skill: "beginner", atmosphere: "casual", max: 2, joiners: ["c"] },
   { key: "pickle", days: 6, time: "19:00", title: "Advanced Pickleball", sport: "pickleball", location: "tennis_courts", skill: "advanced", atmosphere: "competitive", max: 8, joiners: [] },
+  // Stage 6 discovery fixtures: the five sports named in phase 07, across dates, levels and capacity.
+  { key: "tennis-singles", days: 1, time: "08:00", title: "Morning Singles Tennis", sport: "tennis", location: "tennis_courts", skill: "beginner", atmosphere: "casual", max: 2, joiners: ["c"] },
+  { key: "hoops-comp", days: 4, time: "20:00", title: "Competitive Half-Court Hoops", sport: "basketball", location: "bric", skill: "advanced", atmosphere: "competitive", max: 6, joiners: ["b", "c"] },
+  { key: "soccer", days: 2, time: "18:30", title: "Evening Soccer Scrimmage", sport: "soccer", location: "auxiliary_athletics_field", skill: "intermediate", atmosphere: "competitive", max: 14, joiners: ["b"] },
+  { key: "soccer-commons", days: 5, time: "15:00", title: "Friendly Soccer on the Commons", sport: "soccer", location: "bronco_commons", skill: "all_levels", atmosphere: "casual", max: 12, joiners: [] },
+  { key: "volleyball", days: 3, time: "19:30", title: "Indoor Volleyball Night", sport: "volleyball", location: "bric", skill: "all_levels", atmosphere: "casual", max: 12, joiners: ["b", "c"] },
+  { key: "badminton", days: 2, time: "13:00", title: "Lunch Break Badminton Doubles", sport: "badminton", location: "bronco_commons", skill: "intermediate", atmosphere: "casual", max: 4, joiners: ["b"] },
+  { key: "badminton-bric", days: 7, time: "17:00", title: "Badminton Ladder Practice", sport: "badminton", location: "bric", skill: "advanced", atmosphere: "competitive", max: 8, joiners: [] },
 ];
 
 for (const g of GAMES) {

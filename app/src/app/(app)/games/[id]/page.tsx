@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { GameDetail } from "@/application/dto";
 import { AppError } from "@/application/errors";
 import { SPORT_VISUALS } from "@/components/games/game-card";
+import { RefreshOnFocus } from "@/components/layout/refresh-on-focus";
 import { SignInLink } from "@/components/layout/sign-in-link";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, Eyebrow } from "@/components/ui/badge";
@@ -13,6 +14,7 @@ import { createGameRepository } from "@/data/game-repository";
 import { createServerDataClient } from "@/data/supabase-server";
 import { STATUS_LABELS } from "@/domain/game-status";
 import { atmosphereLabel, locationLabel, skillLevelLabel, sportLabel } from "@/domain/vocabulary";
+import { BackToGames } from "@/features/discovery/last-search";
 import { MEETING_POINT_NOTICE } from "@/features/games/copy";
 import { GameLoadError, GameNotFound } from "@/features/games/game-unavailable";
 import { formatCampusDate, formatCampusTime } from "@/lib/campus-time";
@@ -21,20 +23,25 @@ import { getViewer } from "@/server/session";
 export const metadata: Metadata = { title: "Game details" };
 
 /**
- * Game details at its stable URL, read from get_game (committed values, live counts, status derived
- * with database time). Visitors see counts only (A03); signed-in students also see the organizer and
- * players. Stage 5 delivers this basic view so a saved game can be opened again after a refresh or
- * in a new session; Stage 6 completes FR-07 and Stage 7 adds join/leave.
+ * FR-07 game details at the game's stable URL, read from get_game: committed values, live counts and
+ * a status derived with database time. Visitors see counts only (A03); signed-in, confirmed students
+ * also see the organizer and the player list (id, display name, avatar — never emails). get_game
+ * carries no messages. Started games stay readable by direct link (D05); removed and missing games
+ * share one "isn't available" view. Join/leave arrives in Stage 7.
  */
 export default function GameDetailsPage({ params, searchParams }: PageProps<"/games/[id]">) {
   return (
-    <Suspense fallback={<LoadingBlock label="Loading the game…" rows={2} />}>
-      <GameDetails params={params} searchParams={searchParams} />
-    </Suspense>
+    <>
+      <BackToGames />
+      <Suspense fallback={<LoadingBlock label="Loading the game…" rows={2} />}>
+        <GameDetails params={params} searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 
 const statusTone = { open: "mint", full: "gold", past: "neutral" } as const;
+const STATUS_DETAIL = { open: "Open for players", full: "Full", past: "Started" } as const;
 
 async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]">, "params" | "searchParams">) {
   const { id } = await params;
@@ -57,6 +64,7 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
 
   return (
     <>
+      <RefreshOnFocus />
       {confirmation ? (
         <Notice tone="success" title={confirmation === "published" ? "Game published" : "Changes saved"} className="mb-5">
           <p>
@@ -88,7 +96,7 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
           </div>
 
           <div className="p-[clamp(18px,4vw,30px)]">
-            <dl className="grid gap-3 sm:grid-cols-3">
+            <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <Stat label="Date & time">
                 <time dateTime={game.startsAt}>
                   {formatCampusDate(game.startsAt)} · {formatCampusTime(game.startsAt)}
@@ -96,6 +104,9 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
               </Stat>
               <Stat label="Sport">{sportLabel(game.sport)}</Stat>
               <Stat label="Campus location">{locationLabel(game.location)}</Stat>
+              <Stat label="Skill level">{skillLevelLabel(game.skillLevel)}</Stat>
+              <Stat label="Atmosphere">{atmosphereLabel(game.atmosphere)}</Stat>
+              <Stat label="Status">{STATUS_DETAIL[game.status]}</Stat>
             </dl>
             <p className="mt-3 text-xs text-muted">{MEETING_POINT_NOTICE}</p>
             {game.isUpdated ? (
@@ -151,6 +162,7 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
               </span>
             </div>
             <ProgressBar value={game.participantCount} max={game.maxPlayers} label={`${game.participantCount} of ${game.maxPlayers} players`} />
+            <p className="mt-2 text-xs text-muted">Capacity {game.maxPlayers}, organizer included. Counts are live and can change at any moment.</p>
             {isOrganizer && !started ? (
               <ButtonLink href={`/games/${game.id}/edit`} variant="secondary" className="mt-4 w-full">
                 <Icon name="edit" /> Edit game

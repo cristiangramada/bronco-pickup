@@ -237,6 +237,9 @@ isOneToOne: false
 "leave_game":
 { Args: { "p_game_id": string }; Returns: Json
                            },
+"list_games":
+{ Args: { "p_atmosphere"?: string,"p_cursor_id"?: string,"p_cursor_starts_at"?: string,"p_date"?: string,"p_direction"?: string,"p_limit"?: number,"p_location"?: string,"p_open_only"?: boolean,"p_query"?: string,"p_skill"?: string,"p_sport"?: string }; Returns: Json
+                           },
 "update_game":
 { Args: { "p_expected_updated_at": string,"p_game_id": string,"p_input": Json }; Returns: Json
                            }

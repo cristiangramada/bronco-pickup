@@ -29,7 +29,8 @@ Local services: API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, M
 - **RLS on every table.** Default Supabase grants are revoked (also for future objects); each role
   gets only what it needs. `service_role` has no table privileges at all.
 - **Visitors** (publishable key, no session): read reference data, read active games' public columns
-  (no `organizer_id`), call `get_game` (counts only, A03) and `health_check`. Nothing else.
+  (no `organizer_id`), call `get_game` and `list_games` (counts only, A03) and `health_check`.
+  Nothing else.
 - **Students** (confirmed `@cpp.edu` session): read/update only their own profile's editable columns
   (`display_name`, `avatar_path`, `bio`, `preferred_sports`, `skill_levels`); read their own
   membership rows; call `create_game`, `update_game`, `join_game`, `leave_game`, `ensure_profile`.
