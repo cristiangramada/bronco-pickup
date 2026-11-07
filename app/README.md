@@ -34,7 +34,7 @@ npm run dev                  # http://localhost:3000
 | `npm run db:reset` | Rebuild the local database from migrations |
 | `npm run db:types` | Regenerate `src/data/database.types.ts` |
 | `npm run env:local` | Write `.env.local` for the running local stack (never overwrites; `--force` to replace) |
-| `npm run db:seed` | Local-only demo accounts and games (needs `LOCAL_SEED_PASSWORD`) |
+| `npm run db:seed` | Local-only demo accounts and games across five sports (needs `LOCAL_SEED_PASSWORD`) |
 | `npm run test:db` | Database integration tests: RLS, RPCs, constraints, 20-student race (local stack only) |
 
 ## Source layout (layers)
@@ -77,6 +77,14 @@ Rules: pages call application services; domain modules stay framework-free; data
 - `/games/new` creates a game; `/games/[id]/edit` edits it (organizer only, until it starts); `/games/[id]` shows the saved game.
 - Forms post to Server Actions in `src/features/games/actions.ts`. Use cases are in `src/application/games.ts`, field rules in `src/domain/game-rules.ts`, campus time in `src/domain/campus-local-time.ts`; the database functions `create_game`/`update_game` check everything again.
 - Times are entered and shown in campus time (America/Los_Angeles) on every device. Each create page has its own request id, so a retried submit can't publish twice; edits carry a version token, so a stale tab can't overwrite a newer save without asking.
+
+## Discovery and details (Stage 6, FR-03/FR-04/FR-07)
+
+- `/games` lists upcoming games for everyone (visitors see counts, signed-in students also see who hosts). Search covers title, sport and location; filters are sport, campus date, location, skill level, atmosphere and open spots. Everything is in the URL, so links, Back and Forward keep the search.
+- The database function `list_games` does the filtering, counting, sorting and paging (`supabase/migrations/20261106000100_discovery.sql`). URL rules and cursors are in `src/domain/discovery-rules.ts`, the use case in `src/application/discovery.ts`, the adapter in `src/data/discovery-repository.ts`, the filter form and results in `src/features/discovery/`.
+- Skill filter rule: choosing Beginner, Intermediate or Advanced also shows games open to all levels; choosing All levels shows only those.
+- `/games/[id]` shows the full details; "Back to games" returns to the last search in this tab.
+- Performance baseline (local only): `node scripts/discovery-baseline.mjs [games]` adds temporary games, times `list_games` through the API, prints the query plans and removes everything it added.
 
 ## Health checks
 

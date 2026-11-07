@@ -125,3 +125,18 @@ Decided by the project owner (Cristian), 2026-11-05.
 - **Why it's acceptable:** Storage still accepts only WebP, at most 2 MiB, in the student's own folder, named `<own id>/<uuid>.webp`, at most 3 objects. It is served only as `image/webp` with `nosniff` and a sandbox CSP, it is visible only to signed-in students (A03), and it affects only that student's own photo and data.
 - **Rejected alternative:** publishing processed photos with the secret key and removing students' insert rights. It would close the gap but uses the service role for a step of an ordinary student request, which the plan avoids.
 - **Revisit** before any real public launch, together with moderation of photo content.
+
+---
+
+# Amendment — owner decision during Stage 6, 2026-11-06
+
+## A12 Skill-level filter matching (extends A08)
+
+Decided by the project owner (Cristian), 2026-11-06. No source defined how the discovery skill filter treats games marked All levels (phase 07 asks for one shared rule).
+
+- **Any level** (no filter): every game.
+- **Beginner**, **Intermediate** or **Advanced**: games at that level **and** games marked All levels, because an All-levels game welcomes players of every level.
+- **All levels**: only games marked All levels.
+- **Why:** the filter answers "which games can a player at this level join?". Beginners always see the games that welcome them, organizers who choose All levels aren't left out of filtered searches, and every filter choice gives a different result.
+- **Rejected alternatives:** exact matching for every level (beginners would miss All-levels games); making "All levels" show every game (it would duplicate "Any level").
+- **Where it lives:** one definition in the database (`app_private.skill_filter_matches`, used by `list_games`) and one in the domain (`skillFilterMatches` in `app/src/domain/discovery-rules.ts`); tests check they agree. The Skill level filter explains it: "A level also shows games open to all levels."

@@ -32,12 +32,21 @@ describe("schema from migrations", () => {
     expect(rows).toEqual([]);
   });
 
-  it("exposes no public function to anon except get_game and health_check", async () => {
+  it("exposes no public function to anon except get_game, health_check and list_games (Stage 6)", async () => {
     const { rows } = await privileged.query<{ routine_name: string }>(
       `select distinct routine_name from information_schema.routine_privileges
         where routine_schema = 'public' and grantee in ('anon', 'PUBLIC') order by 1`,
     );
-    expect(rows.map((r) => r.routine_name)).toEqual(["get_game", "health_check"]);
+    expect(rows.map((r) => r.routine_name)).toEqual(["get_game", "health_check", "list_games"]);
+  });
+
+  it("keeps the discovery helpers private (no EXECUTE for API roles)", async () => {
+    const { rows } = await privileged.query<{ role: string; fn: string; allowed: boolean }>(
+      `select r.role, f.fn, has_function_privilege(r.role, f.fn, 'execute') as allowed
+         from unnest(array['anon', 'authenticated']) as r (role)
+         cross join unnest(array['app_private.skill_filter_matches(text, text)', 'app_private.search_terms(text)']) as f (fn)`,
+    );
+    expect(rows.filter((r) => r.allowed)).toEqual([]);
   });
 });
 

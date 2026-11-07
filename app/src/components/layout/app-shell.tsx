@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-h-screen md:ml-[252px]">
-        <header className="sticky top-0 z-30 flex min-h-[66px] items-center justify-between gap-5 border-b border-line/80 bg-canvas/90 px-[17px] py-2.5 backdrop-blur-lg md:min-h-[76px] md:px-[clamp(20px,4vw,58px)]">
+        <header className="sticky top-0 z-30 flex min-h-[66px] items-center justify-between gap-5 border-b border-line/80 bg-canvas px-[17px] py-2.5 md:min-h-[76px] md:px-[clamp(20px,4vw,58px)]">
           <BrandLink small className="text-lg md:hidden" />
           <p className="hidden text-sm text-muted md:block">Pickup games around Cal Poly Pomona</p>
           <div className="flex items-center gap-2">

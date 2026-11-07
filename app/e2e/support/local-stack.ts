@@ -14,6 +14,7 @@ interface Status {
   API_URL: string;
   DB_URL: string;
   SECRET_KEY: string;
+  PUBLISHABLE_KEY: string;
   MAILPIT_URL?: string;
 }
 
@@ -57,6 +58,18 @@ export async function createConfirmedUser(label: string, displayName = `E2E ${la
   const { data, error } = await admin().createUser({ email, password, email_confirm: true, user_metadata: { display_name: displayName } });
   if (error || !data.user) throw new Error(`createUser failed: ${error?.message}`);
   return { id: data.user.id, email, password, displayName };
+}
+
+/**
+ * A student's own Supabase session (publishable key + their password), for fixtures that must go
+ * through the real RPCs (create_game, join_game) rather than direct SQL.
+ */
+export async function studentClient(user: { email: string; password: string }) {
+  const s = stack();
+  const client = createClient(s.API_URL, s.PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error } = await client.auth.signInWithPassword({ email: user.email, password: user.password });
+  if (error) throw new Error(`signIn failed: ${error.message}`);
+  return client;
 }
 
 export async function sql<T extends pg.QueryResultRow = pg.QueryResultRow>(text: string, params: unknown[] = []) {

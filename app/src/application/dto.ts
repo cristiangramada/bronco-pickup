@@ -20,6 +20,9 @@ export interface GameSummary {
   organizerName: string | null;
 }
 
+/** A discovery card (list_games): never includes organizer ids, emails, messages or moderation data. */
+export type DiscoveryCard = GameSummary & { status: "open" | "full"; spotsLeft: number };
+
 /** Limited person projection (A03: only for signed-in, confirmed students). */
 export interface PersonRef {
   id: string;
