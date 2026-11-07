@@ -16,6 +16,7 @@ import { STATUS_LABELS } from "@/domain/game-status";
 import { atmosphereLabel, locationLabel, skillLevelLabel, sportLabel } from "@/domain/vocabulary";
 import { BackToGames } from "@/features/discovery/last-search";
 import { MEETING_POINT_NOTICE } from "@/features/games/copy";
+import { ParticipationControl, type ParticipationState } from "@/features/participation/participation-control";
 import { GameLoadError, GameNotFound } from "@/features/games/game-unavailable";
 import { formatCampusDate, formatCampusTime } from "@/lib/campus-time";
 import { getViewer } from "@/server/session";
@@ -27,7 +28,8 @@ export const metadata: Metadata = { title: "Game details" };
  * a status derived with database time. Visitors see counts only (A03); signed-in, confirmed students
  * also see the organizer and the player list (id, display name, avatar — never emails). get_game
  * carries no messages. Started games stay readable by direct link (D05); removed and missing games
- * share one "isn't available" view. Join/leave arrives in Stage 7.
+ * share one "isn't available" view. Join/leave (FR-08) goes through ParticipationControl; which button
+ * it shows comes from this committed read, never from the client.
  */
 export default function GameDetailsPage({ params, searchParams }: PageProps<"/games/[id]">) {
   return (
@@ -42,6 +44,15 @@ export default function GameDetailsPage({ params, searchParams }: PageProps<"/ga
 
 const statusTone = { open: "mint", full: "gold", past: "neutral" } as const;
 const STATUS_DETAIL = { open: "Open for players", full: "Full", past: "Started" } as const;
+const PARTICIPATION_NOTE: Record<ParticipationState, string> = {
+  started: "This game has started. It can no longer be edited, joined or left.",
+  organizer: "You're hosting this game and count as one of the players. Organizers can't leave their own game.",
+  member: "Leaving frees your spot for someone else. You can leave any time before the game starts.",
+  open: "Joining adds you to the player list straight away, if a spot is still free when your request arrives.",
+  full: "Joining and leaving stop when the game starts.",
+  visitor: "Sign in with your CPP account to join this game.",
+  profile_missing: "Joining needs a student profile.",
+};
 
 async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]">, "params" | "searchParams">) {
   const { id } = await params;
@@ -61,6 +72,20 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
   // Confirmation after a committed create/edit (the form navigates here only after success).
   const confirmation = isOrganizer ? (query.published === "1" ? "published" : query.saved === "1" ? "saved" : null) : null;
   const visual = SPORT_VISUALS[game.sport];
+  const viewerId = viewer.status === "visitor" ? null : viewer.userId;
+  const participation: ParticipationState = started
+    ? "started"
+    : viewer.status === "profile_missing"
+      ? "profile_missing"
+      : viewer.status === "visitor" || !game.viewer
+        ? "visitor"
+        : isOrganizer
+          ? "organizer"
+          : game.viewer.isMember
+            ? "member"
+            : game.status === "full"
+              ? "full"
+              : "open";
 
   return (
     <>
@@ -136,6 +161,7 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
                     <span className="min-w-0 font-bold break-words">
                       {p.displayName}
                       {p.isOrganizer ? <span className="font-semibold text-muted"> · Organizer</span> : null}
+                      {p.id === viewerId ? <span className="font-semibold text-muted"> (you)</span> : null}
                     </span>
                   </li>
                 ))}
@@ -163,20 +189,13 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
             </div>
             <ProgressBar value={game.participantCount} max={game.maxPlayers} label={`${game.participantCount} of ${game.maxPlayers} players`} />
             <p className="mt-2 text-xs text-muted">Capacity {game.maxPlayers}, organizer included. Counts are live and can change at any moment.</p>
+            <ParticipationControl key={game.id} gameId={game.id} gameTitle={game.title} state={participation} />
             {isOrganizer && !started ? (
               <ButtonLink href={`/games/${game.id}/edit`} variant="secondary" className="mt-4 w-full">
                 <Icon name="edit" /> Edit game
               </ButtonLink>
             ) : null}
-            <p className="mt-4 text-xs leading-relaxed text-muted">
-              {started
-                ? "This game has started. It can no longer be edited, joined or left."
-                : isOrganizer
-                  ? "You're hosting this game and count as one of the players."
-                  : viewer.status === "visitor"
-                    ? "Sign in with your CPP account to see the players. Joining opens in a later stage (Stage 7)."
-                    : "Joining and leaving games aren't available yet (planned for Stage 7)."}
-            </p>
+            <p className="mt-4 text-xs leading-relaxed text-muted">{PARTICIPATION_NOTE[participation]}</p>
           </section>
 
           <section aria-labelledby="organizer-heading" className="rounded-[22px] border border-line bg-surface p-5 shadow-card">

@@ -40,6 +40,11 @@ Local services: API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, M
 - **Locking protocol**: every membership/capacity operation locks the game row first
   (`select … for update`). Triggers repeat the capacity, lifecycle and organizer checks for any
   writer, including the database owner.
+  `join_game`/`leave_game` check the start time with `clock_timestamp()` once they hold the lock
+  (Stage 7), so a call that waited past kickoff is refused.
+- **Message permission** (Stage 7, D08): `app_private.can_read_game_messages` /
+  `can_post_game_message` read the caller's current membership on every call, so leaving revokes
+  access in the same commit. Not executable by API roles until phase 10 uses them in policies.
 - **Avatars** (Stage 4): private `avatars` bucket. Confirmed students can read; visitors never can.
   - The app validates uploads (JPEG/PNG/WebP, 2 MiB, real image content) and stores only a
     re-encoded, metadata-free 512×512 WebP.

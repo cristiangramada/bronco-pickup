@@ -181,3 +181,20 @@ Records how discovery and details were implemented against the contracts above (
 - **Details (`/games/[id]`):** still `get_game` (Stage 2), unchanged. The page now shows date/time, sport, location, skill level, atmosphere and status as separate fields, plus description, organizer, roster (confirmed students only), capacity, attendance and spots left. Past games stay readable by direct link; removed/missing/malformed ids share "This game isn't available".
 - **Freshness:** discovery and details re-render from the server when the tab regains focus (at most every 15 s). A displayed open spot is labelled advisory; joining (Stage 7) is the only commit.
 - **Indexes:** no new index. Plans from the Stage 6 baseline (`app/scripts/discovery-baseline.mjs`, 3,000 games) use `games_sport_starts_idx` for sport filters and `participations_pkey` for counts; unfiltered listings scan `games` because most rows match.
+
+---
+
+# Amendment — Stage 7 implementation, 2026-11-06
+
+Records how join and leave were implemented against the contracts above (FR-08, FR-09, D03, D05, D08, A04). Source of truth: `app/supabase/migrations/20261106000200_participation.sql`, `app/src/application/participation.ts`, `app/src/features/participation/`.
+
+- **Route and transport:** join and leave happen on `/games/[id]`. Instead of `POST /api/games/[id]/join` and `/leave`, the page calls the **Server Actions** `joinGameAction(gameId)` and `leaveGameAction(gameId)` (same-origin POSTs give CSRF protection for the cookie session, as in Stages 3–6). The only input is the game id. No actor, count or status is sent.
+- **RPCs:** `join_game(p_game_id uuid)` and `leave_game(p_game_id uuid)` keep their Stage 2 signatures, result shape (`game_id, is_member, changed, participant_count, max_players, spots_left, status`), grants (`authenticated` only) and locking protocol. One change: the start-time check now uses `clock_timestamp()` after the game lock is held, not `now()` (the transaction start). A call that began before kickoff and waited for the lock past it is now `STARTED`. Before, it could commit after the start.
+- **Use case:** `changeParticipation(repo, "join" | "leave", gameId)` returns one outcome:
+  - Committed: `joined`, `left`.
+  - Unchanged successes (idempotent retries): `already_joined`, `not_member`.
+  - Definite refusals: `full`, `started`, `unavailable` (missing and removed share `NOT_FOUND`), `forbidden` (organizer leaving, unconfirmed or banned account, missing profile, with the database's reason), `signed_out`.
+  - `uncertain`: network or service failure, where the request may have committed. Both operations are idempotent, so the student is told that retrying is safe.
+- **Freshness:** after any definite outcome the action calls `revalidatePath("/", "layout")`. The details page re-renders from committed rows in the same response, and discovery (and any other visited page) refetches on the next visit. An uncertain outcome doesn't refresh.
+- **Message permission (D08):** `app_private.can_read_game_messages(game_id)` (current participant of an active game, including after the start) and `app_private.can_post_game_message(game_id)` (the same, before the start). Both read the caller's membership row on every call, so leaving revokes access in the same commit. Messages stay default-deny; neither helper is executable by API roles until phase 10 attaches them to the messages policies.
+- **My Games data:** until Stage 8 adds its use case, the agreement tests derive My Games from the student's own `participations` rows (RLS: own rows only) joined to active games (RLS hides removed ones) with `starts_at` in the future. Hosted games are included because the organizer always has a membership row.

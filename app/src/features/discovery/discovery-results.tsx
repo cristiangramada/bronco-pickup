@@ -9,7 +9,7 @@ import { discoveryHref, hasActiveFilters, type DiscoveryFilters } from "@/domain
 /**
  * One page of discovery results: count, cards, Previous/Next links (cursor in the URL, so pages are
  * linkable and Back works), or the empty/error state. Counts are the committed values at render
- * time; a displayed open spot is advisory until a join commits (Stage 7).
+ * time; a displayed open spot is advisory until a join commits (join_game on the details page).
  */
 export function DiscoveryResults({ result, filters }: { result: DiscoveryResult; filters: DiscoveryFilters }) {
   const filtered = hasActiveFilters(filters);
