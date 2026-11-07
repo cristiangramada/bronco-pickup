@@ -2,7 +2,7 @@
 
 Date: 2026-11-06 · Phase prompt: `implementation-prompts/07-discovery-and-details.md` · Branch: `feat/stage-06-discovery` (from `main` at `c62d604`) · Status: **complete, approved by the owner (2026-11-06)**; All levels rule confirmed as A12
 
-Nothing is committed yet. All changes are in the working tree of `feat/stage-06-discovery`.
+Committed on `feat/stage-06-discovery` (`e568436`) and merged to `main` via PR #8 (2026-11-07).
 
 ## Completed work
 
