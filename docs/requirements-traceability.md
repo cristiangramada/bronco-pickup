@@ -117,3 +117,30 @@ Evidence: `app/tests/db/discovery.test.ts` (real local database, visitor and stu
 - NFR-01: discovery with open filters and details with a long title have no horizontal overflow at 375/768/1024/1440 px.
 - NFR-02 (initial baseline only, not the acceptance test): with 3,000 games (1,850 upcoming, 15,157 memberships) on the local stack, `list_games` through the API took p95 ≤ 30 ms single-user for every scenario. The 25-user acceptance run is still pending (phase 12).
 - NFR-10: coverage (statements/branches): `application/discovery.ts` 100/100%, `domain/discovery-rules.ts` 99/100%, `features/discovery/discovery-filters.tsx` 98/86%, `data/discovery-repository.ts` 90/88% (DB run). The page, results list and focus-refresh helper are covered by Playwright, which doesn't report coverage.
+
+## Status update — Stage 7, 2026-11-06
+
+Evidence: `app/tests/db/participation.test.ts` (real local database, students' own sessions through PostgREST, through the same use case the Server Actions call), `app/tests/db/concurrency.test.ts` (Stage 2 races, still passing), `app/e2e/participation.spec.ts` (production build, real local Auth/database), unit tests in `app/src/application/participation.test.ts`, `app/src/features/participation/participation-control.test.tsx` and `app/src/features/participation/actions.test.ts`. Recorded in `phase-handoffs/stage-07.md`.
+
+- FR-08: implemented and verified locally. Signed-in students join from the game's details page and leave before the start, after a confirmation. The button shown always comes from committed state. Each result is announced:
+  - joined or left;
+  - already joined or not a member (stale tab);
+  - full, started or no longer available;
+  - organizer can't leave;
+  - signed out;
+  - not confirmed (lost response; retrying is safe).
+
+  Visitors get "Sign in to join", which returns them to the game. Organizers can't leave their own game.
+- FR-09: verified at the database and through the UI. In each case exactly one of the final-slot contenders succeeds and the rest are told the game is full:
+  - 20 contenders, three rounds through the API, plus 20 parallel connections (Stage 2);
+  - 25 contenders through the application use case.
+
+  Duplicate concurrent joins and leaves, join vs leave, many joiners vs few leavers, join vs capacity reduction (Stage 2), join vs removal and join/leave vs start time never exceed capacity or leave a stale membership.
+- FR-11 (data only): the query-derived My Games projection agrees with membership after every successful join/leave, drops removed and started games, and includes hosted games. The page is Stage 8.
+- Join-game activity flow (UML): open details → Join → server locks the game, re-checks status, start, membership and capacity → insert → details re-render with the committed roster; failures change nothing and say why.
+- NFR-07: cross-view agreement (committed rows, returned result, `get_game` count/roster/spots/status, the visitor view, the `list_games` card, each student's My Games projection and viewer flag) checked after every successful join/leave in the integration suite: 58 checks in the final run, 100% agreement. A 60-step scripted model test compares every step with a reference model. A start-time race found and fixed a real defect: joins waiting for the lock could commit after kickoff (see the contracts amendment).
+- NFR-06: join/leave take no actor (naming one is not a callable signature), leave removes only the caller's own row, direct membership writes are refused at the privilege level, only `authenticated` can execute the RPCs, visitors are asked to sign in, and accounts that became unconfirmed or banned are refused even with a valid token.
+- D08: leaving revokes message read/post permission in the same commit; starting stops posting; removal stops everything. Messages themselves stay default-deny until phase 10.
+- NFR-05: details pass axe (no critical/serious violations) before joining, after joining and with the leave dialog open. Join, the result notice (focused and announced), the leave dialog, Escape to cancel and confirming all work by keyboard alone.
+- NFR-01: the join result and leave dialog have no horizontal overflow at 375/768/1024/1440 px with a long title.
+- NFR-10: coverage (statements/branches): `application/participation.ts` 100/100%, `features/participation/actions.ts` 100/100%, `features/participation/participation-control.tsx` 97/96%, `data/game-repository.ts` 97/94% (DB run).

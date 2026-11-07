@@ -86,6 +86,13 @@ Rules: pages call application services; domain modules stay framework-free; data
 - `/games/[id]` shows the full details; "Back to games" returns to the last search in this tab.
 - Performance baseline (local only): `node scripts/discovery-baseline.mjs [games]` adds temporary games, times `list_games` through the API, prints the query plans and removes everything it added.
 
+## Join and leave (Stage 7, FR-08/FR-09)
+
+- Signed-in students join and leave on `/games/[id]`. The organizer counts as a player and can't leave. Nobody can join or leave once the game starts.
+- The page calls the Server Actions in `src/features/participation/actions.ts`; the use case is `src/application/participation.ts`. The only input is the game id: the database functions `join_game`/`leave_game` lock the game, decide who is joining from the session and re-check capacity, start time and status.
+- A result is shown only after the server answers, and the page then re-reads the committed roster and counts. A retry after a lost response is safe: it never adds someone twice.
+- Race and agreement tests: `tests/db/participation.test.ts` (plus the Stage 2 races in `tests/db/concurrency.test.ts`); browser tests: `e2e/participation.spec.ts`.
+
 ## Health checks
 
 - `GET /api/health` — liveness (server up). No config or secrets.

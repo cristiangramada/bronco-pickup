@@ -10,7 +10,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [x] Stage 4 — Profiles & avatars (2026-11-05; approved by the owner; direct-upload gap accepted as A11; merged to `main` via PR #4)
 - [x] Stage 5 — Game creation & editing (2026-11-06; approved by the owner; merged to `main` via PR #5)
 - [x] Stage 6 — Discovery, filters, details (2026-11-06; approved by the owner; All levels rule A12; merged to `main` via PR #8)
-- [ ] Stage 7 — Join/leave & capacity
+- [x] Stage 7 — Join/leave & capacity (2026-11-06; approved by the owner 2026-11-07; start-time lock fix and D08 membership-derived message permission; PR into `main` from `feat/stage-07-participation`)
 - [ ] Stage 8 — My Games
 - [ ] Stage 9 — Quality checks & Assignment 2 package
 
@@ -28,4 +28,5 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [Stage 3](phase-handoffs/stage-03.md)
 - [Stage 4](phase-handoffs/stage-04.md)
 - [Stage 5](phase-handoffs/stage-05.md)
-- [Stage 6](phase-handoffs/stage-06.md) — next: Stage 7 (Join/leave & capacity), when you give the go-ahead
+- [Stage 6](phase-handoffs/stage-06.md)
+- [Stage 7](phase-handoffs/stage-07.md) — next: Stage 8 (My Games), when you give the go-ahead
