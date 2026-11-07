@@ -38,3 +38,13 @@ Independent build of Bronco Pickup. First milestone: CS 4800.02 Assignment 2 (cu
 - Docker Desktop running (required from Stage 2 for local Supabase), or an authorized free hosted Supabase dev project.
 - Supabase CLI via project devDependency. Playwright browsers and Supabase Docker images are downloaded during setup.
 - Local Git only; no remote unless requested. Vercel/SMTP/usability participants not needed for Assignment 2.
+
+---
+
+## Amendment — Git workflow, 2026-11-06
+
+Replaces "Local Git only; no remote unless requested" under Prerequisites. Decided by the project owner (Cristian).
+
+- The repository is on GitHub (`cristiangramada/bronco-pickup`, default branch `main`), with CI on pull requests.
+- Each stage, fix or decision gets its own branch from the latest `main`, named `type/short-description` (e.g. `feat/stage-06-discovery`). Work is committed there, pushed, and proposed in a pull request; the owner reviews and merges.
+- Commit messages and PR titles follow Conventional Commits (`type(scope): summary`). Full rules: `../CONTRIBUTING.md`. Earlier commits are left as they are.
