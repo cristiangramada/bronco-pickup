@@ -2,7 +2,7 @@
 
 Date: 2026-11-06 · Phase prompt: `implementation-prompts/08-participation-and-capacity.md` · Branch: `feat/stage-07-participation` (from `main` at `0b2acb2`) · Status: **complete, approved by the owner (2026-11-07)**
 
-Committed on `feat/stage-07-participation` and proposed to `main` in a pull request; the owner reviews and merges.
+Committed on `feat/stage-07-participation` (`cc2a3bd`) and merged to `main` via PR #10 (2026-11-07).
 
 ## Completed work
 
