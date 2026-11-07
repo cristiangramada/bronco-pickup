@@ -7,9 +7,9 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [x] Stage 1 — Foundation & accessible UI shell (2026-11-05)
 - [x] Stage 2 — Database & security (2026-11-05; password rule 8–72 confirmed as A09)
 - [x] Stage 3 — Authentication (2026-11-05; approved by the owner; merged to `main` via PR #2, test fix via PR #3)
-- [x] Stage 4 — Profiles & avatars (2026-11-05; approved by the owner; direct-upload gap accepted as A11; branch `stage-04-profiles`, not committed)
-- [x] Stage 5 — Game creation & editing (2026-11-06; approved by the owner; branch `stage-05-games`, PR into `main`)
-- [x] Stage 6 — Discovery, filters, details (2026-11-06; approved by the owner; All levels rule A12; branch `feat/stage-06-discovery`, not committed yet)
+- [x] Stage 4 — Profiles & avatars (2026-11-05; approved by the owner; direct-upload gap accepted as A11; merged to `main` via PR #4)
+- [x] Stage 5 — Game creation & editing (2026-11-06; approved by the owner; merged to `main` via PR #5)
+- [x] Stage 6 — Discovery, filters, details (2026-11-06; approved by the owner; All levels rule A12; merged to `main` via PR #8)
 - [ ] Stage 7 — Join/leave & capacity
 - [ ] Stage 8 — My Games
 - [ ] Stage 9 — Quality checks & Assignment 2 package
