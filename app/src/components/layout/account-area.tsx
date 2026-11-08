@@ -1,7 +1,7 @@
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { signOutAction } from "@/features/auth/actions";
+import { SignOutForm } from "@/features/auth/sign-out-form";
 import { getViewer } from "@/server/session";
 import type { Viewer } from "@/application/auth";
 import { AuthSync } from "./auth-sync";
@@ -20,15 +20,9 @@ function accountKey(viewer: Viewer): string {
 const onDark =
   "inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/30 bg-transparent px-3.5 py-1.5 text-sm font-bold text-white transition hover:bg-white/10";
 
-/** A plain form POST to a Server Action: works before hydration and clears cookies on the server. */
+/** Works before hydration (plain form POST) and, once hydrated, ends with a full page load. */
 function SignOutButton({ tone }: { tone: "light" | "dark" }) {
-  return (
-    <form action={signOutAction}>
-      <button type="submit" className={tone === "dark" ? onDark : buttonClasses("secondary", "sm", "whitespace-nowrap")}>
-        Sign out
-      </button>
-    </form>
-  );
+  return <SignOutForm className={tone === "dark" ? onDark : buttonClasses("secondary", "sm", "whitespace-nowrap")} />;
 }
 
 /** Cross-tab account sync for any layout (see AuthSync). Renders nothing visible. */

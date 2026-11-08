@@ -1,6 +1,7 @@
 import type { DiscoveryFilters, PageDirection, SortKey } from "@/domain/discovery-rules";
 import type { GameInput } from "@/domain/game-rules";
-import type { DiscoveryCard, GameDetail, ParticipationResult } from "./dto";
+import type { MyGamesView } from "@/domain/my-games-rules";
+import type { DiscoveryCard, GameDetail, MyGameCard, ParticipationResult } from "./dto";
 
 /**
  * Repository ports implemented by src/data adapters. Use cases depend on these interfaces, never on
@@ -33,6 +34,22 @@ export interface GameListPage {
 
 export interface DiscoveryRepository {
   listGames(filters: DiscoveryFilters, page: { limit: number; after: (SortKey & { direction: PageDirection }) | null }): Promise<GameListPage>;
+}
+
+/** One keyset page of the caller's own schedule from list_my_games (same paging as GameListPage). */
+export interface MyGamesListPage {
+  items: MyGameCard[];
+  hasMore: boolean;
+  /** Every game in the requested view (ignores the cursor). */
+  total: number;
+  /** Both views' sizes from the same snapshot, for the view links. */
+  counts: Record<MyGamesView, number>;
+  edges: { first: SortKey; last: SortKey } | null;
+}
+
+/** Always the session user's schedule: there is no user parameter, so it can't name anyone else. */
+export interface MyGamesRepository {
+  listMyGames(view: MyGamesView, page: { limit: number; after: (SortKey & { direction: PageDirection }) | null }): Promise<MyGamesListPage>;
 }
 
 export interface ParticipationRepository {

@@ -33,7 +33,8 @@ Local services: API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, M
   Nothing else.
 - **Students** (confirmed `@cpp.edu` session): read/update only their own profile's editable columns
   (`display_name`, `avatar_path`, `bio`, `preferred_sports`, `skill_levels`); read their own
-  membership rows; call `create_game`, `update_game`, `join_game`, `leave_game`, `ensure_profile`.
+  membership rows; call `create_game`, `update_game`, `join_game`, `leave_game`, `ensure_profile`
+  and `list_my_games` (Stage 8: their own upcoming hosted and joined games; it takes no user id).
   No direct inserts/updates/deletes on games or participations.
 - **Messages and reports**: tables exist with constraints; no grants or policies yet (default deny)
   until the messaging and moderation phases add tested policy paths.

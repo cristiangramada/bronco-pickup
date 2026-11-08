@@ -1,8 +1,11 @@
 import { randomBytes } from "node:crypto";
 import pg from "pg";
 import { beforeAll, describe, expect, it } from "vitest";
+import type { MyGameCard } from "@/application/dto";
+import { loadMyGames } from "@/application/my-games";
 import { changeParticipation } from "@/application/participation";
 import { createGameRepository, createParticipationRepository } from "@/data/game-repository";
+import { createMyGamesRepository } from "@/data/my-games-repository";
 import { anon, createStudent, env, gameInput, newRequestId, privileged, type Student } from "./helpers";
 
 /**
@@ -11,8 +14,8 @@ import { anon, createStudent, env, gameInput, newRequestId, privileged, type Stu
  * holding a lock) and for reading committed rows.
  *
  * After every successful join/leave, `expectViewsAgree` checks that the committed rows, the
- * returned result, get_game (count, roster, spots, status), the discovery card (list_games) and the
- * query-derived My Games projection all say the same thing.
+ * returned result, get_game (count, roster, spots, status), the discovery card (list_games) and each
+ * tracked student's My Games (Stage 8 use case: membership, counts, status, role) all say the same thing.
  */
 
 const TOKEN = `ptc${randomBytes(3).toString("hex")}`;
@@ -39,17 +42,31 @@ async function newGame(maxPlayers: number, label = "game") {
 const participation = (s: Student) => createParticipationRepository(s.db);
 
 /**
- * My Games data (FR-11) as Stage 8 will query it: the student's own membership rows (RLS: own rows
- * only) joined to active games (RLS hides removed ones) that haven't started. Hosted games are
- * included because the organizer always has a membership row.
+ * My Games (FR-11) through the Stage 8 use case: loadMyGames → list_my_games with the student's own
+ * session, following Later games cursors until the whole Upcoming view has been read. Returns every
+ * card (the agreement check compares its counts too).
  */
+async function myGameCards(s: Student): Promise<MyGameCard[]> {
+  const repo = createMyGamesRepository(s.db);
+  const cards: MyGameCard[] = [];
+  let cursor: string | null = null;
+  for (let pages = 0; pages < 100; pages++) {
+    const result = await loadMyGames(repo, "upcoming", cursor, 50);
+    if (!result.ok) throw new Error(`my games: ${result.code} ${result.message}`);
+    cards.push(...result.page.items);
+    if (!result.page.nextCursor) {
+      expect(cards).toHaveLength(result.page.total);
+      return cards;
+    }
+    cursor = result.page.nextCursor;
+  }
+  throw new Error("my games: too many pages");
+}
+
 async function myGames(s: Student): Promise<string[]> {
-  const { data, error } = await s.db
-    .from("participations")
-    .select("game_id, games!inner(id, starts_at, status)")
-    .gt("games.starts_at", new Date().toISOString());
-  if (error) throw new Error(`my games: ${error.message}`);
-  return data.map((r) => r.game_id).sort();
+  const ids = (await myGameCards(s)).map((c) => c.id);
+  expect(new Set(ids).size, "each game appears once in My Games").toBe(ids.length);
+  return ids.sort();
 }
 
 async function committedMembers(gameId: string): Promise<string[]> {
@@ -92,8 +109,11 @@ async function expectViewsAgree(
   expect(cards[0]).toMatchObject({ participant_count: n, spots_left: spotsLeft, status });
 
   for (const s of tracked) {
-    const own = await myGames(s);
-    expect(own.includes(game.id), `My Games of ${s.email}`).toBe(members.includes(s.id));
+    const own = (await myGameCards(s)).filter((c) => c.id === game.id);
+    expect(own.length, `My Games of ${s.email}`).toBe(members.includes(s.id) ? 1 : 0);
+    if (own.length === 1) {
+      expect(own[0]).toMatchObject({ participantCount: n, spotsLeft, status, maxPlayers: game.maxPlayers, isOrganizer: s.id === organizer.id });
+    }
     const viewer = (await createGameRepository(s.db).getGame(game.id)).viewer;
     expect(viewer?.isMember).toBe(members.includes(s.id));
   }

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback";
-import { retryProfileAction, signOutAction } from "@/features/auth/actions";
+import { retryProfileAction } from "@/features/auth/actions";
+import { SignOutForm } from "@/features/auth/sign-out-form";
 import { requireSignedIn } from "@/server/session";
 import { PageHeader } from "./page-header";
 
@@ -24,11 +25,7 @@ export function ProfileRecovery({ returnTo }: { returnTo: string }) {
           <input type="hidden" name="returnTo" value={returnTo} />
           <Button type="submit">Try again</Button>
         </form>
-        <form action={signOutAction}>
-          <Button type="submit" variant="secondary">
-            Sign out
-          </Button>
-        </form>
+        <SignOutForm className={buttonClasses("secondary")} />
       </div>
     </>
   );

@@ -191,7 +191,11 @@ export function panelFilterCount(filters: DiscoveryFilters): number {
  * link can't be replayed against other filters. FNV-1a over the canonical query; not a secret.
  */
 export function filtersFingerprint(filters: DiscoveryFilters): string {
-  const canonical = filtersToSearchParams({ ...filters, q: filters.q.toLowerCase() }).toString();
+  return fingerprintOf(filtersToSearchParams({ ...filters, q: filters.q.toLowerCase() }).toString());
+}
+
+/** 8 hex characters of FNV-1a over a canonical query string (cursor "query identity"). */
+export function fingerprintOf(canonical: string): string {
   let hash = 0x811c9dc5;
   for (let i = 0; i < canonical.length; i++) {
     hash ^= canonical.charCodeAt(i);

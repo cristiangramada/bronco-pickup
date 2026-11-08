@@ -80,9 +80,13 @@ export async function resolveViewer(gateway: AuthGateway): Promise<Viewer> {
 // Form use cases
 // ---------------------------------------------------------------------------------------------
 
-/** Result returned to form components. `values` never contains a password. */
+/**
+ * Result returned to form components. `values` never contains a password. `continueTo` (a local
+ * path, already checked with safeNextPath) is set when the account changed: the form then loads it
+ * as a full page, so nothing the previous account rendered stays in the tab.
+ */
 export type FormResult<Values extends Record<string, string> = Record<string, string>> =
-  | { ok: true; message?: string; values?: Partial<Values> }
+  | { ok: true; message?: string; values?: Partial<Values>; continueTo?: string }
   | { ok: false; message: string; fieldErrors?: FieldErrors; values?: Partial<Values>; code?: string };
 
 function field(fieldErrors: FieldErrors, name: string, problem: string | null) {

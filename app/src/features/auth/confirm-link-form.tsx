@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { confirmEmailLinkAction } from "./actions";
+import { ContinueNotice, useContinueAfterAccountChange } from "./continue";
 import { FormError, TextLink } from "./form-parts";
 
 /**
@@ -11,6 +12,8 @@ import { FormError, TextLink } from "./form-parts";
  */
 export function ConfirmLinkForm({ tokenHash, type, next }: { tokenHash: string; type: "email" | "recovery"; next: string }) {
   const [state, action, pending] = useActionState(confirmEmailLinkAction, null);
+  const continueTo = useContinueAfterAccountChange(state);
+  if (continueTo) return <ContinueNotice message={type === "recovery" ? "Link confirmed" : "Email confirmed"} href={continueTo} />;
   return (
     <>
       <FormError state={state}>

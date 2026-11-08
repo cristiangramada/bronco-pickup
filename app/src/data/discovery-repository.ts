@@ -13,9 +13,10 @@ import { toAppError } from "./errors";
  * database against committed rows. Rows are validated so schema drift fails loudly.
  */
 
-const timestamp = z.string().refine((v) => !Number.isNaN(Date.parse(v)), "timestamp");
+export const timestamp = z.string().refine((v) => !Number.isNaN(Date.parse(v)), "timestamp");
 
-const cardRow = z.object({
+/** One list_games card row; list_my_games extends it. */
+export const cardRow = z.object({
   id: z.uuid(),
   title: z.string(),
   sport: z.enum(SPORT_IDS),
@@ -36,7 +37,16 @@ export function toGameListPage(data: unknown): GameListPage {
   const parsed = pageRow.safeParse(data);
   if (!parsed.success) throw new AppError("INTERNAL", "Something went wrong. Please try again.");
   const rows = parsed.data.items;
-  const items: DiscoveryCard[] = rows.map((r) => ({
+  return {
+    items: rows.map(toDiscoveryCard),
+    hasMore: parsed.data.has_more,
+    total: parsed.data.total,
+    edges: pageEdges(rows),
+  };
+}
+
+export function toDiscoveryCard(r: z.infer<typeof cardRow>): DiscoveryCard {
+  return {
     id: r.id,
     title: r.title,
     sport: r.sport as DiscoveryCard["sport"],
@@ -49,16 +59,14 @@ export function toGameListPage(data: unknown): GameListPage {
     spotsLeft: r.spots_left,
     status: r.status,
     organizerName: r.organizer?.display_name ?? null,
-  }));
+  };
+}
+
+/** Keyset edges from the exact database text, not the re-formatted ISO value: microseconds must survive. */
+export function pageEdges(rows: { id: string; starts_at: string }[]): GameListPage["edges"] {
   const first = rows[0];
   const last = rows[rows.length - 1];
-  return {
-    items,
-    hasMore: parsed.data.has_more,
-    total: parsed.data.total,
-    // Exact database text, not the re-formatted ISO value: microseconds must survive for the keyset.
-    edges: first && last ? { first: { startsAt: first.starts_at, id: first.id }, last: { startsAt: last.starts_at, id: last.id } } : null,
-  };
+  return first && last ? { first: { startsAt: first.starts_at, id: first.id }, last: { startsAt: last.starts_at, id: last.id } } : null;
 }
 
 export function createDiscoveryRepository(db: DataClient): DiscoveryRepository {

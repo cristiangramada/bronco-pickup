@@ -144,3 +144,19 @@ Evidence: `app/tests/db/participation.test.ts` (real local database, students' o
 - NFR-05: details pass axe (no critical/serious violations) before joining, after joining and with the leave dialog open. Join, the result notice (focused and announced), the leave dialog, Escape to cancel and confirming all work by keyboard alone.
 - NFR-01: the join result and leave dialog have no horizontal overflow at 375/768/1024/1440 px with a long title.
 - NFR-10: coverage (statements/branches): `application/participation.ts` 100/100%, `features/participation/actions.ts` 100/100%, `features/participation/participation-control.tsx` 97/96%, `data/game-repository.ts` 97/94% (DB run).
+
+---
+
+## Status update — Stage 8, 2026-11-07
+
+Evidence: `app/tests/db/my-games.test.ts` (real local database, students' own sessions through the same adapter and use case the page uses), the agreement checks in `app/tests/db/participation.test.ts` (now reading My Games through the Stage 8 use case), `app/e2e/my-games.spec.ts` (production build, real local Auth/database), unit tests in `app/src/application/my-games.test.ts`, `app/src/domain/my-games-rules.test.ts`, `app/src/data/my-games-repository.test.ts`, `app/src/features/my-games/my-games-results.test.tsx`, `app/src/features/games/actions.test.ts` and `app/src/components/layout/auth-sync.test.tsx`. Recorded in `phase-handoffs/stage-08.md`.
+
+- FR-11: implemented and verified locally. `/my-games` lists every upcoming game the student hosts or has joined, once each, in discovery order, with a Hosting view. Each row shows the role (Hosting/Joined), organizer, campus time, location, committed player count and spots left, and links to the game. Empty, loading, signed-out, refused and error states are in place. Started and removed games drop out at once; started ones stay readable by link.
+- NFR-07: My Games now agrees with committed rows, `get_game` and the `list_games` card:
+  - after every successful join/leave in the participation suite: **58 checks, 100% agreement**, now also comparing each tracked student's My Games card (count, spots, status, role);
+  - after create, join, leave, start-time edit, start and removal in the My Games suite, for each student's whole schedule;
+  - in the browser: My Games, details and the discovery card show the same counts after join and leave, reached by the app's own links.
+- NFR-06: visitors are signed out (`42501` at the API, redirect on the page); unconfirmed and banned accounts are refused even with a valid token; the function takes no user id (naming one is not a callable signature), and every card a student sees is one they host or belong to. Only `authenticated` can execute it. Switching accounts in one browser tab leaves no trace of the previous student's schedule in the document (full reload on identity change).
+- NFR-05: My Games passes axe (no critical/serious violations) with games, in the Hosting view and when empty. The view links are reachable and usable by keyboard and announce the current view (`aria-current`) and game counts.
+- NFR-01: no horizontal overflow at 375/768/1024/1440 px with a long title and organizer name; the Open game link stays on screen.
+- NFR-10: coverage (statements/branches): `application/my-games.ts` 100/89%, `data/my-games-repository.ts` 100/100%, `domain/my-games-rules.ts` 100/100%, `features/my-games/my-games-results.tsx` 100/94%, `features/my-games/my-game-card.tsx` 100/100%.

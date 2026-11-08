@@ -12,7 +12,7 @@ import {
 } from "@/application/auth";
 import { AppError } from "@/application/errors";
 import { getSiteUrl } from "@/config/env.public";
-import { safeNextPath } from "@/domain/auth-rules";
+import { safeNextPath, SIGNED_OUT_PATH } from "@/domain/auth-rules";
 import { clearAuthCookies, clearRecovery, getAuthGateway, getViewer, hasRecoveryFor, markRecovery } from "@/server/session";
 
 /**
@@ -65,7 +65,8 @@ export async function signInAction(_prev: FormResult | null, formData: FormData)
   const result = await signIn(gateway, { email: text(formData, "email"), password: text(formData, "password") });
   if (!result.ok) return result;
   await clearRecovery();
-  redirect(safeNextPath(text(formData, "next")));
+  // The account changed, so the form loads the next page as a full page load (see FormResult).
+  return { ok: true, message: "You're signed in.", continueTo: safeNextPath(text(formData, "next")) };
 }
 
 export async function resendConfirmationAction(_prev: FormResult | null, formData: FormData): Promise<FormResult> {
@@ -97,12 +98,13 @@ export async function confirmEmailLinkAction(_prev: FormResult | null, formData:
     const message = err instanceof AppError ? err.message : "Something went wrong. Please try again.";
     return { ok: false, message, code: err instanceof AppError ? err.code : "INTERNAL" };
   }
+  // The link signed this browser in: the form continues with a full page load (see FormResult).
   if (type === "recovery") {
     await markRecovery(userId);
-    redirect("/reset-password");
+    return { ok: true, message: "Your link is confirmed.", continueTo: "/reset-password" };
   }
   await clearRecovery();
-  redirect(safeNextPath(text(formData, "next"), getSiteUrl()));
+  return { ok: true, message: "Your email is confirmed and you're signed in.", continueTo: safeNextPath(text(formData, "next"), getSiteUrl()) };
 }
 
 export async function resetPasswordAction(_prev: FormResult | null, formData: FormData): Promise<FormResult> {
@@ -117,7 +119,8 @@ export async function resetPasswordAction(_prev: FormResult | null, formData: Fo
   return result;
 }
 
-export async function signOutAction(): Promise<void> {
+/** Sign out without navigating: the hydrated sign-out form then loads the sign-in page in full. */
+export async function signOutNowAction(): Promise<void> {
   const gateway = await gatewayOrNull();
   if (gateway) {
     try {
@@ -128,7 +131,12 @@ export async function signOutAction(): Promise<void> {
   }
   await clearAuthCookies();
   await clearRecovery();
-  redirect("/sign-in?signed_out=1");
+}
+
+/** The same, as a plain form POST before hydration (no JavaScript yet): ends with a redirect. */
+export async function signOutAction(): Promise<void> {
+  await signOutNowAction();
+  redirect(SIGNED_OUT_PATH);
 }
 
 /** D07: retry profile bootstrap, then return to the page the student was on. */
