@@ -88,9 +88,8 @@ test.describe("registration and confirmation", () => {
     await page.goto("/my-games");
     await expect(page).toHaveURL(/\/my-games$/);
     await expect(page.getByRole("heading", { name: "My Games" })).toBeVisible();
-    // Signed in, the unfinished feature is still labelled honestly with no fake form.
-    await expect(page.getByText(/not available yet/i).first()).toBeVisible();
-    await expect(page.locator("main form")).toHaveCount(0);
+    // Stage 8: a brand-new account's real (empty) schedule, not a placeholder.
+    await expect(page.getByRole("heading", { name: "Your schedule is wide open" })).toBeVisible();
 
     // The used link can't sign anyone in again.
     await page.context().clearCookies();

@@ -93,6 +93,14 @@ Rules: pages call application services; domain modules stay framework-free; data
 - A result is shown only after the server answers, and the page then re-reads the committed roster and counts. A retry after a lost response is safe: it never adds someone twice.
 - Race and agreement tests: `tests/db/participation.test.ts` (plus the Stage 2 races in `tests/db/concurrency.test.ts`); browser tests: `e2e/participation.spec.ts`.
 
+## My Games (Stage 8, FR-11)
+
+- `/my-games` (signed-in students) shows every upcoming game you host or have joined, once each, in the same order as discovery (start time, campus time). **Hosting** (`/my-games?view=hosting`) shows only the games you organize. Each row says whether you're hosting or joined, who hosts it, and the committed player count and spots left, and links to the game.
+- The database function `list_my_games` builds the schedule on every request from your own membership rows plus the games you organize (`supabase/migrations/20261107000100_my_games.sql`). Started and removed games drop out at once. The use case is `src/application/my-games.ts`, the adapter `src/data/my-games-repository.ts`, and the page parts are in `src/features/my-games/`.
+- Join, leave, create and edit revalidate every page, so My Games is current on the next visit.
+- Sign-in, email confirmation and sign-out end in a full page load (`src/features/auth/continue.tsx`, `src/features/auth/sign-out-form.tsx`), and `src/components/layout/auth-sync.tsx` reloads a tab whose account changed any other way. Next.js keeps visited pages mounted but hidden (Cache Components), so a client navigation would leave the previous student's pages in the document.
+- Tests: `tests/db/my-games.test.ts`, the agreement checks in `tests/db/participation.test.ts`, and the browser tests in `e2e/my-games.spec.ts`.
+
 ## Health checks
 
 - `GET /api/health` — liveness (server up). No config or secrets.

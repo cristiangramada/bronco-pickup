@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LoadingBlock, Notice } from "@/components/ui/feedback";
 import { safeNextPath } from "@/domain/auth-rules";
+import { ContinueTo } from "@/features/auth/continue";
 import { AuthHeading, TextLink } from "@/features/auth/form-parts";
 import { firstParam } from "@/features/auth/search-params";
 import { SignInForm } from "@/features/auth/sign-in-form";
@@ -24,8 +24,10 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
 async function SignInContent({ searchParams }: Pick<PageProps<"/sign-in">, "searchParams">) {
   const params = await searchParams;
   const next = safeNextPath(firstParam(params.next));
-  // Already signed in: go straight to where the student was heading.
-  if ((await getViewer()).status !== "visitor") redirect(next);
+  // Already signed in: continue to where the student was heading, as a full page load. This branch
+  // also renders right after a successful sign-in (the action refreshes this page); a server redirect
+  // there would race the form's own full load (see features/auth/continue.tsx).
+  if ((await getViewer()).status !== "visitor") return <ContinueTo href={next} message="You're signed in" />;
   const registerHref = next === "/games" ? "/register" : `/register?next=${encodeURIComponent(next)}`;
   return (
     <>

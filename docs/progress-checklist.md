@@ -11,7 +11,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [x] Stage 5 — Game creation & editing (2026-11-06; approved by the owner; merged to `main` via PR #5)
 - [x] Stage 6 — Discovery, filters, details (2026-11-06; approved by the owner; All levels rule A12; merged to `main` via PR #8)
 - [x] Stage 7 — Join/leave & capacity (2026-11-06; approved by the owner; start-time lock fix; merged to `main` via PR #10)
-- [ ] Stage 8 — My Games
+- [x] Stage 8 — My Games (2026-11-07; validated locally; PR into `main` open for the owner's review)
 - [ ] Stage 9 — Quality checks & Assignment 2 package
 
 ## Final project (after Assignment 2)
@@ -29,4 +29,5 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [Stage 4](phase-handoffs/stage-04.md)
 - [Stage 5](phase-handoffs/stage-05.md)
 - [Stage 6](phase-handoffs/stage-06.md)
-- [Stage 7](phase-handoffs/stage-07.md) — next: Stage 8 (My Games), when you give the go-ahead
+- [Stage 7](phase-handoffs/stage-07.md)
+- [Stage 8](phase-handoffs/stage-08.md) — next: Stage 9 (quality checks & Assignment 2 package), when you give the go-ahead

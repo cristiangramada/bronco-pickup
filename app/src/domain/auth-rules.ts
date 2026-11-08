@@ -112,3 +112,6 @@ export function signInHref(path?: string | null): string {
   const next = safeNextPath(path ?? "", undefined, "");
   return next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in";
 }
+
+/** Where sign-out lands (the sign-in page with a "signed out" confirmation). */
+export const SIGNED_OUT_PATH = "/sign-in?signed_out=1";

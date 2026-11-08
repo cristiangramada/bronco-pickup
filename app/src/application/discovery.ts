@@ -1,14 +1,8 @@
 import type { DiscoveryCard } from "./dto";
 import { AppError, type ErrorCode } from "./errors";
 import type { DiscoveryRepository } from "./ports";
-import {
-  decodeCursor,
-  encodeCursor,
-  filtersFingerprint,
-  PAGE_SIZE,
-  type DiscoveryCursor,
-  type DiscoveryFilters,
-} from "@/domain/discovery-rules";
+import { neighbourCursors, pageAfter, resolveCursor } from "./keyset";
+import { filtersFingerprint, PAGE_SIZE, type DiscoveryFilters } from "@/domain/discovery-rules";
 
 /**
  * Discovery use case (FR-03, FR-04). Filtering, open-spot counting, sorting and paging all run in
@@ -44,37 +38,13 @@ export async function discoverGames(
   limit: number = PAGE_SIZE,
 ): Promise<DiscoveryResult> {
   const fingerprint = filtersFingerprint(filters);
-  let cursor: DiscoveryCursor | null = cursorText ? decodeCursor(cursorText) : null;
-  let cursorReset = false;
-  if (cursorText && (!cursor || cursor.fingerprint !== fingerprint)) {
-    cursor = null;
-    cursorReset = true;
-  }
-
+  const { cursor, reset } = resolveCursor(cursorText, fingerprint);
   try {
-    const result = await repo.listGames(filters, {
-      limit,
-      after: cursor ? { direction: cursor.direction, startsAt: cursor.startsAt, id: cursor.id } : null,
-    });
-    const make = (direction: "next" | "prev", key: { startsAt: string; id: string }) => encodeCursor({ direction, ...key, fingerprint });
-    const edges = result.edges;
-    let nextCursor: string | null = null;
-    let prevCursor: string | null = null;
-    if (edges) {
-      if (!cursor || cursor.direction === "next") {
-        // Forward: more after this page only if the database said so; anything before exists once we paged.
-        nextCursor = result.hasMore ? make("next", edges.last) : null;
-        prevCursor = cursor ? make("prev", edges.first) : null;
-      } else {
-        // Backward: we came from a later page, so a next page exists; earlier ones only if reported.
-        nextCursor = make("next", edges.last);
-        prevCursor = result.hasMore ? make("prev", edges.first) : null;
-      }
-    }
+    const result = await repo.listGames(filters, { limit, after: pageAfter(cursor) });
     return {
       ok: true,
-      cursorReset,
-      page: { items: result.items, total: result.total, nextCursor, prevCursor, isFirstPage: cursor === null },
+      cursorReset: reset,
+      page: { items: result.items, total: result.total, ...neighbourCursors(cursor, result, fingerprint), isFirstPage: cursor === null },
     };
   } catch (err) {
     const code: ErrorCode = err instanceof AppError ? err.code : "INTERNAL";

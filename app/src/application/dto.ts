@@ -23,6 +23,12 @@ export interface GameSummary {
 /** A discovery card (list_games): never includes organizer ids, emails, messages or moderation data. */
 export type DiscoveryCard = GameSummary & { status: "open" | "full"; spotsLeft: number };
 
+/**
+ * A My Games card (list_my_games): the discovery card plus whether the viewer organizes the game.
+ * Only ever built for the signed-in student's own schedule.
+ */
+export type MyGameCard = DiscoveryCard & { isOrganizer: boolean };
+
 /** Limited person projection (A03: only for signed-in, confirmed students). */
 export interface PersonRef {
   id: string;
