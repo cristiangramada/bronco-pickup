@@ -124,6 +124,15 @@ for (const vp of VIEWPORTS) {
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready);
     await page.mouse.move(0, 0);
+    // A full-page capture draws sticky bars at the current scroll position, and a link focused by
+    // the previous step (e.g. "Skip to main content") would show its focus state. Start from the
+    // top with nothing focused, unless a dialog is open (it keeps focus and its own position).
+    await page.evaluate(async () => {
+      if (document.querySelector("dialog[open]")) return;
+      document.activeElement?.blur?.();
+      window.scrollTo(0, 0);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
     const file = `${String(n).padStart(2, "0")}-${slug}.png`;
     const full = `${String(n).padStart(2, "0")}. ${title} — ${vp.label}`;
     // A full-page capture would draw the phone's fixed bottom navigation wherever the first screen
@@ -173,7 +182,10 @@ for (const vp of VIEWPORTS) {
   await signIn(b, "demo-student-b@cpp.edu", "/games");
   await shot(b, "discover-signed-in", "Discover games (signed in as Demo Student B)", "real", "Signed in through the sign-in form.");
   await b.goto(`${base}/games?skill=intermediate&availability=open`);
-  await b.getByRole("button", { name: /^Filters/ }).click();
+  // The panel starts open when a panel filter is active; clicking would close it.
+  const filtersButton = b.getByRole("button", { name: /^Filters/ });
+  if ((await filtersButton.getAttribute("aria-expanded")) !== "true") await filtersButton.click();
+  await b.getByRole("combobox", { name: /Skill level/ }).waitFor();
   await shot(b, "discover-filters", "Discover: filters (intermediate, open spots) with the filter panel open", "demo");
   await b.goto(`${base}/games?q=soccer`);
   await shot(b, "discover-search", "Discover: search for “soccer”", "demo");
