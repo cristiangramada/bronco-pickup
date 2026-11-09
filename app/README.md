@@ -101,6 +101,13 @@ Rules: pages call application services; domain modules stay framework-free; data
 - Sign-in, email confirmation and sign-out end in a full page load (`src/features/auth/continue.tsx`, `src/features/auth/sign-out-form.tsx`), and `src/components/layout/auth-sync.tsx` reloads a tab whose account changed any other way. Next.js keeps visited pages mounted but hidden (Cache Components), so a client navigation would leave the previous student's pages in the document.
 - Tests: `tests/db/my-games.test.ts`, the agreement checks in `tests/db/participation.test.ts`, and the browser tests in `e2e/my-games.spec.ts`.
 
+## Quality checks and screenshots (Stage 9)
+
+- `e2e/release.spec.ts`: the whole create → discover → join → My Games → leave workflow at 375, 768, 1024 and 1440 px, with layout checks (no horizontal scroll, off-screen, clipped or overlapping controls; alt text; labels) and axe on every screen, plus a keyboard-only run that checks the focus indicator. The layout checker lives in `e2e/support/layout.ts` and has its own self-test.
+- `e2e/security.spec.ts`: personalized responses are `private`/`no-store` and never reach another account; a session that ends while pages are open can't write; no browser script contains the secret key.
+- Screenshots for the Assignment 2 package: with the local stack seeded (`npm run db:reset && npm run db:seed`) and a production server on port 3100 (`npm run build && npm start -- -p 3100`), run `node --env-file=.env.local scripts/capture-screenshots.mjs <output folder>`. Each image gets a caption that says whether it shows local demo data, a real operation or a pending placeholder.
+- Results: `../docs/acceptance-report.md`; what is pending: `../docs/implemented-vs-pending.md`.
+
 ## Health checks
 
 - `GET /api/health` — liveness (server up). No config or secrets.

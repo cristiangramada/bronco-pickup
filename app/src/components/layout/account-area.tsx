@@ -46,8 +46,10 @@ export async function SidebarAccount() {
           </div>
         </div>
       ) : (
-        <div className="grid gap-3">
-          <div className="flex items-center gap-2.5">
+        // grid-cols-1 is minmax(0, 1fr): without it the grid's auto column grows to the name's
+        // unwrapped width and a long display name runs past the sidebar instead of truncating.
+        <div className="grid grid-cols-1 gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             {viewer.status === "student" ? (
               <Avatar name={viewer.profile.displayName} path={viewer.profile.avatarPath} decorative />
             ) : (
@@ -56,7 +58,10 @@ export async function SidebarAccount() {
               </span>
             )}
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{viewer.status === "student" ? viewer.profile.displayName : "Profile setup incomplete"}</p>
+              {/* The full name stays in the accessible text; title shows it on hover when it's cut. */}
+              <p className="truncate text-sm font-bold" title={viewer.status === "student" ? viewer.profile.displayName : undefined}>
+                {viewer.status === "student" ? viewer.profile.displayName : "Profile setup incomplete"}
+              </p>
               <p className="text-xs text-white/75">
                 {viewer.status === "student" && viewer.profile.role === "administrator" ? "Signed in · Administrator" : "Signed in"}
               </p>

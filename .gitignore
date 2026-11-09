@@ -3,3 +3,6 @@
 !.env.example
 *.zip
 .DS_Store
+
+# Generated Assignment 2 package (ZIPs, screenshots); rebuild locally, see docs/phase-handoffs/stage-09.md
+/deliverables/

@@ -100,8 +100,16 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
         </Notice>
       ) : null}
 
-      <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1fr)_320px]">
-        <article className="min-w-0 overflow-hidden rounded-[22px] border border-line bg-surface shadow-card">
+      {/*
+        Three blocks in reading order: key facts, then availability with Join/Leave, then the
+        description and players. On phones and tablets they stack in that order, so joining is
+        right below the game's date, place and level instead of after the whole player list. On
+        desktop (lg) the facts and the description join into one card on the left (no row gap,
+        shared border, each block's shadow clipped at the seam) and the availability column sits on
+        the right, spanning both rows, as before.
+      */}
+      <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-y-0">
+        <div className="min-w-0 overflow-hidden rounded-[22px] border border-line bg-surface shadow-card lg:col-start-1 lg:row-start-1 lg:rounded-b-none lg:border-b-0 lg:[clip-path:inset(-40px_-40px_0_-40px)]">
           <div className={`relative flex min-h-44 items-end overflow-hidden bg-gradient-to-br p-[clamp(18px,4vw,30px)] text-white ${visual.gradient}`}>
             <span className="absolute -top-14 -right-9 size-[170px] rounded-full border-[30px] border-white/20" aria-hidden />
             <span className="absolute right-6 bottom-3 -rotate-8 text-7xl" aria-hidden>
@@ -120,8 +128,8 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
             </div>
           </div>
 
-          <div className="p-[clamp(18px,4vw,30px)]">
-            <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="p-[clamp(18px,4vw,30px)] lg:pb-0">
+            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
               <Stat label="Date & time">
                 <time dateTime={game.startsAt}>
                   {formatCampusDate(game.startsAt)} · {formatCampusTime(game.startsAt)}
@@ -143,38 +151,10 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
                 </time>
               </p>
             ) : null}
-
-            <h2 className="mt-7 mb-2 text-xl font-bold">About this game</h2>
-            <p className="leading-relaxed break-words whitespace-pre-line">{game.description}</p>
-
-            <h2 className="mt-7 mb-3 text-xl font-bold">
-              Players{" "}
-              <span className="text-base font-semibold text-muted">
-                {game.participantCount} of {game.maxPlayers}
-              </span>
-            </h2>
-            {game.participants ? (
-              <ul className="grid gap-2 sm:grid-cols-2" aria-label="Players">
-                {game.participants.map((p) => (
-                  <li key={p.id} className="flex min-w-0 items-center gap-3 rounded-[14px] bg-[#f5f8f6] p-2.5">
-                    <Avatar name={p.displayName} path={p.avatarPath} size={36} decorative />
-                    <span className="min-w-0 font-bold break-words">
-                      {p.displayName}
-                      {p.isOrganizer ? <span className="font-semibold text-muted"> · Organizer</span> : null}
-                      {p.id === viewerId ? <span className="font-semibold text-muted"> (you)</span> : null}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted">
-                <SignInLink className="font-bold text-brand underline underline-offset-2">Sign in</SignInLink> to see who&apos;s playing.
-              </p>
-            )}
           </div>
-        </article>
+        </div>
 
-        <aside className="grid gap-4">
+        <aside className="grid gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <section aria-labelledby="availability-heading" className="rounded-[22px] border border-line bg-surface p-5 shadow-card">
             <Eyebrow>
               <span id="availability-heading">Availability</span>
@@ -215,6 +195,36 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
             )}
           </section>
         </aside>
+
+        <div className="min-w-0 rounded-[22px] border border-line bg-surface p-[clamp(18px,4vw,30px)] shadow-card lg:col-start-1 lg:row-start-2 lg:rounded-t-none lg:border-t-0 lg:pt-0 lg:[clip-path:inset(0_-40px_-40px_-40px)]">
+          <h2 className="mb-2 text-xl font-bold lg:mt-7">About this game</h2>
+          <p className="leading-relaxed break-words whitespace-pre-line">{game.description}</p>
+
+          <h2 className="mt-7 mb-3 text-xl font-bold">
+            Players{" "}
+            <span className="text-base font-semibold text-muted">
+              {game.participantCount} of {game.maxPlayers}
+            </span>
+          </h2>
+          {game.participants ? (
+            <ul className="grid gap-2 sm:grid-cols-2" aria-label="Players">
+              {game.participants.map((p) => (
+                <li key={p.id} className="flex min-w-0 items-center gap-3 rounded-[14px] bg-[#f5f8f6] p-2.5">
+                  <Avatar name={p.displayName} path={p.avatarPath} size={36} decorative />
+                  <span className="min-w-0 font-bold break-words">
+                    {p.displayName}
+                    {p.isOrganizer ? <span className="font-semibold text-muted"> · Organizer</span> : null}
+                    {p.id === viewerId ? <span className="font-semibold text-muted"> (you)</span> : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted">
+              <SignInLink className="font-bold text-brand underline underline-offset-2">Sign in</SignInLink> to see who&apos;s playing.
+            </p>
+          )}
+        </div>
       </div>
     </>
   );

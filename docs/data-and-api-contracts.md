@@ -225,3 +225,8 @@ Records how My Games was implemented against the contracts above (FR-11, D03, D0
     - Safety net for any other path (and for a switch made in another tab, through the existing localStorage signal): `AuthSync` reloads the current URL in full when the account this document rendered for changes.
     - Only the first full load in a document counts (`app/src/lib/full-load.ts`), so the safety-net reload never overrides the page a form chose. The flag resets when the browser restores a page from its back/forward cache.
 - **Supersedes** the Stage 7 note "My Games data: until Stage 8 adds its use case…": the agreement tests in `app/tests/db/participation.test.ts` now read My Games through `loadMyGames`.
+
+# Amendment — Stage 9 quality pass, 2026-11-08
+
+- **`update_game` start-time checks use the database clock after the lock** (migration `app/supabase/migrations/20261108000100_update_game_start_check.sql`). Both checks (the game hasn't started; the new start is in the future) now compare against `clock_timestamp()` read after `lock_active_game`, instead of `now()` (the transaction's start). An edit that began just before kickoff and waited for the game lock could otherwise commit after the start and move a started game back into the future. Same signature, grants, locking protocol, errors and result; `database.types.ts` is unchanged. Same fix as `join_game`/`leave_game` in Stage 7.
+- No other contract changed. Game details (`/games/[id]`) reorders its blocks on small screens only (facts → availability/Join → description and players); the desktop layout is unchanged.

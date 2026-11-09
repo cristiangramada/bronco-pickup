@@ -11,14 +11,14 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [x] Stage 5 — Game creation & editing (2026-11-06; approved by the owner; merged to `main` via PR #5)
 - [x] Stage 6 — Discovery, filters, details (2026-11-06; approved by the owner; All levels rule A12; merged to `main` via PR #8)
 - [x] Stage 7 — Join/leave & capacity (2026-11-06; approved by the owner; start-time lock fix; merged to `main` via PR #10)
-- [x] Stage 8 — My Games (2026-11-07; validated locally; PR into `main` open for the owner's review)
-- [ ] Stage 9 — Quality checks & Assignment 2 package
+- [x] Stage 8 — My Games (2026-11-07; approved by the owner; full page load on account change; merged to `main` via PR #12)
+- [x] Stage 9 — Quality checks & Assignment 2 package (2026-11-08; validated locally; package in `deliverables/assignment-2/`, not submitted; waiting for the owner's approval)
 
 ## Final project (after Assignment 2)
 
 - [ ] Game-room messaging (FR-10)
 - [ ] Reporting & moderation (FR-12)
-- [ ] Final acceptance: NFR-02 load, NFR-03 uptime, NFR-04 usability, NFR-09 browsers, NFR-10 coverage
+- [ ] Final acceptance: NFR-02 load, NFR-03 uptime, NFR-04 usability, NFR-09 browsers, NFR-10 messaging coverage; message steps of NFR-01/05/06/08 (implemented scope measured in Stage 9: `acceptance-report.md`)
 - [ ] Deployment & final handoff (hosted email: Resend + student-pack domain, decision-log A10)
 
 ## Handoffs
@@ -30,4 +30,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [Stage 5](phase-handoffs/stage-05.md)
 - [Stage 6](phase-handoffs/stage-06.md)
 - [Stage 7](phase-handoffs/stage-07.md)
-- [Stage 8](phase-handoffs/stage-08.md) — next: Stage 9 (quality checks & Assignment 2 package), when you give the go-ahead
+- [Stage 8](phase-handoffs/stage-08.md)
+- [Stage 9](phase-handoffs/stage-09.md) — Assignment 2 package ready for review; next: final-project work (messaging, moderation, acceptance, deployment), when you give the go-ahead
+
+Release status: [acceptance report](acceptance-report.md) · [implemented vs pending](implemented-vs-pending.md)
