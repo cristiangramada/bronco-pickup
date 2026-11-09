@@ -1,8 +1,8 @@
 # Stage 9 Handoff — Quality checks & Assignment 2 package
 
-Date: 2026-11-08 · Phase prompt: `implementation-prompts/12-quality-and-acceptance.md` (initial-release parts only) · Branch: `feat/stage-09-quality-package` (from `main` at `6da4a16`) · Status: **complete locally, waiting for the owner's approval**
+Date: 2026-11-08 · Phase prompt: `implementation-prompts/12-quality-and-acceptance.md` (initial-release parts only) · Branch: `feat/stage-09-quality-package` (from `main` at `6da4a16`) · Status: **complete, approved by the owner (2026-11-08)**
 
-Nothing committed, pushed or submitted. Measured results per criterion: [`../acceptance-report.md`](../acceptance-report.md). Feature status: [`../implemented-vs-pending.md`](../implemented-vs-pending.md).
+Committed on `feat/stage-09-quality-package` (`42dc7a0`, CI fix `e395ccb`) and merged to `main` via PR #13 (2026-11-08, merge commit `2525cc3`). CI passed on the PR and on `main`. Not submitted to Canvas. Measured results per criterion: [`../acceptance-report.md`](../acceptance-report.md). Feature status: [`../implemented-vs-pending.md`](../implemented-vs-pending.md).
 
 ## Completed work
 
@@ -127,6 +127,17 @@ To rebuild after changes:
   - Once, at 1440 px, axe ran right after joining while the page `<title>` was briefly absent during the re-render (passed on retry). `checkScreen` now waits for a non-empty title before running axe.
   - Locally after the fix: `npx playwright test` 145/145 (144 + the new self-test); ESLint and typecheck clean.
 - **The package above predates the icon fix**, so its screenshots and source ZIP show the old icon. Rebuild the package from `main` after this branch is merged, before submitting.
+- **Submission format (owner decision, after the merge):** the Canvas submission needs only the source ZIP and screenshots; the Business Plan, SRS, Use Case and Architecture documents were inputs for building the app, not separate uploads. The rebuilt package will be:
+  - a **curated source ZIP**:
+    - `app/` unchanged;
+    - the reader-facing docs (SRS, use cases, contracts, decision log, traceability, acceptance report, implemented vs pending);
+    - the original materials grouped in `project-materials/`;
+    - the phased prompts as `ai-prompts/`;
+    - a README with paths adjusted for the ZIP.
+
+    Agent instruction files, starter-kit files, team-workflow files, stage handoffs and internal planning docs are left out. The repository itself is not reorganized.
+  - a **screenshots PDF** of about 12–14 key screens at desktop and phone width, captioned.
+  - **no Git link:** the repository stays private. If that changes, scan the full history for secrets before making it public, or add the instructor as a collaborator instead.
 - **Atmosphere:** the team decided to remove it (FR-03 filter, FR-04 create field). It stays in this release, which matches the submitted requirements, and is removed on its own branch after Stage 9 is merged. `functional-requirements.md` is a root original that agents don't edit, so the change needs a decision-log entry and the team's agreement.
 
 ## Open issues
@@ -152,7 +163,7 @@ Look at a game on a phone-width window: Join is right after the date/place/level
 
 ## Next
 
-The Assignment 2 package is ready for the team to review and submit. Its prerequisites (FR-01–FR-09, FR-11 verified; package, README, screenshots, checklist) are met. After your approval: merge this branch, rebuild the package from `main` and submit it; then remove atmosphere on its own branch. The final-project work remains:
+The Assignment 2 prerequisites (FR-01–FR-09, FR-11 verified; README, screenshots, checklist) are met and this stage is merged. Next: rebuild the package from `main` in the curated format above and submit it; then remove atmosphere on its own branch. The final-project work remains:
 - messaging (phase 10);
 - reporting and moderation (phase 11);
 - the remaining phase 12 acceptance work (load, usability, browsers);

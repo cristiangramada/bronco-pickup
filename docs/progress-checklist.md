@@ -12,10 +12,12 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [x] Stage 6 — Discovery, filters, details (2026-11-06; approved by the owner; All levels rule A12; merged to `main` via PR #8)
 - [x] Stage 7 — Join/leave & capacity (2026-11-06; approved by the owner; start-time lock fix; merged to `main` via PR #10)
 - [x] Stage 8 — My Games (2026-11-07; approved by the owner; full page load on account change; merged to `main` via PR #12)
-- [x] Stage 9 — Quality checks & Assignment 2 package (2026-11-08; validated locally; package in `deliverables/assignment-2/`, not submitted; waiting for the owner's approval)
+- [x] Stage 9 — Quality checks & Assignment 2 package (2026-11-08; approved by the owner; Discover icon redrawn and CI layout-check fix; merged to `main` via PR #13)
+- [~] Assignment 2 submission package — being rebuilt from `main`: curated source ZIP and a screenshots PDF, no Git link (the repository stays private). Not submitted; one team member uploads it to Canvas.
 
 ## Final project (after Assignment 2)
 
+- [ ] Remove atmosphere (FR-03 filter, FR-04 create field; team decision 2026-11-08, after the Assignment 2 submission; needs a decision-log entry)
 - [ ] Game-room messaging (FR-10)
 - [ ] Reporting & moderation (FR-12)
 - [ ] Final acceptance: NFR-02 load, NFR-03 uptime, NFR-04 usability, NFR-09 browsers, NFR-10 messaging coverage; message steps of NFR-01/05/06/08 (implemented scope measured in Stage 9: `acceptance-report.md`)
@@ -31,6 +33,6 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [Stage 6](phase-handoffs/stage-06.md)
 - [Stage 7](phase-handoffs/stage-07.md)
 - [Stage 8](phase-handoffs/stage-08.md)
-- [Stage 9](phase-handoffs/stage-09.md) — Assignment 2 package ready for review; next: final-project work (messaging, moderation, acceptance, deployment), when you give the go-ahead
+- [Stage 9](phase-handoffs/stage-09.md) — next: rebuild and submit the Assignment 2 package, remove atmosphere, then final-project work (messaging, moderation, acceptance, deployment), when you give the go-ahead
 
 Release status: [acceptance report](acceptance-report.md) · [implemented vs pending](implemented-vs-pending.md)
