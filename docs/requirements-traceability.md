@@ -160,3 +160,18 @@ Evidence: `app/tests/db/my-games.test.ts` (real local database, students' own se
 - NFR-05: My Games passes axe (no critical/serious violations) with games, in the Hosting view and when empty. The view links are reachable and usable by keyboard and announce the current view (`aria-current`) and game counts.
 - NFR-01: no horizontal overflow at 375/768/1024/1440 px with a long title and organizer name; the Open game link stays on screen.
 - NFR-10: coverage (statements/branches): `application/my-games.ts` 100/89%, `data/my-games-repository.ts` 100/100%, `domain/my-games-rules.ts` 100/100%, `features/my-games/my-games-results.tsx` 100/94%, `features/my-games/my-game-card.tsx` 100/100%.
+
+## Status update — Stage 9, 2026-11-08 (quality checks and Assignment 2 package)
+
+Evidence: [`acceptance-report.md`](acceptance-report.md) (measured pass/fail/pending per criterion), [`implemented-vs-pending.md`](implemented-vs-pending.md), new tests `app/e2e/release.spec.ts`, `app/e2e/security.spec.ts`, `app/src/features/auth/actions.test.ts`, `forms.test.tsx`, `app/src/server/session.test.ts`, `app/src/data/supabase-proxy.test.ts`, `app/src/proxy.test.ts`, and the start-time race in `app/tests/db/game-management.test.ts`. Recorded in `phase-handoffs/stage-09.md`. All local only (production build, local Supabase, Playwright Chromium 158).
+
+- FR-01–FR-09, FR-11: implemented and verified locally (unchanged scope). FR-06: `update_game` now checks the start time with the database clock after the lock (migration `20261108000100_update_game_start_check.sql`); an edit that waited past kickoff is refused (fails with the old check, passes with the fix).
+- FR-10, FR-12: **pending** (final project); labelled placeholders only.
+- NFR-01: **pass for the implemented workflow** (create → discover → join → My Games → leave at 375/768/1024/1440 px, 11 screens per width, 0 layout problems). Message step pending.
+- NFR-02, NFR-03, NFR-04, NFR-09, NFR-11: **pending**, not run (need a deployment, real participants and real browsers; no hosted services yet).
+- NFR-05: **pass for the implemented workflow**: 0 serious/critical axe findings on 44 workflow screen checks, keyboard-only workflow at 375 and 1440 px with visible focus, labels and alt text checked. Messaging screen and a manual screen-reader pass pending.
+- NFR-06: **pass for the implemented operations**: database bypass matrix re-run (237/237), plus cache isolation (private/no-store HTML and RSC, no cross-account leak), auth expiry while pages are open (nothing written) and secrets (none in any browser script). Message/report authorization pending.
+- NFR-07: **pass**: exactly 1 of 20 simultaneous final-slot joins (3 API rounds, plus 20 direct connections), 1 of 25 through the use case; 58/58 cross-view agreement checks.
+- NFR-08: **partial**: 20 consecutive passing browser runs of the workflow without messaging, two fresh accounts per run. Message step and a fixed three-account run pending.
+- NFR-10: **pass for the implemented modules**: lint/typecheck/build clean; 432 unit, 237 database, 144 browser tests pass; statement coverage (unit / unit + database): authentication 81.4% / 88.2%, game creation 86.1% / 94.8%, filtering 82.0% / 86.0%, participation 98.6%, My Games 100%. Messaging module pending.
+- Submission gate (above): source ZIP, screenshots, setup README, original and consolidated planning documents and the implemented-vs-pending checklist are prepared in `deliverables/assignment-2/` (local, not committed, not submitted).

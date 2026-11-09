@@ -1,8 +1,8 @@
 # Stage 8 Handoff — My Games
 
-Date: 2026-11-07 · Phase prompt: `implementation-prompts/09-my-games.md` · Branch: `feat/stage-08-my-games` (from `main` at `b8aab31`) · Status: **complete locally, waiting for the owner's approval**
+Date: 2026-11-07 · Phase prompt: `implementation-prompts/09-my-games.md` · Branch: `feat/stage-08-my-games` (from `main` at `b8aab31`) · Status: **complete, approved by the owner (2026-11-08)**
 
-Committed on `feat/stage-08-my-games` and proposed in a pull request into `main` (2026-11-08); the owner reviews and merges.
+Committed on `feat/stage-08-my-games` (`c078333`) and merged to `main` via PR #12 (2026-11-08, merge commit `6da4a16`).
 
 ## Completed work
 

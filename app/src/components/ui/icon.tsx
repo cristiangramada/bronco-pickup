@@ -10,8 +10,11 @@ const paths = {
   ),
   home: (
     <>
-      <path d="m3 11 9-7 9 7v9H6v-9" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M10 20v-6h4v6" strokeWidth="1.8" />
+      {/* Symmetric about x=12; the walls meet the roof line (y=8.7 at x=6 and x=18). The UI reference's
+          version had the left wall inset under the eave and the right wall flush with it. */}
+      <path d="m3 11 9-7 9 7" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 8.7V20h12V8.7" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M10 20v-5.5h4V20" strokeWidth="1.8" strokeLinejoin="round" />
     </>
   ),
   calendar: (

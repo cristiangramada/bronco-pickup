@@ -1,9 +1,10 @@
+import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createGame, updateGame } from "@/application/games";
 import type { GameDetail } from "@/application/dto";
 import { createGameRepository, createParticipationRepository } from "@/data/game-repository";
 import type { GameFormValues } from "@/domain/game-rules";
-import { anon, campusDate, codeOf, createStudent, gameInput, newRequestId, privileged, rawPayload, type Student } from "./helpers";
+import { anon, campusDate, codeOf, createStudent, env, gameInput, newRequestId, privileged, rawPayload, type Student } from "./helpers";
 
 /**
  * Stage 5 (FR-05, FR-06): game create/edit through the same use cases and adapter the Server Actions
@@ -288,5 +289,56 @@ describe("edit (FR-06)", () => {
     });
     expect(codeOf(res.error)).toBe("VALIDATION");
     expect((await row(game.id)).sport_id).toBe("basketball");
+  });
+});
+
+describe("start-time race (D05)", () => {
+  /** Hold the game row lock in a separate transaction (what a join, another edit or a removal does). */
+  async function holdGameLock(gameId: string) {
+    const client = new pg.Client({ connectionString: env.dbUrl });
+    await client.connect();
+    await client.query("begin");
+    await client.query("select id from public.games where id = $1 for update", [gameId]);
+    return client;
+  }
+
+  async function waitForBlockedEdits(n: number) {
+    for (let i = 0; i < 100; i++) {
+      const { rows } = await privileged.query<{ n: number }>(
+        "select count(*)::int as n from pg_stat_activity where wait_event_type = 'Lock' and query like '%update_game%'",
+      );
+      if (rows[0].n >= n) return;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    throw new Error(`expected ${n} blocked update_game calls`);
+  }
+
+  it("an edit that waited for the lock past the start time is refused (database clock after the lock)", async () => {
+    const game = await createVia(organizer);
+    await privileged.shiftGameStart(game.id, "2 seconds");
+    const before = await row(game.id);
+    const { rows: startRows } = await privileged.query<{ starts_at: Date }>("select starts_at from public.games where id = $1", [game.id]);
+    const repo = createGameRepository(organizer.db);
+    const version = (await repo.getGame(game.id)).version;
+
+    const lock = await holdGameLock(game.id);
+    // The edit begins before kickoff, then waits for the lock. Its new start is days away, so with the
+    // old now() check it would commit after kickoff and move a started game back into the future.
+    const pending = updateGame({ repo, now }, game.id, form({ title: "Edited after kickoff", localDate: campusDate(5) }), version);
+    try {
+      await waitForBlockedEdits(1);
+      const { rows } = await lock.query<{ before: boolean }>("select clock_timestamp() < starts_at as before from public.games where id = $1", [game.id]);
+      expect(rows[0].before, "the edit must be waiting before kickoff for this test to mean anything").toBe(true);
+      await new Promise((r) => setTimeout(r, 2_300));
+      await lock.query("commit");
+    } finally {
+      await lock.end();
+    }
+
+    expect(await pending).toMatchObject({ ok: false, code: "STARTED" });
+    expect(await row(game.id)).toEqual(before);
+    const { rows: after } = await privileged.query<{ starts_at: Date }>("select starts_at from public.games where id = $1", [game.id]);
+    expect(after[0].starts_at.getTime()).toBe(startRows[0].starts_at.getTime());
+    expect((await createGameRepository(other.db).getGame(game.id)).status).toBe("past");
   });
 });
