@@ -61,6 +61,9 @@ const navLink = (page: Page, name: string) => page.getByRole("navigation", { nam
 /** Layout and accessibility checks on the current screen, labelled with the step for the report. */
 async function checkScreen(page: Page, step: string) {
   await page.waitForLoadState("networkidle");
+  // After a Server Action the page re-renders; on CI axe once ran while <title> was briefly absent
+  // (document-title). Check the settled page: every screen here has a non-empty title.
+  await expect(page).toHaveTitle(/\S/);
   expect(await layoutProblems(page), `${step}: layout`).toEqual([]);
   expect(await axeSerious(page), `${step}: axe`).toEqual([]);
 }
@@ -299,4 +302,28 @@ test("the layout checker catches overflow, off-screen, clipped, overlapping and 
   expect(problems).toMatch(/overlap a "First" × a "Second"/);
   expect(problems).toMatch(/unlabelled input/);
   expect(problems).toMatch(/img without alt/);
+});
+
+test("the layout checker allows content under a sticky bar but not overlaps inside it", async ({ page }) => {
+  // CI (Linux) scrolled "Host a game" under the sticky phone header at 375 px; that is normal
+  // scrolling, not a layout defect. Two controls inside the same bar are still a defect.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/games");
+  const host = page.getByRole("link", { name: "Host a game" });
+  await page.evaluate(() => {
+    const link = [...document.querySelectorAll("a")].find((a) => a.textContent?.includes("Host a game"))!;
+    const header = document.querySelector("header")!;
+    window.scrollBy(0, link.getBoundingClientRect().top - header.getBoundingClientRect().top - 4);
+  });
+  const [hostBox, headerBox] = [await host.boundingBox(), await page.locator("header").first().boundingBox()];
+  expect(hostBox!.y).toBeLessThan(headerBox!.y + headerBox!.height); // really under the header
+  expect(await layoutProblems(page)).toEqual([]);
+
+  await page.evaluate(() => {
+    document.querySelector("header")!.insertAdjacentHTML(
+      "beforeend",
+      `<span style="position:relative;width:1px;height:44px"><a href="#c" style="position:absolute;top:0;left:-200px;width:120px;height:44px">Third</a><a href="#d" style="position:absolute;top:0;left:-160px;width:120px;height:44px">Fourth</a></span>`,
+    );
+  });
+  expect((await layoutProblems(page)).join(" | ")).toMatch(/overlap a "Third" × a "Fourth"/);
 });

@@ -14,8 +14,9 @@ export async function axeSerious(page: Page): Promise<string[]> {
 /**
  * Layout problems on the current screen, as readable strings (an empty list passes):
  * horizontal page scroll; a visible control outside the viewport horizontally; a control whose own
- * text is clipped; two visible controls overlapping (fixed bars excluded: the page's bottom padding
- * keeps content scrollable above them); an image without alt; a form control without a label.
+ * text is clipped; two visible controls overlapping (within the same layer: page content may scroll
+ * under a fixed or sticky bar, but controls inside one bar, or both in the page, must not overlap);
+ * an image without alt; a form control without a label.
  */
 export async function layoutProblems(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -32,9 +33,14 @@ export async function layoutProblems(page: Page): Promise<string[]> {
       const s = getComputedStyle(el);
       return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && !el.closest("[aria-hidden='true'], [inert]");
     };
-    const inFixed = (el: Element) => {
-      for (let n: Element | null = el; n; n = n.parentElement) if (getComputedStyle(n).position === "fixed") return true;
-      return false;
+    // The nearest fixed or sticky bar holding the element (null: normal page flow). Page content
+    // scrolls under these bars by design, so only controls inside the same layer are compared.
+    const layer = (el: Element) => {
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        const position = getComputedStyle(n).position;
+        if (position === "fixed" || position === "sticky") return n;
+      }
+      return null;
     };
 
     const controls = [...document.querySelectorAll("a[href], button, input, select, textarea, summary, [role='button'], [tabindex]:not([tabindex='-1'])")].filter(
@@ -51,12 +57,13 @@ export async function layoutProblems(page: Page): Promise<string[]> {
 
     // Native radio/checkbox inputs may sit under their own styled label; compare top-level controls only.
     const boxes = controls
-      .filter((el) => !inFixed(el) && !(el instanceof HTMLInputElement && ["radio", "checkbox"].includes(el.type)))
-      .map((el) => ({ el, r: el.getBoundingClientRect() }));
+      .filter((el) => !(el instanceof HTMLInputElement && ["radio", "checkbox"].includes(el.type)))
+      .map((el) => ({ el, r: el.getBoundingClientRect(), layer: layer(el) }));
     for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i];
         const b = boxes[j];
+        if (a.layer !== b.layer) continue;
         if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
         if (a.el.closest("label")?.contains(b.el) || b.el.closest("label")?.contains(a.el)) continue;
         const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
