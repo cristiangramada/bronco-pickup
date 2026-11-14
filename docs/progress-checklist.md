@@ -13,15 +13,22 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [x] Stage 7 — Join/leave & capacity (2026-11-06; approved by the owner; start-time lock fix; merged to `main` via PR #10)
 - [x] Stage 8 — My Games (2026-11-07; approved by the owner; full page load on account change; merged to `main` via PR #12)
 - [x] Stage 9 — Quality checks & Assignment 2 package (2026-11-08; approved by the owner; Discover icon redrawn and CI layout-check fix; merged to `main` via PR #13)
-- [~] Assignment 2 submission package — being rebuilt from `main`: curated source ZIP and a screenshots PDF, no Git link (the repository stays private). Not submitted; one team member uploads it to Canvas.
+- [~] Assignment 2 submission package — built from `main` (2026-11-08): curated source ZIP and a screenshots PDF, no Git link (the repository stays private); capture-script fix via PR #15. Canvas upload by a team member: not recorded yet. Mark `[x]` with the date when submitted.
 
 ## Final project (after Assignment 2)
 
-- [ ] Remove atmosphere (FR-03 filter, FR-04 create field; team decision 2026-11-08, after the Assignment 2 submission; needs a decision-log entry)
-- [ ] Game-room messaging (FR-10)
-- [ ] Reporting & moderation (FR-12)
-- [ ] Final acceptance: NFR-02 load, NFR-03 uptime, NFR-04 usability, NFR-09 browsers, NFR-10 messaging coverage; message steps of NFR-01/05/06/08 (implemented scope measured in Stage 9: `acceptance-report.md`)
-- [ ] Deployment & final handoff (hosted email: Resend + student-pack domain, decision-log A10)
+Order, owners and dependencies: [roadmap](roadmap.md). Agents' rules: [`AGENTS.md`](../AGENTS.md). Each stage's owner approves it; another teammate reviews its PR.
+
+In order: Garrison (Stages 10–11), then Jennifer (Stages 12–13), then Cristian (14b, polish, package). Cristian's staging deploy (14a) runs alongside Garrison's stages.
+
+- [ ] Stage 10 — Remove atmosphere (FR-03 filter, FR-04 create field; team decision 2026-11-08; needs a decision-log entry) — Garrison (`Gibson74`)
+- [ ] Stage 11 — Game-room messaging (FR-10; phase prompt 10) — Garrison (`Gibson74`)
+- [ ] Stage 14a — Staging deployment (phase prompt 13, deployment parts; hosted email: Resend + student-pack domain, decision-log A10), alongside 10–11 — Cristian (`cristiangramada`)
+- [ ] Stage 12 — Reporting & moderation, including message reports (FR-12; phase prompt 11) — Jennifer (`jen-exe`)
+- [ ] Stage 13 — Final acceptance (phase prompt 12, the parts Stage 9 left pending): NFR-02 load, NFR-04 usability, NFR-09 browsers, NFR-10 messaging coverage; message steps of NFR-01/05/06/08 (implemented scope measured in Stage 9: `acceptance-report.md`) — Jennifer (`jen-exe`), whole team for the usability study
+- [ ] Stage 14b — Production deployment & final handoff (NFR-03 uptime, NFR-11 cost) — Cristian (`cristiangramada`)
+- [ ] Polish, then a final full re-run of the checks — Cristian (`cristiangramada`)
+- [ ] Final-project package and submission — Cristian, with the team
 
 ## Handoffs
 
@@ -33,6 +40,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done and validated (
 - [Stage 6](phase-handoffs/stage-06.md)
 - [Stage 7](phase-handoffs/stage-07.md)
 - [Stage 8](phase-handoffs/stage-08.md)
-- [Stage 9](phase-handoffs/stage-09.md) — next: rebuild and submit the Assignment 2 package, remove atmosphere, then final-project work (messaging, moderation, acceptance, deployment), when you give the go-ahead
+- [Stage 9](phase-handoffs/stage-09.md)
+- Next stage: Stage 10 (see the [roadmap](roadmap.md)). New handoffs use [`phase-handoffs/TEMPLATE.md`](phase-handoffs/TEMPLATE.md) and are named by stage number, not phase-prompt number.
 
 Release status: [acceptance report](acceptance-report.md) · [implemented vs pending](implemented-vs-pending.md)

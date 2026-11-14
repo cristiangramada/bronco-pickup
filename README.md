@@ -115,4 +115,6 @@ implementation-prompts/   The phased prompts used to build the app with an AI co
 *.svg, functional-…md     architecture specification and diagram, UML diagrams, UI reference, Assignment 1 prototype
 ```
 
-Contributing rules (branches, Conventional Commits, pull requests): [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Working on the project:** [`docs/onboarding.md`](docs/onboarding.md) (team setup), [`docs/roadmap.md`](docs/roadmap.md) (what's next and who owns it).
+- **Contributing rules** (branches, Conventional Commits, pull requests): [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **AI agents:** [`AGENTS.md`](AGENTS.md). `CLAUDE.md` and `GEMINI.md` point to it.
