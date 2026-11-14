@@ -1,6 +1,17 @@
 # Contributing to Bronco Pickup
 
-These rules apply to everyone on the team and to any AI assistant working in this repository. AI agents also follow [`CLAUDE.md`](CLAUDE.md).
+These rules apply to everyone on the team and to any AI assistant working in this repository. AI agents also follow [`AGENTS.md`](AGENTS.md). New teammates: start with [`docs/onboarding.md`](docs/onboarding.md); what to work on is in [`docs/roadmap.md`](docs/roadmap.md).
+
+## Team
+
+| GitHub | Name | Final-project work (order in [`docs/roadmap.md`](docs/roadmap.md)) |
+|---|---|---|
+| `Gibson74` | Garrison | first: Stage 10 (remove atmosphere), Stage 11 (messaging) |
+| `jen-exe` | Jennifer | second: Stage 12 (reporting and moderation), Stage 13 (final acceptance) |
+| `cristiangramada` | Cristian (repository owner) | staging deploy early (14a); last: production deploy (14b), polish, final package |
+
+- **Your work under your account.** Each person runs their own AI agent on their own stages, from their own machine. Commit under your own Git identity, using an email verified on your GitHub account, so the work shows as yours.
+- **Who approves what.** The stage's owner approves the stage. Another teammate reviews the pull request.
 
 ## Workflow
 
@@ -8,7 +19,8 @@ These rules apply to everyone on the team and to any AI assistant working in thi
 2. Create one branch per stage, fix or decision **before editing anything** (names below).
 3. Do the work, run the checks (`cd app && npm run check`, plus `npm run test:db` and `npx playwright test` when the change touches data or pages).
 4. Commit on the branch, push it, and open a pull request into `main`. Never push to `main` directly.
-5. The project owner reviews and merges. After a merge: `git checkout main && git pull`, then delete the local branch.
+5. Ask a teammate to review. `main` requires a pull request and passing `app` and `integration` checks (no approval is enforced, but every PR should get one look). Once CI passes, the author merges. AI agents never merge.
+6. After a merge: `git checkout main && git pull`, then delete the local branch.
 
 ## Commit messages: Conventional Commits
 

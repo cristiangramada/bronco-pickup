@@ -48,3 +48,33 @@ Replaces "Local Git only; no remote unless requested" under Prerequisites. Decid
 - The repository is on GitHub (`cristiangramada/bronco-pickup`, default branch `main`), with CI on pull requests.
 - Each stage, fix or decision gets its own branch from the latest `main`, named `type/short-description` (e.g. `feat/stage-06-discovery`). Work is committed there, pushed, and proposed in a pull request; the owner reviews and merges.
 - Commit messages and PR titles follow Conventional Commits (`type(scope): summary`). Full rules: `../CONTRIBUTING.md`. Earlier commits are left as they are.
+
+---
+
+## Amendment — team workflow and final-project stages, 2026-11-13
+
+Decided by the project owner (Cristian). Adds to the Git workflow amendment above and replaces its "the owner reviews and merges".
+
+- **Team:** three people, each running their own AI agent (Codex, Antigravity or Claude Code) on their own stages, from their own machine and Git identity. The stages run in sequence:
+  1. Garrison (`Gibson74`): Stages 10–11.
+  2. Jennifer (`jen-exe`): Stages 12–13.
+  3. Cristian (`cristiangramada`, owner): Stage 14b, polish and the final package.
+
+  Cristian's staging deploy (14a) runs early, alongside Stages 10–11, because Stage 13 needs a hosted app.
+- **Agent rules:** `../AGENTS.md` is the single rulebook for every agent; `../CLAUDE.md` and `../GEMINI.md` point to it. Team setup: `onboarding.md`. Order and owners: `roadmap.md`.
+- **Approval:** "one stage per approval" still holds, but the approver is the **stage's owner** (the person running the agent), not only the project owner.
+  - Another teammate reviews the pull request.
+  - The ruleset on `main` requires a pull request and passing `app` and `integration` checks; it does not require an approval.
+  - Once CI passes, the PR's author merges it. Agents never merge.
+- **Stage numbering continues** after Stage 9:
+
+| # | Stage | Phase prompt | Reviewable result |
+|---|-------|--------------|-------------------|
+| 10 | Remove atmosphere | — (team decision) | Atmosphere gone from schema (new migration), filters, create/edit, details, seed, tests and docs; decision-log entry |
+| 11 | Game-room messaging | 10 | FR-10: participant-only persisted messages, RLS-enforced, revoked on leave |
+| 12 | Reporting & moderation | 11 | FR-12: real reports and an administrator review/removal path |
+| 13 | Final acceptance | 12 (pending parts) | NFR-02 load, NFR-04 usability, NFR-09 browsers, NFR-10 coverage, message steps of NFR-01/05/06/08 |
+| 14 | Deployment & final handoff | 13 | 14a staging early, 14b production; NFR-03 uptime, NFR-11 cost |
+| — | Polish & final package | — | Optional polish items from the roadmap, a final full re-run of the checks, the final-project package |
+
+- **Handoff names use the stage number:** `phase-handoffs/stage-NN.md` from `phase-handoffs/TEMPLATE.md`, even where a phase prompt says `phase-NN.md`.
