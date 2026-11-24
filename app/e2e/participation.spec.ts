@@ -51,7 +51,6 @@ async function createGame(organizer: User, label: string, maxPlayers: number): P
       timezone: "America/Los_Angeles",
       location: "bric",
       skill_level: "all_levels",
-      atmosphere: "casual",
       max_players: maxPlayers,
     },
     p_request_id: randomUUID(),

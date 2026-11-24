@@ -80,7 +80,7 @@ Rules: pages call application services; domain modules stay framework-free; data
 
 ## Discovery and details (Stage 6, FR-03/FR-04/FR-07)
 
-- `/games` lists upcoming games for everyone (visitors see counts, signed-in students also see who hosts). Search covers title, sport and location; filters are sport, campus date, location, skill level, atmosphere and open spots. Everything is in the URL, so links, Back and Forward keep the search.
+- `/games` lists upcoming games for everyone (visitors see counts, signed-in students also see who hosts). Search covers title, sport and location; filters are sport, campus date, location, skill level and open spots. Everything is in the URL, so links, Back and Forward keep the search.
 - The database function `list_games` does the filtering, counting, sorting and paging (`supabase/migrations/20261106000100_discovery.sql`). URL rules and cursors are in `src/domain/discovery-rules.ts`, the use case in `src/application/discovery.ts`, the adapter in `src/data/discovery-repository.ts`, the filter form and results in `src/features/discovery/`.
 - Skill filter rule: choosing Beginner, Intermediate or Advanced also shows games open to all levels; choosing All levels shows only those.
 - `/games/[id]` shows the full details; "Back to games" returns to the last search in this tab.

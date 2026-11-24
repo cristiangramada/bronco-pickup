@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { GameDetail, ParticipationResult } from "@/application/dto";
 import { AppError } from "@/application/errors";
 import type { GameInput } from "@/application/ports";
-import { ATMOSPHERES, CAMPUS_TIME_ZONE, LOCATION_IDS, SKILL_LEVELS, SPORT_IDS } from "@/domain/vocabulary";
+import { CAMPUS_TIME_ZONE, LOCATION_IDS, SKILL_LEVELS, SPORT_IDS } from "@/domain/vocabulary";
 
 /** Runtime validation of RPC JSON results, so schema drift fails loudly instead of rendering junk. */
 
@@ -20,7 +20,6 @@ const gameDetailRow = z.object({
   starts_at: timestamp,
   location: z.enum(LOCATION_IDS),
   skill_level: z.enum(SKILL_LEVELS.map((s) => s.id)),
-  atmosphere: z.enum(ATMOSPHERES.map((a) => a.id)),
   max_players: z.number().int(),
   participant_count: z.number().int(),
   spots_left: z.number().int(),
@@ -59,7 +58,6 @@ export function toGameDetail(data: unknown): GameDetail {
     startsAt: iso(row.starts_at),
     location: row.location as GameDetail["location"],
     skillLevel: row.skill_level as GameDetail["skillLevel"],
-    atmosphere: row.atmosphere as GameDetail["atmosphere"],
     maxPlayers: row.max_players,
     participantCount: row.participant_count,
     spotsLeft: row.spots_left,
@@ -103,7 +101,6 @@ export function toGameInputPayload(input: GameInput) {
     utc_offset: input.utcOffset ?? null,
     location: input.location,
     skill_level: input.skillLevel,
-    atmosphere: input.atmosphere,
     max_players: input.maxPlayers,
   };
 }

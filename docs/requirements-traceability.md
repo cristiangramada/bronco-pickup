@@ -175,3 +175,12 @@ Evidence: [`acceptance-report.md`](acceptance-report.md) (measured pass/fail/pen
 - NFR-08: **partial**: 20 consecutive passing browser runs of the workflow without messaging, two fresh accounts per run. Message step and a fixed three-account run pending.
 - NFR-10: **pass for the implemented modules**: lint/typecheck/build clean; 432 unit, 237 database, 144 browser tests pass; statement coverage (unit / unit + database): authentication 81.4% / 88.2%, game creation 86.1% / 94.8%, filtering 82.0% / 86.0%, participation 98.6%, My Games 100%. Messaging module pending.
 - Submission gate (above): source ZIP, screenshots, setup README, original and consolidated planning documents and the implemented-vs-pending checklist are prepared in `deliverables/assignment-2/` (local, not committed, not submitted).
+
+---
+
+## Status update — Stage 10, 2026-11-24
+
+- The team decision to remove atmosphere (decision-log A13) is applied. The active game contract now includes sport, location, skill level, capacity and availability only; the original requirement and earlier stage records remain historical authority.
+- FR-03/FR-04: the active discovery contract has five filters (sport, date, location, skill and open spots). URL parsing, filtering, cards, details, My Games, create/edit forms, fixtures and tests no longer expose atmosphere.
+- Database: migration `app/supabase/migrations/20261123100000_remove_atmosphere.sql` removes the `games.atmosphere` column and constraint and rewrites the dependent trigger, parser, game write/detail, discovery and My Games functions. The discovery RPC no longer accepts an atmosphere argument.
+- Validation (2026-11-24, local stack and CI): `npm run check` clean with 431 unit tests; generated types match the migrations; 237/237 database tests; 145/145 browser tests. Details: [`phase-handoffs/stage-10.md`](phase-handoffs/stage-10.md).

@@ -3,7 +3,7 @@ import type { DiscoveryCard } from "@/application/dto";
 import { AppError } from "@/application/errors";
 import type { DiscoveryRepository, GameListPage } from "@/application/ports";
 import { MAX_PAGE_SIZE } from "@/domain/discovery-rules";
-import { ATMOSPHERES, LOCATION_IDS, SKILL_LEVELS, SPORT_IDS } from "@/domain/vocabulary";
+import { LOCATION_IDS, SKILL_LEVELS, SPORT_IDS } from "@/domain/vocabulary";
 import type { DataClient } from "./client";
 import { toAppError } from "./errors";
 
@@ -23,7 +23,6 @@ export const cardRow = z.object({
   starts_at: timestamp,
   location: z.enum(LOCATION_IDS),
   skill_level: z.enum(SKILL_LEVELS.map((s) => s.id)),
-  atmosphere: z.enum(ATMOSPHERES.map((a) => a.id)),
   max_players: z.number().int(),
   participant_count: z.number().int(),
   spots_left: z.number().int(),
@@ -53,7 +52,6 @@ export function toDiscoveryCard(r: z.infer<typeof cardRow>): DiscoveryCard {
     startsAt: new Date(r.starts_at).toISOString(),
     location: r.location as DiscoveryCard["location"],
     skillLevel: r.skill_level as DiscoveryCard["skillLevel"],
-    atmosphere: r.atmosphere as DiscoveryCard["atmosphere"],
     maxPlayers: r.max_players,
     participantCount: r.participant_count,
     spotsLeft: r.spots_left,
@@ -79,7 +77,6 @@ export function createDiscoveryRepository(db: DataClient): DiscoveryRepository {
         p_date: filters.date ?? undefined,
         p_location: filters.location ?? undefined,
         p_skill: filters.skill ?? undefined,
-        p_atmosphere: filters.atmosphere ?? undefined,
         p_open_only: filters.availability === "open",
         p_limit: limit,
         p_cursor_starts_at: page.after?.startsAt,

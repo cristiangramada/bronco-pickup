@@ -10,7 +10,6 @@ const row = (n: number, isOrganizer: boolean) => ({
   starts_at: `2030-01-0${n}T18:00:00.123456+00:00`,
   location: "bric",
   skill_level: "beginner",
-  atmosphere: "competitive",
   max_players: 6,
   participant_count: 6,
   spots_left: 0,

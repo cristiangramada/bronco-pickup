@@ -2,14 +2,12 @@ import { campusToday, isCalendarDate, isClockTime, isUtcOffset, resolveCampusTim
 import {
   CAPACITY,
   LIMITS,
-  isAtmosphere,
   isLocation,
   isSkillLevel,
   isSport,
   isSportOfferedAt,
   locationLabel,
   sportLabel,
-  type Atmosphere,
   type Location,
   type SkillLevel,
   type Sport,
@@ -35,7 +33,6 @@ export interface GameInput {
   utcOffset?: UtcOffset | null;
   location: Location;
   skillLevel: SkillLevel;
-  atmosphere: Atmosphere;
   maxPlayers: number;
 }
 
@@ -50,7 +47,6 @@ export interface GameFormValues {
   utcOffset: string;
   location: string;
   skillLevel: string;
-  atmosphere: string;
   maxPlayers: string;
 }
 
@@ -63,7 +59,6 @@ export const GAME_FORM_FIELDS = [
   "utcOffset",
   "location",
   "skillLevel",
-  "atmosphere",
   "maxPlayers",
 ] as const satisfies readonly (keyof GameFormValues)[];
 
@@ -127,8 +122,6 @@ export function parseGameForm(values: GameFormValues, opts: ParseOptions): Parse
 
   const skillLevel = isSkillLevel(values.skillLevel) ? values.skillLevel : null;
   if (!skillLevel) add("skillLevel", "Choose a skill level.");
-  const atmosphere = isAtmosphere(values.atmosphere) ? values.atmosphere : null;
-  if (!atmosphere) add("atmosphere", "Choose an atmosphere.");
 
   const rawMax = values.maxPlayers.trim();
   const maxPlayers = /^\d{1,3}$/.test(rawMax) ? Number(rawMax) : NaN;
@@ -161,13 +154,13 @@ export function parseGameForm(values: GameFormValues, opts: ParseOptions): Parse
     }
   }
 
-  if (Object.keys(errors).length > 0 || !sport || !location || !skillLevel || !atmosphere || !startsAt) {
+  if (Object.keys(errors).length > 0 || !sport || !location || !skillLevel || !startsAt) {
     return { ok: false, fieldErrors: errors };
   }
   return {
     ok: true,
     startsAt,
-    value: { title, sport, description, localDate, localTime, utcOffset: offset, location, skillLevel, atmosphere, maxPlayers },
+    value: { title, sport, description, localDate, localTime, utcOffset: offset, location, skillLevel, maxPlayers },
   };
 }
 
@@ -182,7 +175,6 @@ export function gameInputToFormValues(input: GameInput): GameFormValues {
     utcOffset: input.utcOffset ?? "",
     location: input.location,
     skillLevel: input.skillLevel,
-    atmosphere: input.atmosphere,
     maxPlayers: String(input.maxPlayers),
   };
 }
@@ -198,7 +190,6 @@ const WIRE_TO_FORM: Record<string, GameField> = {
   timezone: "localTime",
   location: "location",
   skill_level: "skillLevel",
-  atmosphere: "atmosphere",
   max_players: "maxPlayers",
 };
 

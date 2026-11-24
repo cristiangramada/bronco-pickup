@@ -4,8 +4,8 @@
  * docs/decision-log.md D03, D06 and amendments A04 (capacity), A07 (locations and sports), A08 (skill).
  *
  * The database is the authority: sports/locations/location_sports are reference tables seeded by
- * app/supabase/migrations/20261105000100_reference_data.sql, and skill/atmosphere are CHECK
- * constraints. tests/db/reference-data.test.ts fails if this file and the database drift apart.
+ * app/supabase/migrations/20261105000100_reference_data.sql, and skill is a CHECK constraint.
+ * tests/db/reference-data.test.ts fails if this file and the database drift apart.
  * Ids are stable machine values; labels can be corrected with a small migration.
  */
 
@@ -60,12 +60,6 @@ export const PROFILE_SKILL_LEVELS = [
 ] as const;
 export type ProfileSkillLevel = (typeof PROFILE_SKILL_LEVELS)[number]["id"];
 
-export const ATMOSPHERES = [
-  { id: "casual", label: "Casual" },
-  { id: "competitive", label: "Competitive" },
-] as const;
-export type Atmosphere = (typeof ATMOSPHERES)[number]["id"];
-
 export const CAPACITY = { min: 2, max: 30 } as const;
 
 export const LIMITS = {
@@ -109,12 +103,10 @@ export const isSport = guard(SPORTS);
 export const isLocation = guard(LOCATIONS);
 export const isSkillLevel = guard(SKILL_LEVELS);
 export const isProfileSkillLevel = guard(PROFILE_SKILL_LEVELS);
-export const isAtmosphere = guard(ATMOSPHERES);
 
 export const sportLabel = labelLookup(SPORTS);
 export const locationLabel = labelLookup(LOCATIONS);
 export const skillLevelLabel = labelLookup(SKILL_LEVELS);
-export const atmosphereLabel = labelLookup(ATMOSPHERES);
 
 /** A07: true when the location offers the sport. */
 export function isSportOfferedAt(location: Location, sport: Sport): boolean {

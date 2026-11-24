@@ -19,7 +19,6 @@ const game = (over: Partial<MyGameCard>): MyGameCard => ({
   startsAt: "2030-01-05T18:00:00.000Z",
   location: "tennis_courts",
   skillLevel: "intermediate",
-  atmosphere: "casual",
   participantCount: 2,
   maxPlayers: 4,
   spotsLeft: 2,

@@ -19,7 +19,7 @@ import { RememberDiscoverySearch } from "@/features/discovery/last-search";
 export const metadata: Metadata = { title: "Discover games" };
 
 /**
- * Public discovery (FR-03, FR-04): upcoming active games from list_games, with search, six filters
+ * Public discovery (FR-03, FR-04): upcoming active games from list_games, with search, five filters
  * and keyset pages, all held in the URL. Visitors see counts only (A03).
  */
 export default function DiscoverPage({ searchParams }: PageProps<"/games">) {

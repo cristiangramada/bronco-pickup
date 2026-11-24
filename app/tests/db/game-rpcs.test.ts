@@ -65,12 +65,12 @@ describe("create_game", () => {
   it("returns field errors for invalid input and writes nothing", async () => {
     const before = await privileged.query("select count(*)::int as n from public.games where organizer_id = $1", [c.id]);
     const res = await c.db.rpc("create_game", {
-      p_input: rawPayload({ title: "  ", description: "", sport: "curling", location: "moon", skill_level: "pro", atmosphere: "wild", max_players: 31, local_date: "2026-02-30", local_time: "25:00", extra: true }),
+      p_input: rawPayload({ title: "  ", description: "", sport: "curling", location: "moon", skill_level: "pro", max_players: 31, local_date: "2026-02-30", local_time: "25:00", extra: true }),
       p_request_id: newRequestId(),
     });
     expect(codeOf(res.error)).toBe("VALIDATION");
     const fields = JSON.parse(res.error!.hint);
-    expect(Object.keys(fields).sort()).toEqual(["atmosphere", "description", "extra", "local_date", "local_time", "location", "max_players", "skill_level", "sport", "title"]);
+    expect(Object.keys(fields).sort()).toEqual(["description", "extra", "local_date", "local_time", "location", "max_players", "skill_level", "sport", "title"]);
     const after = await privileged.query("select count(*)::int as n from public.games where organizer_id = $1", [c.id]);
     expect(after.rows[0].n).toBe(before.rows[0].n);
   });

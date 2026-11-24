@@ -99,7 +99,7 @@ describe("capacity edits racing joins", () => {
       p_input: {
         title: `Capacity race ${round}`, sport: "basketball", description: "Integration test fixture. Not a real game.",
         local_date: gameInput().localDate, local_time: "18:00", timezone: "America/Los_Angeles",
-        location: "bric", skill_level: "all_levels", atmosphere: "casual", max_players: 6,
+        location: "bric", skill_level: "all_levels", max_players: 6,
       },
       p_expected_updated_at: game.version,
     });

@@ -114,7 +114,7 @@ describe("signed-in students", () => {
   it("cannot insert or update games directly, even the organizer", async () => {
     const ins = await c.db.from("games").insert({
       organizer_id: c.id, title: "Direct", sport_id: "basketball", description: "x", starts_at: new Date(Date.now() + 864e5).toISOString(),
-      location_id: "bric", skill_level: "beginner", atmosphere: "casual", max_players: 99, create_request_id: newRequestId(), create_request_hash: "x",
+      location_id: "bric", skill_level: "beginner", max_players: 99, create_request_id: newRequestId(), create_request_hash: "x",
     });
     expect(ins.error?.code).toBe("42501");
     const upd = await a.db.from("games").update({ max_players: 30 }).eq("id", gameId).select();

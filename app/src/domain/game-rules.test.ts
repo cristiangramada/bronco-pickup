@@ -13,7 +13,6 @@ function form(overrides: Partial<GameFormValues> = {}): GameFormValues {
     utcOffset: "",
     location: "bric",
     skillLevel: "intermediate",
-    atmosphere: "casual",
     maxPlayers: "8",
     ...overrides,
   };
@@ -39,15 +38,14 @@ describe("parseGameForm", () => {
         utcOffset: null,
         location: "bric",
         skillLevel: "intermediate",
-        atmosphere: "casual",
         maxPlayers: 12,
       },
     });
   });
 
   it("reports every missing required field at once", () => {
-    const empty: GameFormValues = { title: " ", sport: "", description: "\n", localDate: "", localTime: "", utcOffset: "", location: "", skillLevel: "", atmosphere: "", maxPlayers: "" };
-    expect(Object.keys(errorsOf(empty)).sort()).toEqual(["atmosphere", "description", "localDate", "localTime", "location", "maxPlayers", "skillLevel", "sport", "title"]);
+    const empty: GameFormValues = { title: " ", sport: "", description: "\n", localDate: "", localTime: "", utcOffset: "", location: "", skillLevel: "", maxPlayers: "" };
+    expect(Object.keys(errorsOf(empty)).sort()).toEqual(["description", "localDate", "localTime", "location", "maxPlayers", "skillLevel", "sport", "title"]);
   });
 
   it("enforces the D06 length limits after trimming", () => {
@@ -60,10 +58,10 @@ describe("parseGameForm", () => {
   });
 
   it("accepts only known vocabulary (A07, A08, D06)", () => {
-    const e = errorsOf(form({ sport: "curling", location: "moon", skillLevel: "pro", atmosphere: "wild" }));
-    expect(Object.keys(e).sort()).toEqual(["atmosphere", "location", "skillLevel", "sport"]);
+    const e = errorsOf(form({ sport: "curling", location: "moon", skillLevel: "pro" }));
+    expect(Object.keys(e).sort()).toEqual(["location", "skillLevel", "sport"]);
     expect(errorsOf(form({ skillLevel: "advanced" }))).toEqual({});
-    expect(errorsOf(form({ skillLevel: "all_levels", atmosphere: "competitive" }))).toEqual({});
+    expect(errorsOf(form({ skillLevel: "all_levels" }))).toEqual({});
   });
 
   it("requires the sport to be offered at the location (A07)", () => {
@@ -122,11 +120,11 @@ describe("helpers", () => {
     expect(
       gameInputToFormValues({
         title: "T", sport: "tennis", description: "D", localDate: "2027-11-07", localTime: "01:30", utcOffset: "-08:00",
-        location: "tennis_courts", skillLevel: "advanced", atmosphere: "competitive", maxPlayers: 4,
+        location: "tennis_courts", skillLevel: "advanced", maxPlayers: 4,
       }),
     ).toEqual({
       title: "T", sport: "tennis", description: "D", localDate: "2027-11-07", localTime: "01:30", utcOffset: "-08:00",
-      location: "tennis_courts", skillLevel: "advanced", atmosphere: "competitive", maxPlayers: "4",
+      location: "tennis_courts", skillLevel: "advanced", maxPlayers: "4",
     });
   });
 

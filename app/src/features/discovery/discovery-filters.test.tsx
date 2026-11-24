@@ -33,13 +33,12 @@ describe("DiscoveryFilterForm", () => {
     expect(push).toHaveBeenLastCalledWith("/games?q=hoops&sport=basketball", { scroll: false });
     await user.selectOptions(screen.getByLabelText("Campus location"), "bric");
     await user.selectOptions(screen.getByLabelText("Skill level"), "beginner");
-    await user.selectOptions(screen.getByLabelText("Atmosphere"), "competitive");
     await user.selectOptions(screen.getByLabelText("Availability"), "open");
-    expect(push).toHaveBeenLastCalledWith("/games?q=hoops&sport=basketball&location=bric&skill=beginner&atmosphere=competitive&availability=open", {
+    expect(push).toHaveBeenLastCalledWith("/games?q=hoops&sport=basketball&location=bric&skill=beginner&availability=open", {
       scroll: false,
     });
     await user.selectOptions(screen.getByLabelText("Sport"), "");
-    expect(push).toHaveBeenLastCalledWith("/games?q=hoops&location=bric&skill=beginner&atmosphere=competitive&availability=open", { scroll: false });
+    expect(push).toHaveBeenLastCalledWith("/games?q=hoops&location=bric&skill=beginner&availability=open", { scroll: false });
   });
 
   it("applies a complete date only, and clearing it removes the filter", async () => {

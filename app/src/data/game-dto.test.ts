@@ -9,7 +9,6 @@ const visitorRow = {
   starts_at: "2026-11-07T00:00:00+00:00",
   location: "tennis_courts",
   skill_level: "intermediate",
-  atmosphere: "casual",
   max_players: 4,
   participant_count: 3,
   spots_left: 1,
@@ -63,12 +62,12 @@ describe("toGameInputPayload", () => {
     expect(
       toGameInputPayload({
         title: "T", sport: "soccer", description: "D", localDate: "2026-11-20", localTime: "09:00",
-        location: "bronco_commons", skillLevel: "beginner", atmosphere: "competitive", maxPlayers: 12,
+        location: "bronco_commons", skillLevel: "beginner", maxPlayers: 12,
       }),
     ).toEqual({
       title: "T", sport: "soccer", description: "D", local_date: "2026-11-20", local_time: "09:00",
       timezone: "America/Los_Angeles", utc_offset: null, location: "bronco_commons", skill_level: "beginner",
-      atmosphere: "competitive", max_players: 12,
+      max_players: 12,
     });
   });
 });

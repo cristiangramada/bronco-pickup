@@ -1,5 +1,5 @@
 import type { DisplayGameStatus } from "@/domain/game-status";
-import type { Atmosphere, Location, SkillLevel, Sport } from "@/domain/vocabulary";
+import type { Location, SkillLevel, Sport } from "@/domain/vocabulary";
 
 /**
  * Data shapes passed from application services to presentation.
@@ -12,7 +12,6 @@ export interface GameSummary {
   startsAt: string;
   location: Location;
   skillLevel: SkillLevel;
-  atmosphere: Atmosphere;
   participantCount: number;
   maxPlayers: number;
   status: DisplayGameStatus;
@@ -45,7 +44,6 @@ export interface GameDetail {
   startsAt: string;
   location: Location;
   skillLevel: SkillLevel;
-  atmosphere: Atmosphere;
   maxPlayers: number;
   participantCount: number;
   spotsLeft: number;

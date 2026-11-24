@@ -28,8 +28,8 @@ async function inTransaction(fn: (q: (sql: string, params?: unknown[]) => Promis
   }
 }
 
-const insertGame = `insert into public.games (organizer_id, title, sport_id, description, starts_at, location_id, skill_level, atmosphere, max_players, create_request_id, create_request_hash)
-  values ($1, $2, $3, 'desc', now() + interval '2 days', $4, 'beginner', 'casual', $5, gen_random_uuid(), 'x') returning id`;
+const insertGame = `insert into public.games (organizer_id, title, sport_id, description, starts_at, location_id, skill_level, max_players, create_request_id, create_request_hash)
+  values ($1, $2, $3, 'desc', now() + interval '2 days', $4, 'beginner', $5, gen_random_uuid(), 'x') returning id`;
 
 describe("check constraints and foreign keys", () => {
   it.each([
