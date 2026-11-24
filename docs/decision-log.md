@@ -1,9 +1,5 @@
 # Bronco Pickup Implementation Decisions
 
-## Stage 10 amendment — remove atmosphere, 2026-11-23
-
-The team decision recorded during Stage 9 is applied: games no longer have an atmosphere field. Remove it from the database schema, create/edit input, discovery URL and filters, cards/details, seed fixtures, tests and active contracts. The original `functional-requirements.md` remains read-only historical authority; this dated amendment records the approved implementation scope for the final project.
-
 All decisions below are proposed implementation defaults for development, dated November 5, 2026. They fill gaps in the supplied materials and may be revised through an explicit contract update. Existing FR/NFR wording remains unchanged.
 
 ## D01 Identity and eligibility
@@ -144,3 +140,13 @@ Decided by the project owner (Cristian), 2026-11-06. No source defined how the d
 - **Why:** the filter answers "which games can a player at this level join?". Beginners always see the games that welcome them, organizers who choose All levels aren't left out of filtered searches, and every filter choice gives a different result.
 - **Rejected alternatives:** exact matching for every level (beginners would miss All-levels games); making "All levels" show every game (it would duplicate "Any level").
 - **Where it lives:** one definition in the database (`app_private.skill_filter_matches`, used by `list_games`) and one in the domain (`skillFilterMatches` in `app/src/domain/discovery-rules.ts`); tests check they agree. The Skill level filter explains it: "A level also shows games open to all levels."
+
+# Amendment — team decision for the final project, 2026-11-08 (applied in Stage 10, 2026-11-24)
+
+## A13 Remove atmosphere (amends D06 and A08; changes FR-04 and FR-05)
+
+Agreed by the team on 2026-11-08, applied in Stage 10 (PR #17).
+
+- Games no longer have an atmosphere (Casual/Competitive). It is gone from the database (`games.atmosphere` and its check), the create/edit form and input, game details, game cards, My Games, the discovery filters and URL, the demo seed, the tests and the active contracts.
+- Discovery keeps five filters: sport, campus date, location, skill level and open spots.
+- `functional-requirements.md` is read-only and still names atmosphere under FR-04 and FR-05; this entry is the record that the final project drops it.

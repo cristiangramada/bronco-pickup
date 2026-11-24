@@ -230,6 +230,8 @@ Records how My Games was implemented against the contracts above (FR-11, D03, D0
 
 - **`update_game` start-time checks use the database clock after the lock** (migration `app/supabase/migrations/20261108000100_update_game_start_check.sql`). Both checks (the game hasn't started; the new start is in the future) now compare against `clock_timestamp()` read after `lock_active_game`, instead of `now()` (the transaction's start). An edit that began just before kickoff and waited for the game lock could otherwise commit after the start and move a started game back into the future. Same signature, grants, locking protocol, errors and result; `database.types.ts` is unchanged. Same fix as `join_game`/`leave_game` in Stage 7.
 - No other contract changed. Game details (`/games/[id]`) reorders its blocks on small screens only (facts → availability/Join → description and players); the desktop layout is unchanged.
-# Amendment — Stage 10 atmosphere removal, 2026-11-23
 
-- Games no longer store or expose `atmosphere`. The create/update payload, game DTOs, discovery cards, My Games cards, details page and URL filters omit it.
+# Amendment — Stage 10 atmosphere removal, 2026-11-24
+
+- Games no longer store or expose `atmosphere` (decision-log A13). The create/update payload, game DTOs, discovery cards, My Games cards, details page and URL filters omit it.
+- Migration `app/supabase/migrations/20261123100000_remove_atmosphere.sql` drops the column and rewrites the functions that used it. `list_games` now takes 10 arguments (no `p_atmosphere`); grants are unchanged (`anon`, `authenticated`). `database.types.ts` was regenerated.

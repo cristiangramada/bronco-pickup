@@ -21,7 +21,7 @@ Order, owners and dependencies: [roadmap](roadmap.md). Agents' rules: [`AGENTS.m
 
 In order: Garrison (Stages 10–11), then Jennifer (Stages 12–13), then Cristian (14b, polish, package). Cristian's staging deploy (14a) runs alongside Garrison's stages.
 
-- [~] Stage 10 — Remove atmosphere (FR-03 filter, FR-04 create field; team decision 2026-11-08) — workspace implementation in progress
+- [x] Stage 10 — Remove atmosphere (2026-11-24; FR-04 filter and FR-05 create field; decision-log A13; done by Jennifer (`jen-exe`) in place of Garrison; merged to `main` via PR #17)
 - [ ] Stage 11 — Game-room messaging (FR-10; phase prompt 10) — Garrison (`Gibson74`)
 - [ ] Stage 14a — Staging deployment (phase prompt 13, deployment parts; hosted email: Resend + student-pack domain, decision-log A10), alongside 10–11 — Cristian (`cristiangramada`)
 - [ ] Stage 12 — Reporting & moderation, including message reports (FR-12; phase prompt 11) — Jennifer (`jen-exe`)
@@ -41,6 +41,7 @@ In order: Garrison (Stages 10–11), then Jennifer (Stages 12–13), then Cristi
 - [Stage 7](phase-handoffs/stage-07.md)
 - [Stage 8](phase-handoffs/stage-08.md)
 - [Stage 9](phase-handoffs/stage-09.md)
-- Next stage: Stage 10 (see the [roadmap](roadmap.md)). New handoffs use [`phase-handoffs/TEMPLATE.md`](phase-handoffs/TEMPLATE.md) and are named by stage number, not phase-prompt number.
+- [Stage 10](phase-handoffs/stage-10.md)
+- Next stage: Stage 11 (see the [roadmap](roadmap.md)). New handoffs use [`phase-handoffs/TEMPLATE.md`](phase-handoffs/TEMPLATE.md) and are named by stage number, not phase-prompt number.
 
 Release status: [acceptance report](acceptance-report.md) · [implemented vs pending](implemented-vs-pending.md)
