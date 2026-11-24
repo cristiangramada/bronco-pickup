@@ -28,7 +28,7 @@ Key: ✅ implemented and verified locally · 🟡 partly verified (what's missin
 | 🟡 | NFR-01 Responsive design | Create → discover → join → My Games → leave passes at 375, 768, 1024 and 1440 px (no horizontal scroll, overlap, off-screen or clipped controls). The **message** step can't be tested until FR-10 exists. |
 | ⏳ | NFR-02 Performance (25 users, 95% < 2 s; pages < 3 s) | **Pending**, not run. Needs a load test against a representative deployment. |
 | ⏳ | NFR-03 Availability during demos | **Pending**: needs a deployment and once-per-minute health checks during the demo sessions. `/api/health` and `/api/health/ready` exist. |
-| ⏳ | NFR-04 Usability study (5 students) | **Pending**: needs real participants. No results have been collected or invented. |
+| ⏳ | NFR-04 Usability study (3 team members, decision-log A14; originally 5 students) | **Pending** (Stage 13). No results have been collected or invented. |
 | 🟡 | NFR-05 Accessibility | Zero serious/critical axe findings (WCAG 2.0/2.1 A and AA, including contrast) on every screen of the workflow at four widths; keyboard-only run of the workflow with a visible focus indicator on every focused control; labels and image alternatives checked. Missing: the messaging screen; no manual screen-reader pass. |
 | 🟡 | NFR-06 Security and authorization | Every implemented operation is refused to visitors and non-owners, including direct API/database calls, forged tokens, expired sessions and cross-account caching. **Message and report authorization** can't be tested until FR-10/FR-12 exist. |
 | ✅ | NFR-07 Data integrity and concurrency | Exactly 1 of 20 (and of 25) simultaneous final-slot joins succeeds, never over capacity; 58 of 58 cross-view checks agree (details, discovery, My Games, committed rows). |

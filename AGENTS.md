@@ -21,10 +21,10 @@ Then confirm with the person you're working for which roadmap item you're doing,
 | GitHub | Name |
 |---|---|
 | `cristiangramada` | Cristian (repository owner): hosting, polish, final package |
-| `Gibson74` | Garrison: Stages 10–11 |
-| `jen-exe` | Jennifer: Stages 12–13 |
+| `jen-exe` | Jennifer: Stages 10–11 |
+| `Gibson74` | Garrison: Stages 12–13 |
 
-The order is in `docs/roadmap.md`: Garrison first, then Jennifer, then Cristian. You work for the person running you. They approve your stage; you don't need anyone else's approval to start it. Another teammate reviews the pull request.
+The order is in `docs/roadmap.md`: Jennifer first, then Garrison, then Cristian. You work for the person running you. They approve your stage; you don't need anyone else's approval to start it. Another teammate reviews the pull request.
 
 ## Authorities
 
@@ -79,7 +79,7 @@ Full rules: `CONTRIBUTING.md`. In short:
 
 ## Working in parallel
 
-The stages mostly run one after another, but some work overlaps: Cristian's staging deploy (14a) runs alongside Garrison's stages, and fixes can land at any time. So another branch may be in progress while you work.
+The stages mostly run one after another, but some work overlaps: Cristian's staging deploy (14a) runs alongside Jennifer's stages, and fixes can land at any time. So another branch may be in progress while you work.
 
 - **Merge the latest `main` into your branch** before opening the PR, and again if `main` moves before yours is merged. Then re-run the checks.
 - **Migrations:** name new files `app/supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql` using the current date and time, so they sort after everything already on `main`.

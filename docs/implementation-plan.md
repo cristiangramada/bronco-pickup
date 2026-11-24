@@ -58,6 +58,8 @@ Decided by the project owner (Cristian). Adds to the Git workflow amendment abov
 - **Team:** three people, each running their own AI agent (Codex, Antigravity or Claude Code) on their own stages, from their own machine and Git identity. The stages run in sequence:
   1. Garrison (`Gibson74`): Stages 10–11.
   2. Jennifer (`jen-exe`): Stages 12–13.
+
+  **Reassigned by the team on 2026-11-24:** Jennifer did Stage 10 and does Stage 11; Garrison does Stages 12–13. The current owners are in `docs/roadmap.md`.
   3. Cristian (`cristiangramada`, owner): Stage 14b, polish and the final package.
 
   Cristian's staging deploy (14a) runs early, alongside Stages 10–11, because Stage 13 needs a hosted app.

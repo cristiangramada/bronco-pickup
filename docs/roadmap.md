@@ -1,27 +1,28 @@
 # Bronco Pickup — roadmap
 
-Last updated: 2026-11-13. Every stage updates this file when it starts (status → in progress, branch) and when its PR merges (status → done, PR number).
+Last updated: 2026-11-24 (owners of Stages 11–13 reassigned by the team). Every stage updates this file when it starts (status → in progress, branch) and when its PR merges (status → done, PR number).
 
 Final-project deadline: **TBD** (add it here when known).
 
 ## Order
 
-The team works in sequence: Garrison first, then Jennifer, then Cristian finishes. Hosting setup (14a) runs early, alongside Garrison's stages.
+The team works in sequence: Jennifer first, then Garrison, then Cristian finishes. Hosting setup (14a) runs early, alongside Jennifer's stages.
 
 ```
-GARRISON (first)             JENNIFER (second)                 CRISTIAN (last)
+JENNIFER (first)             GARRISON (second)                 CRISTIAN (last)
 ──────────────────────────   ───────────────────────────────   ─────────────────────────────
 Stage 10  Remove atmosphere  Stage 12  Reporting & moderation  Stage 14b Production deploy
+          (done, PR #17)
 Stage 11  Messaging          Stage 13  Final acceptance                  + final handoff
                                                                Polish
                                                                Final package + submission
           ▲
-CRISTIAN, early: Stage 14a  Staging deploy (alongside Garrison; Stage 13 needs a hosted app)
+CRISTIAN, early: Stage 14a  Staging deploy (alongside Jennifer; Stage 13 needs a hosted app)
 ```
 
 - **Stage 10 goes first.** It changes the schema, forms, filters and tests that every later stage builds on.
-- **Stage 12 comes after Stage 11.** FR-12 includes reporting messages, so moderation needs messaging on `main` first. Building it second lets Jennifer do all of FR-12 at once.
-- **Stage 14a, the staging deploy, comes early.** Final acceptance (Stage 13) measures load and uptime on the hosted app, and the usability study is easiest with a link students can open. 14a is mostly accounts and settings, so it barely touches the code Garrison is changing.
+- **Stage 12 comes after Stage 11.** FR-12 includes reporting messages, so moderation needs messaging on `main` first. Building it second lets Garrison do all of FR-12 at once.
+- **Stage 14a, the staging deploy, comes early.** Final acceptance (Stage 13) measures load and uptime on the hosted app, and the team's usability sessions run on that link. 14a is mostly accounts and settings, so it barely touches the code Jennifer is changing.
 - **After polish, re-run the full checks once.** Changes made after acceptance can invalidate its results; CI covers most of it.
 
 ## Items
@@ -29,10 +30,10 @@ CRISTIAN, early: Stage 14a  Staging deploy (alongside Garrison; Stage 13 needs a
 | Stage | Item | Owner | Status | Depends on | Task description |
 |---|---|---|---|---|---|
 | 10 | Remove atmosphere (FR-04 filter, FR-05 create field) | Jennifer (`jen-exe`) | done (PR #17) | — | Team decision 2026-11-08, decision-log A13. New migration, form/filter/details/card removal, seed, tests and docs. Handoff: `docs/phase-handoffs/stage-10.md`. |
-| 11 | Game-room messaging (FR-10) | Garrison (`Gibson74`) | not started | 10 | `implementation-prompts/10-game-room-messaging.md` |
-| 14a | Staging deployment | Cristian (`cristiangramada`) | not started | hosted accounts | `implementation-prompts/13-deployment-and-handoff.md`, deployment parts. Hosted Supabase + Vercel; hosted email per decision A10. Runs alongside 10–11. |
-| 12 | Reporting and moderation (FR-12), including message reports | Jennifer (`jen-exe`) | not started | 11 | `implementation-prompts/11-reporting-and-moderation.md` |
-| 13 | Final acceptance (what Stage 9 left pending) | Jennifer (`jen-exe`), with the whole team for the study | not started | 12, 14a | `implementation-prompts/12-quality-and-acceptance.md`: <ul><li>NFR-02 load test (25 users);</li><li>NFR-04 usability study with 5 students (everyone helps recruit);</li><li>NFR-09 real Chrome/Edge/Firefox/Safari and phones;</li><li>NFR-10 messaging coverage;</li><li>the message steps of NFR-01/05/06/08.</li></ul> |
+| 11 | Game-room messaging (FR-10) | Jennifer (`jen-exe`) | not started | 10 | `implementation-prompts/10-game-room-messaging.md` |
+| 14a | Staging deployment | Cristian (`cristiangramada`) | not started | hosted accounts | `implementation-prompts/13-deployment-and-handoff.md`, deployment parts. Hosted Supabase + Vercel; hosted email per decision A10. Runs alongside Stage 11. |
+| 12 | Reporting and moderation (FR-12), including message reports | Garrison (`Gibson74`) | not started | 11 | `implementation-prompts/11-reporting-and-moderation.md` |
+| 13 | Final acceptance (what Stage 9 left pending) | Garrison (`Gibson74`), with the whole team as study participants | not started | 12, 14a | `implementation-prompts/12-quality-and-acceptance.md`: <ul><li>NFR-02 load test (25 simulated users, scripted);</li><li>NFR-04 usability study with the 3 team members (decision-log A14; no outside participants);</li><li>NFR-09 real Chrome/Edge/Firefox/Safari and phones;</li><li>NFR-10 messaging coverage;</li><li>the message steps of NFR-01/05/06/08.</li></ul> |
 | 14b | Production deployment and final handoff | Cristian (`cristiangramada`) | not started | 13 | `implementation-prompts/13-deployment-and-handoff.md`: NFR-03 uptime, NFR-11 cost, final handoff. |
 | — | Polish | Cristian (`cristiangramada`) | not started | 13 | The optional items below, plus anything the acceptance results turn up. Re-run the full checks afterwards. |
 | — | Final-project package and submission | Cristian, with the team | not started | everything above | Like the Assignment 2 package, plus the hosted link. |
