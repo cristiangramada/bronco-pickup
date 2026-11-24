@@ -60,7 +60,6 @@ describe("parseDiscoveryParams", () => {
       date: "2026-11-08",
       location: "bronco_commons",
       skill: "all_levels",
-      atmosphere: "competitive",
       availability: "open",
       cursor: "abc",
     });
@@ -72,13 +71,12 @@ describe("parseDiscoveryParams", () => {
       date: "2026-11-08",
       location: "bronco_commons",
       skill: "all_levels",
-      atmosphere: "competitive",
       availability: "open",
     });
   });
 
   it("treats a missing or empty value as no filter (plain GET form)", () => {
-    const parsed = parseDiscoveryParams({ q: "", sport: "", date: "", location: "", skill: "", atmosphere: "", availability: "all" });
+    const parsed = parseDiscoveryParams({ q: "", sport: "", date: "", location: "", skill: "", availability: "all" });
     expect(parsed.filters).toEqual(EMPTY_FILTERS);
     expect(parsed.invalid).toEqual([]);
     expect(parseDiscoveryParams({}).filters).toEqual(EMPTY_FILTERS);
@@ -90,11 +88,10 @@ describe("parseDiscoveryParams", () => {
       date: "2026-02-30",
       location: "kellogg",
       skill: "pro",
-      atmosphere: "chill",
       availability: "some",
     });
     expect(parsed.filters).toEqual(EMPTY_FILTERS);
-    expect(parsed.invalid).toEqual(["sport", "date", "location", "skill", "atmosphere", "availability"]);
+    expect(parsed.invalid).toEqual(["sport", "date", "location", "skill", "availability"]);
   });
 
   it("refuses repeated parameters, bad date formats and over-long searches", () => {
@@ -125,7 +122,7 @@ describe("URL state", () => {
   });
 
   it("round-trips through parseDiscoveryParams", () => {
-    const full: DiscoveryFilters = { q: "a & b=c", sport: "tennis", date: "2027-03-14", location: "tennis_courts", skill: "beginner", atmosphere: "casual", availability: "open" };
+    const full: DiscoveryFilters = { q: "a & b=c", sport: "tennis", date: "2027-03-14", location: "tennis_courts", skill: "beginner", availability: "open" };
     const params = Object.fromEntries(filtersToSearchParams(full));
     expect(parseDiscoveryParams(params).filters).toEqual(full);
   });

@@ -59,7 +59,6 @@ export function gameToFormValues(game: GameDetail): GameFormValues {
     utcOffset: local.utcOffset,
     location: game.location,
     skillLevel: game.skillLevel,
-    atmosphere: game.atmosphere,
     maxPlayers: game.maxPlayers,
   });
 }

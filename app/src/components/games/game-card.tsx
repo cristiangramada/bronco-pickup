@@ -1,6 +1,6 @@
 import type { GameSummary } from "@/application/dto";
 import { STATUS_LABELS, spotsRemaining } from "@/domain/game-status";
-import { atmosphereLabel, locationLabel, skillLevelLabel, sportLabel, type Sport } from "@/domain/vocabulary";
+import { locationLabel, skillLevelLabel, sportLabel, type Sport } from "@/domain/vocabulary";
 import { formatCampusDate, formatCampusTime } from "@/lib/campus-time";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -47,7 +47,6 @@ export function GameCard({ game, href }: { game: GameSummary; href: string }) {
         <div className="flex flex-wrap gap-1.5">
           <Badge>{sportLabel(game.sport)}</Badge>
           <Badge tone="gold">{skillLevelLabel(game.skillLevel)}</Badge>
-          <Badge tone="rust">{atmosphereLabel(game.atmosphere)}</Badge>
         </div>
         <h3 className="mt-2.5 mb-2 text-lg font-bold tracking-tight">{game.title}</h3>
         <dl className="grid gap-2 text-sm text-muted">

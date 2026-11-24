@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  ATMOSPHERES,
   LOCATION_IDS,
   LOCATION_SPORTS,
   LOCATIONS,
@@ -8,7 +7,6 @@ import {
   SKILL_LEVELS,
   SPORT_IDS,
   SPORTS,
-  isAtmosphere,
   isLocation,
   isProfileSkillLevel,
   isSkillLevel,
@@ -52,7 +50,7 @@ describe("A07 locations and sports", () => {
   });
 });
 
-describe("A08 skill levels and atmosphere", () => {
+describe("A08 skill levels", () => {
   it("game skill includes Advanced and All levels", () => {
     expect(SKILL_LEVELS.map((s) => s.label)).toEqual(["Beginner", "Intermediate", "Advanced", "All levels"]);
     expect(skillLevelLabel("all_levels")).toBe("All levels");
@@ -64,8 +62,4 @@ describe("A08 skill levels and atmosphere", () => {
     expect(isProfileSkillLevel("all_levels")).toBe(false);
   });
 
-  it("atmosphere is Casual or Competitive", () => {
-    expect(ATMOSPHERES.map((a) => a.id)).toEqual(["casual", "competitive"]);
-    expect(isAtmosphere("chill")).toBe(false);
-  });
 });

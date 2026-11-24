@@ -61,7 +61,7 @@ For the production build instead of the development server: `npm run build`, the
 
 ## Try it
 
-- **Browse as a visitor:** Discover shows upcoming games, with search and six filters. Game details show counts only until you sign in.
+- **Browse as a visitor:** Discover shows upcoming games, with search and five filters. Game details show counts only until you sign in.
 - **Sign in with a demo account** (after `npm run db:seed`): `demo-organizer-a@cpp.edu` (hosts every demo game), `demo-student-b@cpp.edu`, `demo-student-c@cpp.edu`, `demo-admin-d@cpp.edu` (administrator role). Password: `LOCAL_SEED_PASSWORD` from `app/.env.local`.
 - **Or register your own account** with any address ending exactly in `@cpp.edu`. No real email is sent: confirmation and password-reset emails land in the local test inbox (Mailpit) at http://127.0.0.1:54324. Open the newest email there and use its button.
 - Then create a game, join one from another account, check **My Games**, leave, edit your game, and update your profile.

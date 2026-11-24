@@ -28,7 +28,7 @@ CRISTIAN, early: Stage 14a  Staging deploy (alongside Garrison; Stage 13 needs a
 
 | Stage | Item | Owner | Status | Depends on | Task description |
 |---|---|---|---|---|---|
-| 10 | Remove atmosphere (FR-03 filter, FR-04 create field) | Garrison (`Gibson74`) | not started | — | Team decision 2026-11-08; needs a decision-log entry. Remove it from the schema (new migration), the filter, the create/edit form, the details page, the seed, the tests and the docs. |
+| 10 | Remove atmosphere (FR-03 filter, FR-04 create field) | Garrison (`Gibson74`) | in progress (workspace) | — | Team decision 2026-11-08; implemented in this workspace with a new migration, application cleanup, seed/test updates and docs. |
 | 11 | Game-room messaging (FR-10) | Garrison (`Gibson74`) | not started | 10 | `implementation-prompts/10-game-room-messaging.md` |
 | 14a | Staging deployment | Cristian (`cristiangramada`) | not started | hosted accounts | `implementation-prompts/13-deployment-and-handoff.md`, deployment parts. Hosted Supabase + Vercel; hosted email per decision A10. Runs alongside 10–11. |
 | 12 | Reporting and moderation (FR-12), including message reports | Jennifer (`jen-exe`) | not started | 11 | `implementation-prompts/11-reporting-and-moderation.md` |

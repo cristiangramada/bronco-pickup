@@ -1,6 +1,6 @@
 # Bronco Pickup — implemented versus pending (Assignment 2 initial release)
 
-As of 2026-11-08 (Stage 9). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app; **nothing is deployed** and nothing has been submitted to Canvas.
+As of 2026-11-23 (Stage 10 in progress). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app; **nothing is deployed** and nothing has been submitted to Canvas.
 
 Key: ✅ implemented and verified locally · 🟡 partly verified (what's missing is named) · ⏳ pending (final project)
 
@@ -11,8 +11,8 @@ Key: ✅ implemented and verified locally · 🟡 partly verified (what's missin
 | ✅ | FR-01 Registration and authentication | Implemented | Register with an address ending exactly in `@cpp.edu`, confirm by email (local test inbox), sign in, sign out, forgot/reset password. Sessions are checked on the server on every request. Not official university sign-on (not required). |
 | ✅ | FR-02 Student profiles | Implemented | Display name, short bio, preferred sports with a skill level each, optional photo (re-encoded on the server, visible to signed-in students only). |
 | ✅ | FR-03 Game discovery | Implemented | Public list of upcoming games with search (title, sport, location) and paging. |
-| ✅ | FR-04 Game filtering | Implemented | Sport, campus date, location, skill level, atmosphere, open spots; kept in the URL. |
-| ✅ | FR-05 Game creation | Implemented | Title, sport, description, date, time (campus time), location, skill level, atmosphere, max players; a retried submit can't publish twice. |
+| ✅ | FR-04 Game filtering | Implemented | Sport, campus date, location, skill level and open spots; kept in the URL. Atmosphere was removed in Stage 10 by team decision. |
+| ✅ | FR-05 Game creation | Implemented | Title, sport, description, date, time (campus time), location, skill level and max players; a retried submit can't publish twice. Atmosphere was removed in Stage 10 by team decision. |
 | ✅ | FR-06 Game editing | Implemented | Organizer only, until the game starts; a stale tab can't silently overwrite a newer save. |
 | ✅ | FR-07 Game details | Implemented | Details, organizer, player list, spots left, capacity and status (open / full / started). Visitors see counts only. |
 | ✅ | FR-08 Join and leave | Implemented | Join while spots are open, leave (with confirmation) before the start; organizers count as a player and can't leave. |

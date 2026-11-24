@@ -19,7 +19,6 @@ const card = (n: number, isOrganizer = false): MyGameCard => ({
   startsAt: new Date(Date.UTC(2030, 0, n)).toISOString(),
   location: "bric",
   skillLevel: "all_levels",
-  atmosphere: "casual",
   participantCount: 2,
   maxPlayers: 10,
   spotsLeft: 8,

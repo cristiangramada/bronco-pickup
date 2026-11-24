@@ -55,8 +55,8 @@ async function fillGame(form: Locator, v: { title: string; sport: string; locati
 }
 
 async function gamesOf(userId: string) {
-  return sql<{ id: string; title: string; sport_id: string; description: string; location_id: string; skill_level: string; atmosphere: string; max_players: number; starts_at: Date; organizer_id: string; members: number; organizer_members: number; updated: boolean }>(
-    `select g.id, g.title, g.sport_id, g.description, g.location_id, g.skill_level, g.atmosphere, g.max_players, g.starts_at, g.organizer_id,
+  return sql<{ id: string; title: string; sport_id: string; description: string; location_id: string; skill_level: string; max_players: number; starts_at: Date; organizer_id: string; members: number; organizer_members: number; updated: boolean }>(
+    `select g.id, g.title, g.sport_id, g.description, g.location_id, g.skill_level, g.max_players, g.starts_at, g.organizer_id,
             (select count(*)::int from public.participations p where p.game_id = g.id) as members,
             (select count(*)::int from public.participations p where p.game_id = g.id and p.user_id = g.organizer_id) as organizer_members,
             g.updated_at > g.created_at as updated
@@ -114,7 +114,6 @@ test.describe("create a game (FR-05)", () => {
     // A07: only locations that offer the sport are offered.
     await expect(form.getByLabel(/^CPP location/).locator("option")).toHaveText(["Choose a location", "Tennis Courts"]);
     await form.getByRole("radio", { name: /Advanced/ }).check();
-    await form.getByRole("radio", { name: /Competitive/ }).check();
     await expect(form.getByText(/^Starts .* at 4:30\sP[MS]/)).toBeVisible();
     await form.getByRole("button", { name: "Publish game" }).click();
 
@@ -132,7 +131,6 @@ test.describe("create a game (FR-05)", () => {
       description: "Relaxed doubles after class.\nBring a racquet if you have one.",
       location_id: "tennis_courts",
       skill_level: "advanced",
-      atmosphere: "competitive",
       max_players: 4,
       organizer_id: organizer.id,
       members: 1,
@@ -146,7 +144,7 @@ test.describe("create a game (FR-05)", () => {
     await page.goto(`/games/${id}`);
     await expect(page.getByRole("heading", { name: "Sunset Doubles Tennis", level: 1 })).toBeVisible();
     await expect(page.getByText("Game published")).toHaveCount(0);
-    for (const text of ["Tennis Courts", "Advanced · Competitive", "1 / 4 players", "3 spots left", "Relaxed doubles after class."]) {
+    for (const text of ["Tennis Courts", "Advanced", "1 / 4 players", "3 spots left", "Relaxed doubles after class."]) {
       await expect(page.getByText(text, { exact: false }).first()).toBeVisible();
     }
     await expect(page.getByRole("list", { name: "Players" }).getByText("Jordan Organizer · Organizer")).toBeVisible();
@@ -297,14 +295,13 @@ test.describe("edit a game (FR-06)", () => {
     const date = campusDate(7);
     await fillGame(form, { title: "After the edit", sport: "Flag Football", location: "Auxiliary Athletics Field", description: "New plan: flag football.", date, time: "09:45", max: "14" });
     await form.getByRole("radio", { name: /All levels/ }).check();
-    await form.getByRole("radio", { name: /Competitive/ }).check();
     await form.getByRole("button", { name: "Save changes" }).click();
 
     await expect(page).toHaveURL(new RegExp(`/games/${id}\\?saved=1$`));
     await expect(page.getByRole("status").filter({ hasText: "Changes saved" })).toBeVisible();
     await expect(page.getByText(/^Updated /)).toBeVisible();
     const [row] = await gamesOf(organizer.id);
-    expect(row).toMatchObject({ id, title: "After the edit", sport_id: "flag_football", location_id: "auxiliary_athletics_field", skill_level: "all_levels", atmosphere: "competitive", max_players: 14, updated: true, members: 1 });
+    expect(row).toMatchObject({ id, title: "After the edit", sport_id: "flag_football", location_id: "auxiliary_athletics_field", skill_level: "all_levels", max_players: 14, updated: true, members: 1 });
 
     const other = await newSession(browser, await createConfirmedUser("gm-edit-view"), `/games/${id}`);
     await expect(other.getByRole("heading", { name: "After the edit", level: 1 })).toBeVisible();

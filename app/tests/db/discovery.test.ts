@@ -4,7 +4,7 @@ import type { DiscoveryCard } from "@/application/dto";
 import { createDiscoveryRepository } from "@/data/discovery-repository";
 import { createGameRepository } from "@/data/game-repository";
 import { EMPTY_FILTERS, skillFilterMatches, type DiscoveryFilters } from "@/domain/discovery-rules";
-import type { Atmosphere, Location, SkillLevel, Sport } from "@/domain/vocabulary";
+import type { Location, SkillLevel, Sport } from "@/domain/vocabulary";
 import { anon, campusDate, codeOf, createStudent, env, newRequestId, privileged, rawPayload, type Student } from "./helpers";
 
 /**
@@ -32,7 +32,6 @@ interface Fixture {
   sport: Sport;
   location: Location;
   skill: SkillLevel;
-  atmosphere: Atmosphere;
   day: number;
   max: number;
   joiners: Student[];
@@ -43,7 +42,7 @@ const byKey = (key: string) => fixtures.find((f) => f.key === key)!;
 
 async function create(
   student: Student,
-  input: { title: string; sport: Sport; location: Location; skill?: SkillLevel; atmosphere?: Atmosphere; date: string; time: string; max?: number; offset?: string },
+  input: { title: string; sport: Sport; location: Location; skill?: SkillLevel; date: string; time: string; max?: number; offset?: string },
 ): Promise<string> {
   const { data, error } = await student.db.rpc("create_game", {
     p_input: rawPayload({
@@ -51,7 +50,6 @@ async function create(
       sport: input.sport,
       location: input.location,
       skill_level: input.skill ?? "intermediate",
-      atmosphere: input.atmosphere ?? "casual",
       local_date: input.date,
       local_time: input.time,
       max_players: input.max ?? 10,
@@ -96,15 +94,15 @@ beforeAll(async () => {
   ]);
 
   const specs: Omit<Fixture, "id">[] = [
-    { key: "tennis", title: `${T} Sunset Doubles`, sport: "tennis", location: "tennis_courts", skill: "beginner", atmosphere: "casual", day: 2, max: 2, joiners: [b] },
-    { key: "hoops", title: `${T} Hoops Night`, sport: "basketball", location: "bric", skill: "all_levels", atmosphere: "competitive", day: 2, max: 10, joiners: [] },
-    { key: "soccer", title: `${T} Evening Scrimmage`, sport: "soccer", location: "auxiliary_athletics_field", skill: "intermediate", atmosphere: "competitive", day: 3, max: 14, joiners: [c] },
-    { key: "volley", title: `${T} Spike Session`, sport: "volleyball", location: "bric", skill: "advanced", atmosphere: "casual", day: 3, max: 12, joiners: [] },
-    { key: "badminton", title: `${T} Shuttle Doubles`, sport: "badminton", location: "bronco_commons", skill: "intermediate", atmosphere: "casual", day: 4, max: 4, joiners: [b, c] },
+    { key: "tennis", title: `${T} Sunset Doubles`, sport: "tennis", location: "tennis_courts", skill: "beginner", day: 2, max: 2, joiners: [b] },
+    { key: "hoops", title: `${T} Hoops Night`, sport: "basketball", location: "bric", skill: "all_levels", day: 2, max: 10, joiners: [] },
+    { key: "soccer", title: `${T} Evening Scrimmage`, sport: "soccer", location: "auxiliary_athletics_field", skill: "intermediate", day: 3, max: 14, joiners: [c] },
+    { key: "volley", title: `${T} Spike Session`, sport: "volleyball", location: "bric", skill: "advanced", day: 3, max: 12, joiners: [] },
+    { key: "badminton", title: `${T} Shuttle Doubles`, sport: "badminton", location: "bronco_commons", skill: "intermediate", day: 4, max: 4, joiners: [b, c] },
   ];
   const times = ["16:00", "18:00", "18:30", "19:30", "13:00"];
   for (const [i, spec] of specs.entries()) {
-    const id = await create(organizer, { title: spec.title, sport: spec.sport, location: spec.location, skill: spec.skill, atmosphere: spec.atmosphere, date: campusDate(spec.day), time: times[i], max: spec.max });
+    const id = await create(organizer, { title: spec.title, sport: spec.sport, location: spec.location, skill: spec.skill, date: campusDate(spec.day), time: times[i], max: spec.max });
     for (const j of spec.joiners) await join(j, id);
     fixtures.push({ ...spec, id });
   }
@@ -117,7 +115,7 @@ beforeAll(async () => {
   // Starts in a few seconds: listed now, gone once it starts (database time decides).
   const soon = await create(organizer, { title: `${T} Starting Soon`, sport: "tennis", location: "tennis_courts", date: campusDate(5), time: "09:00" });
   await privileged.shiftGameStart(soon, "3 seconds");
-  fixtures.push({ key: "soon", id: soon, title: `${T} Starting Soon`, sport: "tennis", location: "tennis_courts", skill: "intermediate", atmosphere: "casual", day: 0, max: 10, joiners: [] });
+  fixtures.push({ key: "soon", id: soon, title: `${T} Starting Soon`, sport: "tennis", location: "tennis_courts", skill: "intermediate", day: 0, max: 10, joiners: [] });
 });
 
 afterAll(async () => {
@@ -161,7 +159,7 @@ describe("browse (FR-03)", () => {
       expect(raw).not.toMatch(/@cpp\.edu|create_request|removed_at|removed_by|organizer_id|email|body|bio|role/);
     }
     expect(Object.keys(vItems[0]).sort()).toEqual(
-      ["atmosphere", "id", "location", "max_players", "organizer", "participant_count", "skill_level", "spots_left", "sport", "starts_at", "status", "title"].sort(),
+      ["id", "location", "max_players", "organizer", "participant_count", "skill_level", "spots_left", "sport", "starts_at", "status", "title"].sort(),
     );
     // Visitors still have no direct access to who joined.
     const direct = await anon().from("participations").select("user_id");
@@ -216,7 +214,6 @@ describe("filters (FR-04)", () => {
   it("each filter on its own", async () => {
     expect(await match({ sport: "tennis" })).toEqual(["tennis"]);
     expect(await match({ location: "bric" })).toEqual(["hoops", "volley"]);
-    expect(await match({ atmosphere: "competitive" })).toEqual(["hoops", "soccer"]);
     expect(await match({ date: campusDate(3) })).toEqual(["soccer", "volley"]);
     expect(await match({ availability: "open" })).toEqual(["badminton", "hoops", "soccer", "volley"]);
   });
@@ -231,24 +228,21 @@ describe("filters (FR-04)", () => {
   it("combinations AND together", async () => {
     expect(await match({ sport: "badminton", location: "bronco_commons", skill: "intermediate", availability: "open" })).toEqual(["badminton"]);
     expect(await match({ sport: "tennis", availability: "open" })).toEqual([]);
-    expect(await match({ date: campusDate(2), atmosphere: "competitive" })).toEqual(["hoops"]);
-    expect(await match({ location: "bric", skill: "advanced", atmosphere: "casual" })).toEqual(["volley"]);
+    expect(await match({ date: campusDate(2) })).toEqual(["hoops", "tennis"]);
+    expect(await match({ location: "bric", skill: "advanced" })).toEqual(["hoops", "volley"]);
     expect(await match({ q: `${T} doubles`, availability: "open" })).toEqual(["badminton"]);
   });
 
-  it("every skill × atmosphere × availability combination matches the domain rules", async () => {
+  it("every skill × availability combination matches the domain rules", async () => {
     const skills: (SkillLevel | null)[] = [null, "beginner", "intermediate", "advanced", "all_levels"];
-    const moods: (Atmosphere | null)[] = [null, "casual", "competitive"];
     for (const skill of skills)
-      for (const atmosphere of moods)
-        for (const availability of ["all", "open"] as const) {
+      for (const availability of ["all", "open"] as const) {
           const expected = fixtures
             .filter((f) => skillFilterMatches(skill, f.skill))
-            .filter((f) => atmosphere === null || f.atmosphere === atmosphere)
             .filter((f) => availability === "all" || 1 + f.joiners.length < f.max)
             .map((f) => f.key)
             .sort();
-          expect(await match({ skill, atmosphere, availability }), JSON.stringify({ skill, atmosphere, availability })).toEqual(expected);
+          expect(await match({ skill, availability }), JSON.stringify({ skill, availability })).toEqual(expected);
         }
   });
 
@@ -272,7 +266,6 @@ describe("filters (FR-04)", () => {
       [{ p_sport: "curling" }, "sport"],
       [{ p_location: "kellogg" }, "location"],
       [{ p_skill: "pro" }, "skill"],
-      [{ p_atmosphere: "chill" }, "atmosphere"],
       [{ p_query: "x".repeat(101) }, "q"],
       [{ p_query: "a b c d e f g h i j k" }, "q"],
       [{ p_limit: 0 }, "limit"],

@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "games": {
                   Row: {
-                    "atmosphere": string,"create_request_hash": string,"create_request_id": string,"created_at": string,"description": string,"id": string,"location_id": string,"max_players": number,"organizer_id": string,"removed_at": string | null,"removed_by": string | null,"skill_level": string,"sport_id": string,"starts_at": string,"status": string,"title": string,"updated_at": string
+                    "create_request_hash": string,"create_request_id": string,"created_at": string,"description": string,"id": string,"location_id": string,"max_players": number,"organizer_id": string,"removed_at": string | null,"removed_by": string | null,"skill_level": string,"sport_id": string,"starts_at": string,"status": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "atmosphere": string,"create_request_hash": string,"create_request_id": string,"created_at"?: string,"description": string,"id"?: string,"location_id": string,"max_players": number,"organizer_id": string,"removed_at"?: string | null,"removed_by"?: string | null,"skill_level": string,"sport_id": string,"starts_at": string,"status"?: string,"title": string,"updated_at"?: string
+                    "create_request_hash": string,"create_request_id": string,"created_at"?: string,"description": string,"id"?: string,"location_id": string,"max_players": number,"organizer_id": string,"removed_at"?: string | null,"removed_by"?: string | null,"skill_level": string,"sport_id": string,"starts_at": string,"status"?: string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "atmosphere"?: string,"create_request_hash"?: string,"create_request_id"?: string,"created_at"?: string,"description"?: string,"id"?: string,"location_id"?: string,"max_players"?: number,"organizer_id"?: string,"removed_at"?: string | null,"removed_by"?: string | null,"skill_level"?: string,"sport_id"?: string,"starts_at"?: string,"status"?: string,"title"?: string,"updated_at"?: string
+                    "create_request_hash"?: string,"create_request_id"?: string,"created_at"?: string,"description"?: string,"id"?: string,"location_id"?: string,"max_players"?: number,"organizer_id"?: string,"removed_at"?: string | null,"removed_by"?: string | null,"skill_level"?: string,"sport_id"?: string,"starts_at"?: string,"status"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -238,7 +238,7 @@ isOneToOne: false
 { Args: { "p_game_id": string }; Returns: Json
                            },
 "list_games":
-{ Args: { "p_atmosphere"?: string,"p_cursor_id"?: string,"p_cursor_starts_at"?: string,"p_date"?: string,"p_direction"?: string,"p_limit"?: number,"p_location"?: string,"p_open_only"?: boolean,"p_query"?: string,"p_skill"?: string,"p_sport"?: string }; Returns: Json
+{ Args: { "p_cursor_id"?: string,"p_cursor_starts_at"?: string,"p_date"?: string,"p_direction"?: string,"p_limit"?: number,"p_location"?: string,"p_open_only"?: boolean,"p_query"?: string,"p_skill"?: string,"p_sport"?: string }; Returns: Json
                            },
 "list_my_games":
 { Args: { "p_cursor_id"?: string,"p_cursor_starts_at"?: string,"p_direction"?: string,"p_limit"?: number,"p_view"?: string }; Returns: Json

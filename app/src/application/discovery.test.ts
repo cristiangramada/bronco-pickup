@@ -17,7 +17,6 @@ const card = (n: number): DiscoveryCard => ({
   startsAt: new Date(Date.UTC(2030, 0, n)).toISOString(),
   location: "bric",
   skillLevel: "all_levels",
-  atmosphere: "casual",
   participantCount: 1,
   maxPlayers: 10,
   spotsLeft: 9,

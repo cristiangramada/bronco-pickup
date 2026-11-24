@@ -30,7 +30,6 @@ async function CreateGameContent() {
     utcOffset: "",
     location: "",
     skillLevel: "intermediate",
-    atmosphere: "casual",
     maxPlayers: "8",
   };
   return <GameForm mode="create" initial={initial} today={today} requestId={randomUUID()} />;

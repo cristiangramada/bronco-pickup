@@ -59,7 +59,7 @@ test.beforeAll(async () => {
   const org = await studentClient(organizer);
   const joiner = await studentClient(student);
 
-  const create = async (key: string, title: string, sport: string, location: string, skill: string, atmosphere: string, day: number, time: string, max: number) => {
+  const create = async (key: string, title: string, sport: string, location: string, skill: string, day: number, time: string, max: number) => {
     const { data, error } = await org.rpc("create_game", {
       p_input: {
         title,
@@ -70,7 +70,6 @@ test.beforeAll(async () => {
         timezone: "America/Los_Angeles",
         location,
         skill_level: skill,
-        atmosphere,
         max_players: max,
       },
       p_request_id: randomUUID(),
@@ -79,19 +78,19 @@ test.beforeAll(async () => {
     ids[key] = (data as { id: string }).id;
   };
 
-  await create("tennis", `${T} Sunset Doubles`, "tennis", "tennis_courts", "beginner", "casual", 2, "16:00", 2);
-  await create("hoops", `${T} Hoops Night`, "basketball", "bric", "all_levels", "competitive", 2, "18:00", 10);
-  await create("badminton", `${T} Shuttle Doubles`, "badminton", "bronco_commons", "intermediate", "casual", 3, "13:00", 4);
-  await create("long", LONG, "soccer", "auxiliary_athletics_field", "advanced", "competitive", 4, "09:00", 30);
-  await create("started", `${T} Already Started`, "tennis", "tennis_courts", "beginner", "casual", 2, "10:00", 4);
-  await create("removed", `${T} Removed Game`, "tennis", "tennis_courts", "beginner", "casual", 2, "11:00", 4);
+  await create("tennis", `${T} Sunset Doubles`, "tennis", "tennis_courts", "beginner", 2, "16:00", 2);
+  await create("hoops", `${T} Hoops Night`, "basketball", "bric", "all_levels", 2, "18:00", 10);
+  await create("badminton", `${T} Shuttle Doubles`, "badminton", "bronco_commons", "intermediate", 3, "13:00", 4);
+  await create("long", LONG, "soccer", "auxiliary_athletics_field", "advanced", 4, "09:00", 30);
+  await create("started", `${T} Already Started`, "tennis", "tennis_courts", "beginner", 2, "10:00", 4);
+  await create("removed", `${T} Removed Game`, "tennis", "tennis_courts", "beginner", 2, "11:00", 4);
   const joined = await joiner.rpc("join_game", { p_game_id: ids.tennis });
   if (joined.error) throw new Error(joined.error.message);
   await sql("update public.games set starts_at = now() - interval '1 hour' where id = $1", [ids.started]);
   await sql("update public.games set status = 'removed', removed_at = now(), removed_by = organizer_id where id = $1", [ids.removed]);
 
   for (let i = 0; i < 23; i++) {
-    await create(`page${i}`, `${T_PAGE} Page Game ${String(i).padStart(2, "0")}`, "volleyball", "bric", "all_levels", "casual", 5, `${String(8 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`, 6);
+    await create(`page${i}`, `${T_PAGE} Page Game ${String(i).padStart(2, "0")}`, "volleyball", "bric", "all_levels", 5, `${String(8 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`, 6);
   }
 });
 
@@ -146,7 +145,7 @@ test.describe("discovery (FR-03, FR-04)", () => {
     await expect(filtersButton(page)).toHaveAttribute("aria-expanded", "true");
     await expect.poll(() => cardTitles(page)).toEqual(["Sunset Doubles", "Hoops Night"]); // beginner + all levels
 
-    await page.goto(`/games?q=${T}&date=${campusDate(3)}&location=bronco_commons&atmosphere=casual`);
+    await page.goto(`/games?q=${T}&date=${campusDate(3)}&location=bronco_commons`);
     await expect.poll(() => cardTitles(page)).toEqual(["Shuttle Doubles"]);
     await expect(page.getByLabel("Date")).toHaveValue(campusDate(3));
 
@@ -220,7 +219,6 @@ test.describe("details (FR-07)", () => {
       ["Sport", "Tennis"],
       ["Campus location", "Tennis Courts"],
       ["Skill level", "Beginner"],
-      ["Atmosphere", "Casual"],
       ["Status", "Full"],
     ]) {
       await expect(m.locator("dl > div").filter({ has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }) }).locator("dd")).toHaveText(value);

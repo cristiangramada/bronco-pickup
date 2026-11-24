@@ -7,7 +7,7 @@
  *
  * 1. Creates temporary confirmed users bp-perf-<run>-*@cpp.edu (Auth admin API, local stack only).
  * 2. Inserts representative games as the database owner: future, past and removed, every A07
- *    sport/location pair, varied skill/atmosphere/capacity, and memberships so some are full.
+ *    sport/location pair, varied skill/capacity, and memberships so some are full.
  * 3. Times list_games through the real API (PostgREST) as a visitor and as a signed-in student.
  * 4. Prints the actual plans of list_games' statements (auto_explain, superuser, local only).
  * 5. Deletes everything it created. Prints no keys or passwords.
@@ -61,13 +61,12 @@ try {
   await owner.query(
     `with pairs as (select row_number() over (order by location_id, sport_id) - 1 as k, location_id, sport_id from public.location_sports),
           np as (select count(*) as n from pairs)
-     insert into public.games (organizer_id, title, sport_id, description, starts_at, location_id, skill_level, atmosphere, max_players,
+     insert into public.games (organizer_id, title, sport_id, description, starts_at, location_id, skill_level, max_players,
                                create_request_id, create_request_hash)
      select $1, 'Perf ' || s.name || ' game ' || i, p.sport_id, 'Performance baseline fixture.',
             date_trunc('minute', now()) + interval '2 hours' + (i * (interval '60 days' / $2)),
             p.location_id,
             (array['beginner','intermediate','advanced','all_levels'])[1 + i % 4],
-            (array['casual','competitive'])[1 + i % 2],
             2 + (i % 15), gen_random_uuid(), 'perf'
        from generate_series(0, $2 - 1) i
        cross join np
@@ -117,7 +116,7 @@ try {
     ["open spots only", { p_open_only: true }],
     ["sport + date", { p_sport: "basketball", p_date: tomorrow }],
     ["search 'perf soccer'", { p_query: "perf soccer" }],
-    ["all six filters", { p_sport: "badminton", p_location: "bric", p_skill: "intermediate", p_atmosphere: "casual", p_date: tomorrow, p_open_only: true }],
+    ["all filters", { p_sport: "badminton", p_location: "bric", p_skill: "intermediate", p_date: tomorrow, p_open_only: true }],
     ["max page (50)", { p_limit: 50 }],
   ];
 

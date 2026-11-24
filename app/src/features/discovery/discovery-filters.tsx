@@ -15,7 +15,7 @@ import {
   type DiscoveryFilters,
 } from "@/domain/discovery-rules";
 import { isCalendarDate } from "@/domain/campus-local-time";
-import { ATMOSPHERES, LIMITS, LOCATIONS, SKILL_LEVELS, SPORTS, isAtmosphere, isLocation, isSkillLevel, isSport } from "@/domain/vocabulary";
+import { LIMITS, LOCATIONS, SKILL_LEVELS, SPORTS, isLocation, isSkillLevel, isSport } from "@/domain/vocabulary";
 import { cn } from "@/lib/cn";
 
 /** Quick chips from the UI reference (the full sport list is in the Sport filter). */
@@ -183,20 +183,6 @@ export function DiscoveryFilterForm({ filters, today }: { filters: DiscoveryFilt
               {SKILL_LEVELS.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.label}
-                </option>
-              ))}
-            </SelectField>
-            <SelectField
-              label="Atmosphere"
-              name="atmosphere"
-              wrapperClassName="mb-0"
-              value={draft.atmosphere ?? ""}
-              onChange={(e) => apply({ atmosphere: isAtmosphere(e.target.value) ? e.target.value : null })}
-            >
-              <option value="">Any atmosphere</option>
-              {ATMOSPHERES.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label}
                 </option>
               ))}
             </SelectField>

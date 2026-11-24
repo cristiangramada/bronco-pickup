@@ -20,7 +20,6 @@ const values: GameFormValues = {
   utcOffset: "",
   location: "bric",
   skillLevel: "intermediate",
-  atmosphere: "casual",
   maxPlayers: "8",
 };
 
@@ -33,7 +32,6 @@ function detail(overrides: Partial<GameDetail> = {}): GameDetail {
     startsAt: "2026-11-08T00:00:00.000Z",
     location: "bric",
     skillLevel: "intermediate",
-    atmosphere: "casual",
     maxPlayers: 8,
     participantCount: 1,
     spotsLeft: 7,

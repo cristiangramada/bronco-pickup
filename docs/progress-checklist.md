@@ -21,7 +21,7 @@ Order, owners and dependencies: [roadmap](roadmap.md). Agents' rules: [`AGENTS.m
 
 In order: Garrison (Stages 10–11), then Jennifer (Stages 12–13), then Cristian (14b, polish, package). Cristian's staging deploy (14a) runs alongside Garrison's stages.
 
-- [ ] Stage 10 — Remove atmosphere (FR-03 filter, FR-04 create field; team decision 2026-11-08; needs a decision-log entry) — Garrison (`Gibson74`)
+- [~] Stage 10 — Remove atmosphere (FR-03 filter, FR-04 create field; team decision 2026-11-08) — workspace implementation in progress
 - [ ] Stage 11 — Game-room messaging (FR-10; phase prompt 10) — Garrison (`Gibson74`)
 - [ ] Stage 14a — Staging deployment (phase prompt 13, deployment parts; hosted email: Resend + student-pack domain, decision-log A10), alongside 10–11 — Cristian (`cristiangramada`)
 - [ ] Stage 12 — Reporting & moderation, including message reports (FR-12; phase prompt 11) — Jennifer (`jen-exe`)

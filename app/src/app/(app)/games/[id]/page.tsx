@@ -13,7 +13,7 @@ import { Icon } from "@/components/ui/icon";
 import { createGameRepository } from "@/data/game-repository";
 import { createServerDataClient } from "@/data/supabase-server";
 import { STATUS_LABELS } from "@/domain/game-status";
-import { atmosphereLabel, locationLabel, skillLevelLabel, sportLabel } from "@/domain/vocabulary";
+import { locationLabel, skillLevelLabel, sportLabel } from "@/domain/vocabulary";
 import { BackToGames } from "@/features/discovery/last-search";
 import { MEETING_POINT_NOTICE } from "@/features/games/copy";
 import { ParticipationControl, type ParticipationState } from "@/features/participation/participation-control";
@@ -119,7 +119,7 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
               <div className="flex flex-wrap gap-1.5">
                 <Badge tone={statusTone[game.status]}>{STATUS_LABELS[game.status]}</Badge>
                 <Badge tone="gold">
-                  {skillLevelLabel(game.skillLevel)} · {atmosphereLabel(game.atmosphere)}
+                  {skillLevelLabel(game.skillLevel)}
                 </Badge>
               </div>
               <h1 className="mt-3 text-[clamp(1.8rem,4vw,2.8rem)] leading-tight font-extrabold tracking-[-0.04em] break-words [text-shadow:0_2px_12px_rgba(0,0,0,.25)]">
@@ -138,7 +138,6 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
               <Stat label="Sport">{sportLabel(game.sport)}</Stat>
               <Stat label="Campus location">{locationLabel(game.location)}</Stat>
               <Stat label="Skill level">{skillLevelLabel(game.skillLevel)}</Stat>
-              <Stat label="Atmosphere">{atmosphereLabel(game.atmosphere)}</Stat>
               <Stat label="Status">{STATUS_DETAIL[game.status]}</Stat>
             </dl>
             <p className="mt-3 text-xs text-muted">{MEETING_POINT_NOTICE}</p>

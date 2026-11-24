@@ -1,11 +1,9 @@
 import { isCalendarDate } from "./campus-local-time";
 import {
-  isAtmosphere,
   isLocation,
   isSkillLevel,
   isSport,
   LIMITS,
-  type Atmosphere,
   type Location,
   type SkillLevel,
   type Sport,
@@ -16,7 +14,7 @@ import {
  * form in the browser and the tests. The database function public.list_games applies the same rules
  * again against committed rows; this module only decides what a URL means.
  *
- * URL state: /games?q=&sport=&date=&location=&skill=&atmosphere=&availability=open&cursor=
+ * URL state: /games?q=&sport=&date=&location=&skill=&availability=open&cursor=
  * Unset filters are left out of the URL, so a cleared search is plain /games.
  */
 
@@ -30,7 +28,6 @@ export interface DiscoveryFilters {
   date: string | null;
   location: Location | null;
   skill: SkillLevel | null;
-  atmosphere: Atmosphere | null;
   /** "open" = only games with at least one open spot (FR-04 available capacity). */
   availability: Availability;
 }
@@ -41,7 +38,6 @@ export const EMPTY_FILTERS: DiscoveryFilters = {
   date: null,
   location: null,
   skill: null,
-  atmosphere: null,
   availability: "all",
 };
 
@@ -51,7 +47,7 @@ export const MAX_PAGE_SIZE = 50;
 /** list_games refuses more words than this. */
 export const MAX_SEARCH_WORDS = 10;
 
-export type DiscoveryParam = "q" | "sport" | "date" | "location" | "skill" | "atmosphere" | "availability" | "cursor";
+export type DiscoveryParam = "q" | "sport" | "date" | "location" | "skill" | "availability" | "cursor";
 
 export const PARAM_LABELS: Record<DiscoveryParam, string> = {
   q: "Search",
@@ -59,7 +55,6 @@ export const PARAM_LABELS: Record<DiscoveryParam, string> = {
   date: "Date",
   location: "Location",
   skill: "Skill level",
-  atmosphere: "Atmosphere",
   availability: "Availability",
   cursor: "Page",
 };
@@ -140,12 +135,6 @@ export function parseDiscoveryParams(params: SearchParamsInput): ParsedDiscovery
     else invalid.push("skill");
   }
 
-  const atmosphere = read("atmosphere");
-  if (atmosphere !== null) {
-    if (isAtmosphere(atmosphere)) filters.atmosphere = atmosphere;
-    else invalid.push("atmosphere");
-  }
-
   const availability = read("availability");
   if (availability !== null) {
     if (availability === "open" || availability === "all") filters.availability = availability;
@@ -165,7 +154,6 @@ export function filtersToSearchParams(filters: DiscoveryFilters, cursor?: string
   if (filters.date) out.set("date", filters.date);
   if (filters.location) out.set("location", filters.location);
   if (filters.skill) out.set("skill", filters.skill);
-  if (filters.atmosphere) out.set("atmosphere", filters.atmosphere);
   if (filters.availability === "open") out.set("availability", "open");
   if (cursor) out.set("cursor", cursor);
   return out;
@@ -183,7 +171,7 @@ export function hasActiveFilters(filters: DiscoveryFilters): boolean {
 
 /** Filters set in the collapsible panel (everything except search and sport chips). */
 export function panelFilterCount(filters: DiscoveryFilters): number {
-  return [filters.sport, filters.date, filters.location, filters.skill, filters.atmosphere, filters.availability === "open" ? "open" : null].filter(Boolean).length;
+  return [filters.sport, filters.date, filters.location, filters.skill, filters.availability === "open" ? "open" : null].filter(Boolean).length;
 }
 
 /**

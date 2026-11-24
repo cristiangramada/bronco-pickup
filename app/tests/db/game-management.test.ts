@@ -47,7 +47,6 @@ function form(overrides: Partial<GameFormValues> = {}): GameFormValues {
     utcOffset: "",
     location: "bric",
     skillLevel: "beginner",
-    atmosphere: "casual",
     maxPlayers: "6",
     ...overrides,
   };
@@ -65,7 +64,7 @@ async function createVia(student: Student, values: GameFormValues = form()): Pro
 
 async function row(id: string) {
   const { rows } = await privileged.query(
-    `select organizer_id, title, sport_id, description, starts_at, location_id, skill_level, atmosphere, max_players, status, updated_at > created_at as updated
+    `select organizer_id, title, sport_id, description, starts_at, location_id, skill_level, max_players, status, updated_at > created_at as updated
        from public.games where id = $1`,
     [id],
   );
@@ -84,7 +83,7 @@ async function campusIn(minutes: number): Promise<{ localDate: string; localTime
 
 describe("create (FR-05)", () => {
   it("stores every field, reads it back for another student, and makes the session user the organizer", async () => {
-    const game = await createVia(organizer, form({ title: "  Every field  ", sport: "tennis", location: "tennis_courts", skillLevel: "advanced", atmosphere: "competitive", maxPlayers: "4", description: "Line one\r\nLine two" }));
+    const game = await createVia(organizer, form({ title: "  Every field  ", sport: "tennis", location: "tennis_courts", skillLevel: "advanced", maxPlayers: "4", description: "Line one\r\nLine two" }));
     expect(await row(game.id)).toMatchObject({
       organizer_id: organizer.id,
       title: "Every field",
@@ -92,7 +91,6 @@ describe("create (FR-05)", () => {
       description: "Line one\nLine two",
       location_id: "tennis_courts",
       skill_level: "advanced",
-      atmosphere: "competitive",
       max_players: 4,
       status: "active",
       updated: false,
@@ -191,13 +189,12 @@ describe("edit (FR-06)", () => {
       localDate: campusDate(6),
       localTime: "09:15",
       skillLevel: "all_levels",
-      atmosphere: "competitive",
       maxPlayers: "20",
     });
     const result = await updateGame({ repo, now }, game.id, values, game.version);
     expect(result).toEqual({ ok: true, gameId: game.id, message: "Changes saved." });
     const seen = await createGameRepository(other.db).getGame(game.id);
-    expect(seen).toMatchObject({ title: "Edited title", sport: "frisbee", location: "bronco_commons", description: "New plan.", skillLevel: "all_levels", atmosphere: "competitive", maxPlayers: 20, isUpdated: true });
+    expect(seen).toMatchObject({ title: "Edited title", sport: "frisbee", location: "bronco_commons", description: "New plan.", skillLevel: "all_levels", maxPlayers: 20, isUpdated: true });
     expect(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", dateStyle: "short", timeStyle: "short", hourCycle: "h23" }).format(new Date(seen.startsAt))).toBe(`${campusDate(6)}, 09:15`);
     expect(await row(game.id)).toMatchObject({ organizer_id: organizer.id, status: "active", updated: true });
   });

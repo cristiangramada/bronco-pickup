@@ -46,7 +46,6 @@ async function createGame(organizer: User, title: string): Promise<string> {
       timezone: "America/Los_Angeles",
       location: "tennis_courts",
       skill_level: "all_levels",
-      atmosphere: "casual",
       max_players: 4,
     },
     p_request_id: randomUUID(),

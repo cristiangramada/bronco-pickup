@@ -28,7 +28,6 @@ const blank: GameFormValues = {
   utcOffset: "",
   location: "",
   skillLevel: "intermediate",
-  atmosphere: "casual",
   maxPlayers: "8",
 };
 

@@ -135,7 +135,6 @@ export function gameInput(overrides: Partial<GameInput> = {}): GameInput {
     localTime: "18:00",
     location: "bric",
     skillLevel: "all_levels",
-    atmosphere: "casual",
     maxPlayers: 10,
     ...overrides,
   };
@@ -152,7 +151,6 @@ export function rawPayload(overrides: Record<string, unknown> = {}) {
     timezone: "America/Los_Angeles",
     location: "bric",
     skill_level: "all_levels",
-    atmosphere: "casual",
     max_players: 10,
     ...overrides,
   };

@@ -1,5 +1,9 @@
 # Bronco Pickup Implementation Decisions
 
+## Stage 10 amendment — remove atmosphere, 2026-11-23
+
+The team decision recorded during Stage 9 is applied: games no longer have an atmosphere field. Remove it from the database schema, create/edit input, discovery URL and filters, cards/details, seed fixtures, tests and active contracts. The original `functional-requirements.md` remains read-only historical authority; this dated amendment records the approved implementation scope for the final project.
+
 All decisions below are proposed implementation defaults for development, dated November 5, 2026. They fill gaps in the supplied materials and may be revised through an explicit contract update. Existing FR/NFR wording remains unchanged.
 
 ## D01 Identity and eligibility

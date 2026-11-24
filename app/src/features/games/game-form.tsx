@@ -12,14 +12,11 @@ import { FormError } from "@/features/auth/form-parts";
 import { OFFSET_LABELS, campusTimeOptions, isCalendarDate, isClockTime, type UtcOffset } from "@/domain/campus-local-time";
 import { GAME_FORM_FIELDS, normalizeDescription, parseGameForm, trimText, type GameField, type GameFormValues } from "@/domain/game-rules";
 import {
-  ATMOSPHERES,
   CAPACITY,
   LIMITS,
   LOCATIONS,
   SKILL_LEVELS,
   SPORTS,
-  atmosphereLabel,
-  isAtmosphere,
   isLocation,
   isSkillLevel,
   isSport,
@@ -53,7 +50,6 @@ const SKILL_HINTS: Record<string, string> = {
   advanced: "Experienced players",
   all_levels: "Everyone can play",
 };
-const ATMOSPHERE_HINTS: Record<string, string> = { casual: "Social, relaxed play", competitive: "Focused and energetic" };
 
 function valuesFrom(formData: FormData): GameFormValues {
   return Object.fromEntries(GAME_FORM_FIELDS.map((f) => [f, String(formData.get(f) ?? "")])) as unknown as GameFormValues;
@@ -68,8 +64,6 @@ function describe(field: GameField, v: GameFormValues): string {
       return isLocation(v.location) ? locationLabel(v.location) : v.location;
     case "skillLevel":
       return isSkillLevel(v.skillLevel) ? skillLevelLabel(v.skillLevel) : v.skillLevel;
-    case "atmosphere":
-      return isAtmosphere(v.atmosphere) ? atmosphereLabel(v.atmosphere) : v.atmosphere;
     case "description":
       return v.description.length > 80 ? `${v.description.slice(0, 80)}…` : v.description;
     default:
@@ -86,7 +80,6 @@ const FIELD_LABELS: Record<GameField, string> = {
   utcOffset: "Time offset",
   location: "Location",
   skillLevel: "Skill level",
-  atmosphere: "Atmosphere",
   maxPlayers: "Maximum players",
 };
 
@@ -390,15 +383,6 @@ export function GameForm(props: Props) {
           error={err("skillLevel")}
           columns={4}
           options={SKILL_LEVELS.map((s) => ({ id: s.id, label: s.label, hint: SKILL_HINTS[s.id] }))}
-        />
-        <ChoiceGroup
-          legend="Atmosphere"
-          name="atmosphere"
-          value={values.atmosphere}
-          onChange={(v) => set("atmosphere", v)}
-          error={err("atmosphere")}
-          columns={2}
-          options={ATMOSPHERES.map((a) => ({ id: a.id, label: a.label, hint: ATMOSPHERE_HINTS[a.id] }))}
         />
       </FormSection>
 
