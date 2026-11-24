@@ -6,8 +6,8 @@ These rules apply to everyone on the team and to any AI assistant working in thi
 
 | GitHub | Name | Final-project work (order in [`docs/roadmap.md`](docs/roadmap.md)) |
 |---|---|---|
-| `Gibson74` | Garrison | first: Stage 10 (remove atmosphere), Stage 11 (messaging) |
-| `jen-exe` | Jennifer | second: Stage 12 (reporting and moderation), Stage 13 (final acceptance) |
+| `jen-exe` | Jennifer | first: Stage 10 (remove atmosphere, done), Stage 11 (messaging) |
+| `Gibson74` | Garrison | second: Stage 12 (reporting and moderation), Stage 13 (final acceptance) |
 | `cristiangramada` | Cristian (repository owner) | staging deploy early (14a); last: production deploy (14b), polish, final package |
 
 - **Your work under your account.** Each person runs their own AI agent on their own stages, from their own machine. Commit under your own Git identity, using an email verified on your GitHub account, so the work shows as yours.

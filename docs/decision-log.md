@@ -150,3 +150,16 @@ Agreed by the team on 2026-11-08, applied in Stage 10 (PR #17).
 - Games no longer have an atmosphere (Casual/Competitive). It is gone from the database (`games.atmosphere` and its check), the create/edit form and input, game details, game cards, My Games, the discovery filters and URL, the demo seed, the tests and the active contracts.
 - Discovery keeps five filters: sport, campus date, location, skill level and open spots.
 - `functional-requirements.md` is read-only and still names atmosphere under FR-04 and FR-05; this entry is the record that the final project drops it.
+
+# Amendment — final acceptance scope, 2026-11-24
+
+## A14 Usability study with the three team members; load test kept (amends the NFR-04 verification criterion)
+
+Agreed by the whole team (Cristian, Jennifer, Garrison), 2026-11-24. Applies to Stage 13.
+
+- **NFR-04 usability:** the moderated study runs with **the three team members** instead of at least five representative students. No one outside the team takes part, and no feedback is invented or produced by AI users.
+  - The pass rules are unchanged: at least 80% of participants create or find a game, join it, send a message and find it under My Games without help within 10 minutes, and the average ease-of-use rating is at least 4 out of 5. With three participants, 80% means all three must finish.
+  - Each session is moderated by another team member, follows the written script and is recorded on the recording sheet.
+  - **Limitation, reported with the result:** the participants built the app, so they know the workflow already. The result shows the workflow can be completed; it is weaker evidence of usability for new students than the original five-student study would be.
+- **NFR-02 performance:** unchanged. The load test uses 25 **simulated** signed-in users driven by a script against the hosted app (no real participants needed): at least 95% of game-list, details, My Games, join/leave and message requests within 2 seconds, and initial page loads within 3 seconds on a documented simulated broadband connection.
+- `functional-requirements.md` and `software-requirements-specification.md` keep the original five-student wording as historical records; this entry is the record of the final project's scope.

@@ -115,7 +115,7 @@ There must be no `Co-authored-by` or "Generated with" lines. Some tools add them
 
 ## Working at the same time as others
 
-The stages run mostly in sequence (Garrison, then Jennifer, then Cristian). Some work still overlaps, such as the early staging deploy and fixes. `AGENTS.md` → "Working in parallel" covers migrations, generated types and shared docs. The short version:
+The stages run mostly in sequence (Jennifer, then Garrison, then Cristian). Some work still overlaps, such as the early staging deploy and fixes. `AGENTS.md` → "Working in parallel" covers migrations, generated types and shared docs. The short version:
 - merge the latest `main` into your branch before your PR;
 - run `npm run db:reset` and `npm run db:types` after merging;
 - tell the others in the PR if you changed shared components.
