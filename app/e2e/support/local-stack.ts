@@ -122,6 +122,13 @@ export async function deleteRunData(run: string): Promise<void> {
   const pattern = `bp-e2e-${run}-%`;
   await deleteAvatarObjects(pattern);
   await sql(
+    `with u as (select id from auth.users where email like $1),
+          g as (select id from public.games where organizer_id in (select id from u))
+     delete from public.messages
+      where author_id in (select id from u) or game_id in (select id from g)`,
+    [pattern],
+  );
+  await sql(
     `with u as (select id from auth.users where email like $1)
      delete from public.games where organizer_id in (select id from u)`,
     [pattern],

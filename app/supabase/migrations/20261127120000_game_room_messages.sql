@@ -1,23 +1,7 @@
 -- Bronco Pickup — Stage 11: participant-only game-room messaging.
 
--- Ordinary API roles may only read visible messages for a current participant.
-drop policy if exists messages_participant_read on public.messages;
-create policy messages_participant_read
-  on public.messages for select
-  to authenticated
-  using (removed_at is null and app_private.can_read_game_messages(game_id));
-
-drop policy if exists messages_participant_insert on public.messages;
-create policy messages_participant_insert
-  on public.messages for insert
-  to authenticated
-  with check (author_id = (select auth.uid()) and app_private.can_post_game_message(game_id));
-
--- RLS decides which rows are visible; these table privileges allow PostgREST to reach the
--- policies. Direct writes still require the policy above and the RPC remains the app's write path.
-grant select, insert on public.messages to authenticated;
-grant execute on function app_private.can_read_game_messages(uuid) to authenticated;
-grant execute on function app_private.can_post_game_message(uuid) to authenticated;
+-- Messages remain default-deny at the table boundary. The security-definer RPCs below are the
+-- only ordinary student delivery mechanism; they perform the membership check on every call.
 
 create or replace function public.list_game_messages(
   p_game_id uuid,

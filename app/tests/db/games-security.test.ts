@@ -123,16 +123,13 @@ describe("signed-in students", () => {
     expect(del.error?.code).toBe("42501");
   });
 
-  it("participants can read/write messages; nonparticipants and reports stay protected", async () => {
-    const memberRead = await b.db.from("messages").select("id, body").eq("game_id", gameId);
-    expect(memberRead.error).toBeNull();
-    const msg = await b.db.from("messages").insert({ game_id: gameId, author_id: b.id, body: "hi", request_id: newRequestId() }).select("id");
-    expect(msg.error).toBeNull();
-    const nonmemberRead = await c.db.from("messages").select("id, body").eq("game_id", gameId);
-    expect(nonmemberRead.error).toBeNull();
-    expect(nonmemberRead.data).toEqual([]);
-    const nonmemberWrite = await c.db.from("messages").insert({ game_id: gameId, author_id: c.id, body: "no", request_id: newRequestId() });
-    expect(nonmemberWrite.error?.code).toBe("42501");
+  it("cannot read or write messages and reports directly; RPCs own message access", async () => {
+    for (const db of [b.db, c.db]) {
+      const read = await db.from("messages").select("id, body").eq("game_id", gameId);
+      expect(read.error?.code).toBe("42501");
+      const write = await db.from("messages").insert({ game_id: gameId, author_id: b.id, body: "no", request_id: newRequestId() });
+      expect(write.error?.code).toBe("42501");
+    }
     const rep = await b.db.from("reports").insert({ reporter_id: b.id, game_id: gameId, reason: "spam" });
     expect(rep.error?.code).toBe("42501");
   });

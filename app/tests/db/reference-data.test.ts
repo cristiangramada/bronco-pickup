@@ -13,17 +13,13 @@ describe("schema from migrations", () => {
     expect(rows.every((r) => r.rowsecurity)).toBe(true);
   });
 
-  it("keeps reports default-deny while Stage 11 grants only the message privileges it needs", async () => {
+  it("grants nothing on messages/reports to API roles; RPCs keep message access default-deny", async () => {
     const { rows } = await privileged.query(
       `select grantee, table_name, privilege_type from information_schema.role_table_grants
         where table_schema = 'public' and table_name in ('messages', 'reports')
           and grantee in ('anon', 'authenticated', 'service_role')`,
     );
-    expect(rows.filter((row) => row.table_name === "reports")).toEqual([]);
-    expect(rows.filter((row) => row.table_name === "messages")).toEqual([
-      { grantee: "authenticated", table_name: "messages", privilege_type: "INSERT" },
-      { grantee: "authenticated", table_name: "messages", privilege_type: "SELECT" },
-    ]);
+    expect(rows).toEqual([]);
   });
 
   it("gives every SECURITY DEFINER function a fixed search_path", async () => {

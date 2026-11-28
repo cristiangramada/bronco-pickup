@@ -13,7 +13,7 @@ All requirements are specified; implementation and verification are pending for 
 - FR-07 → UC-07; implementation phases 07; planned original tests TC-05, TC-06, TC-09, TC-10, TC-11, TC-16. Status: specified; implementation and verification pending.
 - FR-08 → UC-08; implementation phases 08; planned original tests TC-09, TC-10, TC-11, TC-16. Status: specified; implementation and verification pending.
 - FR-09 → UC-09; implementation phases 02,08; planned original tests TC-08, TC-09, TC-10, TC-11, TC-16. Status: specified; implementation and verification pending.
-- FR-10 → UC-10; implementation phases 10; planned original tests TC-12, TC-13, TC-16. Status: specified; implementation and verification pending.
+- FR-10 → UC-10; implementation phase 10 / Stage 11; planned original tests TC-12, TC-13, TC-16. Status: implemented locally; database and browser verification recorded in `docs/phase-handoffs/stage-11.md`.
 - FR-11 → UC-11; implementation phases 09; planned original tests TC-06, TC-09, TC-11, TC-14, TC-16. Status: specified; implementation and verification pending.
 - FR-12 → UC-12; implementation phases 11; planned original tests TC-15. Status: specified; implementation and verification pending.
 
@@ -30,6 +30,10 @@ All requirements are specified; implementation and verification are pending for 
 - NFR-09 → phases 12–13; full workflow on actual latest stable Chrome, Edge, Firefox and Safari at final execution. Record actual versions; WebKit automation alone is not Safari proof. Pending.
 - NFR-10 → phases 01–12; production build, TypeScript and lint with zero errors, all unit/integration tests pass, at least 80% statement coverage individually for authentication/creation/filtering/participation/messaging/My Games. Evidence: commands and coverage reports. Pending.
 - NFR-11 → phases 01–13 and every sprint end; hosted billing shows $0, measured usage within then-current Supabase/Vercel quotas, no paid AI runtime requirement. Evidence: dated dashboards/terms and configuration audit. Pending hosted access.
+
+## Status update — Stage 11, 2026-11-27
+
+FR-10 is implemented on the Stage 11 branch. Current participants can read and send persisted messages in `/games/[id]/room`; history is cursor-paginated and ordered by `(created_at,id)`. RLS and the `list_game_messages`/`send_message` RPCs deny visitors, nonparticipants and departed users, while current participants retain past history and cannot post after kickoff. Stage 11 unit/database/browser evidence is recorded in `docs/phase-handoffs/stage-11.md`; any check not run remains explicitly pending there.
 
 ## Test accounts and integration matrix
 
