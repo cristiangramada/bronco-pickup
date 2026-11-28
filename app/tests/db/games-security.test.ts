@@ -123,12 +123,16 @@ describe("signed-in students", () => {
     expect(del.error?.code).toBe("42501");
   });
 
-  it("cannot read or write messages and reports yet (default deny)", async () => {
-    for (const table of ["messages", "reports"] as const) {
-      expect((await b.db.from(table).select("*").limit(1)).error?.code, table).toBe("42501");
-    }
-    const msg = await b.db.from("messages").insert({ game_id: gameId, author_id: b.id, body: "hi", request_id: newRequestId() });
-    expect(msg.error?.code).toBe("42501");
+  it("participants can read/write messages; nonparticipants and reports stay protected", async () => {
+    const memberRead = await b.db.from("messages").select("id, body").eq("game_id", gameId);
+    expect(memberRead.error).toBeNull();
+    const msg = await b.db.from("messages").insert({ game_id: gameId, author_id: b.id, body: "hi", request_id: newRequestId() }).select("id");
+    expect(msg.error).toBeNull();
+    const nonmemberRead = await c.db.from("messages").select("id, body").eq("game_id", gameId);
+    expect(nonmemberRead.error).toBeNull();
+    expect(nonmemberRead.data).toEqual([]);
+    const nonmemberWrite = await c.db.from("messages").insert({ game_id: gameId, author_id: c.id, body: "no", request_id: newRequestId() });
+    expect(nonmemberWrite.error?.code).toBe("42501");
     const rep = await b.db.from("reports").insert({ reporter_id: b.id, game_id: gameId, reason: "spam" });
     expect(rep.error?.code).toBe("42501");
   });

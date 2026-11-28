@@ -406,14 +406,14 @@ describe("authorization and bypass attempts", () => {
     );
     expect(tablePrivs).toEqual([{ role: "authenticated", priv: "SELECT" }]);
 
-    // The message-permission helpers are internal until phase 10 wires them into policies.
+    // Stage 11 attaches the helpers to participant-only message policies.
     const { rows: helpers } = await privileged.query<{ n: number }>(
       `select count(*)::int as n
          from unnest(array['anon', 'authenticated', 'service_role']) as r (role)
          cross join unnest(array['app_private.can_read_game_messages(uuid)', 'app_private.can_post_game_message(uuid)']) as f (fn)
         where has_function_privilege(r.role, f.fn, 'execute')`,
     );
-    expect(helpers[0].n).toBe(0);
+    expect(helpers[0].n).toBe(2);
   });
 
   it("visitors are asked to sign in; nothing is written", async () => {
@@ -483,8 +483,13 @@ describe("message permission follows membership immediately (D08)", () => {
     expect(await messagePermission(organizer, game.id)).toEqual({ read: false, post: false });
   });
 
-  it("messages stay default-deny for every API role until phase 10", async () => {
-    expect((await pool[0].db.from("messages").select("id").limit(1)).error?.code).toBe("42501");
+  it("message reads are available only to current participants", async () => {
+    const game = await newGame(10, "room table access");
+    const member = await organizer.db.from("messages").select("id").eq("game_id", game.id).limit(1);
+    expect(member.error).toBeNull();
+    const outsider = await pool[4].db.from("messages").select("id").eq("game_id", game.id).limit(1);
+    expect(outsider.error).toBeNull();
+    expect(outsider.data).toEqual([]);
   });
 });
 
