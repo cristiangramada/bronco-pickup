@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppError } from "@/application/errors";
+import { PageHeader } from "@/components/layout/page-header";
 import { RequireAdministrator } from "@/components/layout/require-auth";
 import { LoadingBlock, Notice } from "@/components/ui/feedback";
 import { createModerationRepository } from "@/data/moderation-repository";
@@ -13,7 +14,14 @@ export default function AdminReportsPage() {
   return (
     <Suspense fallback={<LoadingBlock label="Checking your account…" />}>
       <RequireAdministrator returnTo="/admin/reports">
-        <AdminReports />
+        <PageHeader
+          eyebrow="Administrator"
+          title="Reports"
+          description="Reports from students about games and messages. Only administrators see this page."
+        />
+        <Suspense fallback={<LoadingBlock label="Loading reports…" rows={3} />}>
+          <AdminReports />
+        </Suspense>
       </RequireAdministrator>
     </Suspense>
   );

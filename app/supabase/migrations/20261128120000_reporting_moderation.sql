@@ -21,13 +21,13 @@ begin
       perform app_private.raise_app_error('NOT_FOUND', 'This content is not available to report.');
     end if;
     insert into public.reports (reporter_id, game_id, reason) values (v_uid, p_target_id, v_reason)
-      on conflict (reporter_id, game_id) do nothing returning * into v_report;
+      on conflict (reporter_id, game_id) where game_id is not null do nothing returning * into v_report;
   else
     if not exists (select 1 from public.messages m where m.id = p_target_id and m.removed_at is null and app_private.can_read_game_messages(m.game_id)) then
       perform app_private.raise_app_error('NOT_FOUND', 'This content is not available to report.');
     end if;
     insert into public.reports (reporter_id, message_id, reason) values (v_uid, p_target_id, v_reason)
-      on conflict (reporter_id, message_id) do nothing returning * into v_report;
+      on conflict (reporter_id, message_id) where message_id is not null do nothing returning * into v_report;
   end if;
   if v_report.id is null then
     select * into v_report from public.reports r where r.reporter_id = v_uid
@@ -44,14 +44,20 @@ declare v_rows jsonb;
 begin
   if not app_private.is_administrator() then perform app_private.raise_app_error('FORBIDDEN', 'Only administrators can review reports.'); end if;
   if p_status not in ('pending', 'resolved', 'all') or p_limit is null or p_limit < 1 or p_limit > 100 then perform app_private.raise_app_error('VALIDATION', 'Some report options are not valid.'); end if;
-  select coalesce(jsonb_agg(jsonb_build_object(
-    'id', r.id, 'target_type', case when r.game_id is null then 'message' else 'game' end, 'target_id', coalesce(r.game_id, r.message_id),
-    'reason', r.reason, 'status', r.status, 'created_at', r.created_at, 'resolved_at', r.resolved_at, 'resolved_by', r.resolved_by,
-    'game', case when g.id is null then null else jsonb_build_object('id', g.id, 'title', g.title, 'status', g.status, 'starts_at', g.starts_at) end,
-    'message', case when m.id is null then null else jsonb_build_object('id', m.id, 'body', m.body, 'created_at', m.created_at, 'author', jsonb_build_object('id', mp.id, 'display_name', mp.display_name)) end
-  ) order by r.created_at desc, r.id desc), '[]'::jsonb) into v_rows
-    from public.reports r left join public.games g on g.id = r.game_id left join public.messages m on m.id = r.message_id left join public.profiles mp on mp.id = m.author_id
-   where (p_status = 'all' or (p_status = 'resolved' and r.status <> 'pending') or r.status = p_status) limit p_limit;
+  -- The page limit applies to the report rows (inner query), not to the single aggregated row.
+  select coalesce(jsonb_agg(page.item order by page.created_at desc, page.id desc), '[]'::jsonb) into v_rows
+    from (
+      select r.id, r.created_at, jsonb_build_object(
+        'id', r.id, 'target_type', case when r.game_id is null then 'message' else 'game' end, 'target_id', coalesce(r.game_id, r.message_id),
+        'reason', r.reason, 'status', r.status, 'created_at', r.created_at, 'resolved_at', r.resolved_at, 'resolved_by', r.resolved_by,
+        'game', case when g.id is null then null else jsonb_build_object('id', g.id, 'title', g.title, 'status', g.status, 'starts_at', g.starts_at) end,
+        'message', case when m.id is null then null else jsonb_build_object('id', m.id, 'body', m.body, 'created_at', m.created_at, 'author', jsonb_build_object('id', mp.id, 'display_name', mp.display_name)) end
+      ) as item
+        from public.reports r left join public.games g on g.id = r.game_id left join public.messages m on m.id = r.message_id left join public.profiles mp on mp.id = m.author_id
+       where (p_status = 'all' or (p_status = 'resolved' and r.status <> 'pending') or r.status = p_status)
+       order by r.created_at desc, r.id desc
+       limit p_limit
+    ) page;
   return jsonb_build_object('items', v_rows);
 end;
 $$;

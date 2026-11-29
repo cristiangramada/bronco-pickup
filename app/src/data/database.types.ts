@@ -246,8 +246,17 @@ isOneToOne: false
 "list_my_games":
 { Args: { "p_cursor_id"?: string,"p_cursor_starts_at"?: string,"p_direction"?: string,"p_limit"?: number,"p_view"?: string }; Returns: Json
                            },
+"list_reports":
+{ Args: { "p_limit"?: number,"p_status"?: string }; Returns: Json
+                           },
+"resolve_report":
+{ Args: { "p_action": string,"p_report_id": string }; Returns: Json
+                           },
 "send_message":
 { Args: { "p_body": string,"p_game_id": string,"p_request_id": string }; Returns: Json
+                           },
+"submit_report":
+{ Args: { "p_reason": string,"p_target_id": string,"p_target_type": string }; Returns: Json
                            },
 "update_game":
 { Args: { "p_expected_updated_at": string,"p_game_id": string,"p_input": Json }; Returns: Json
