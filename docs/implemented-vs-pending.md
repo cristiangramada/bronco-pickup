@@ -1,6 +1,6 @@
 # Bronco Pickup — implemented versus pending (Assignment 2 initial release)
 
-As of 2026-11-24 (Stage 10 merged). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app; **nothing is deployed** and nothing has been submitted to Canvas.
+As of 2026-11-28 (Stage 11 merged). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app; **nothing is deployed** and nothing has been submitted to Canvas.
 
 Key: ✅ implemented and verified locally · 🟡 partly verified (what's missing is named) · ⏳ pending (final project)
 
@@ -17,7 +17,7 @@ Key: ✅ implemented and verified locally · 🟡 partly verified (what's missin
 | ✅ | FR-07 Game details | Implemented | Details, organizer, player list, spots left, capacity and status (open / full / started). Visitors see counts only. |
 | ✅ | FR-08 Join and leave | Implemented | Join while spots are open, leave (with confirmation) before the start; organizers count as a player and can't leave. |
 | ✅ | FR-09 Capacity management | Implemented | Enforced in the database under a row lock: exactly one of 20+ simultaneous requests gets the last spot. |
-| ⏳ | FR-10 Game-room messaging | **Pending** | Not built. `/games/[id]/room` is a labelled placeholder. The database already derives message permission from current membership, and messages are closed to every API role until this is built. |
+| ✅ | FR-10 Game-room messaging | Implemented (Stage 11) | `/games/[id]/room`: current players (including the organizer) read and send saved messages; new ones appear within about 4 seconds without reloading; older messages load in pages; plain text only; a retried send posts once. Posting closes at the start; history stays readable. Nonparticipants and players who left get no messages; the messages table can't be read or written directly. Message reporting comes with FR-12. |
 | ✅ | FR-11 My Games | Implemented | Upcoming games you host or joined, once each, with a Hosting view; reflects joins, leaves, edits and starts at once. |
 | ⏳ | FR-12 Content reporting and moderation | **Pending** | Not built. `/admin/reports` checks the administrator role and shows a labelled placeholder; there is no Report button yet. |
 
@@ -25,16 +25,16 @@ Key: ✅ implemented and verified locally · 🟡 partly verified (what's missin
 
 | | Requirement | Status for this release |
 |---|---|---|
-| 🟡 | NFR-01 Responsive design | Create → discover → join → My Games → leave passes at 375, 768, 1024 and 1440 px (no horizontal scroll, overlap, off-screen or clipped controls). The **message** step can't be tested until FR-10 exists. |
+| 🟡 | NFR-01 Responsive design | Create → discover → join → My Games → leave passes at 375, 768, 1024 and 1440 px. The message-room screen is implemented; responsive evidence remains part of Stage 13 acceptance. |
 | ⏳ | NFR-02 Performance (25 users, 95% < 2 s; pages < 3 s) | **Pending**, not run. Needs a load test against a representative deployment. |
 | ⏳ | NFR-03 Availability during demos | **Pending**: needs a deployment and once-per-minute health checks during the demo sessions. `/api/health` and `/api/health/ready` exist. |
 | ⏳ | NFR-04 Usability study (3 team members, decision-log A14; originally 5 students) | **Pending** (Stage 13). No results have been collected or invented. |
-| 🟡 | NFR-05 Accessibility | Zero serious/critical axe findings (WCAG 2.0/2.1 A and AA, including contrast) on every screen of the workflow at four widths; keyboard-only run of the workflow with a visible focus indicator on every focused control; labels and image alternatives checked. Missing: the messaging screen; no manual screen-reader pass. |
-| 🟡 | NFR-06 Security and authorization | Every implemented operation is refused to visitors and non-owners, including direct API/database calls, forged tokens, expired sessions and cross-account caching. **Message and report authorization** can't be tested until FR-10/FR-12 exist. |
+| 🟡 | NFR-05 Accessibility | Existing workflow checks pass; the message room has labels, keyboard controls, plain text and live updates. A dedicated axe/manual screen-reader pass remains for Stage 13. |
+| 🟡 | NFR-06 Security and authorization | Existing operations and Stage 11 message authorization (default-deny table, participant-only RPCs) are covered locally. Reporting authorization remains pending with FR-12; final acceptance still needs the complete matrix. |
 | ✅ | NFR-07 Data integrity and concurrency | Exactly 1 of 20 (and of 25) simultaneous final-slot joins succeeds, never over capacity; 58 of 58 cross-view checks agree (details, discovery, My Games, committed rows). |
-| 🟡 | NFR-08 Reliability (20 consecutive runs, 3 accounts) | 20 consecutive runs of create → discover → join → My Games → leave passed (two fresh accounts per run). Pending: the message step, and a run with exactly three fixed accounts. |
+| 🟡 | NFR-08 Reliability (20 runs, 3 accounts) | The prior workflow has 20 passing runs; Stage 11 adds persisted/retry-safe messaging. The fixed three-account end-to-end acceptance run remains pending. |
 | ⏳ | NFR-09 Browser compatibility | **Pending**: only Playwright's Chromium 158 was used. Real Chrome, Edge, Firefox and Safari have not been tested. |
-| 🟡 | NFR-10 Maintainability and testability | Lint, typecheck and build clean; all unit, database and browser tests pass; authentication, game creation, filtering, participation and My Games each ≥ 80% statement coverage. The **messaging** module doesn't exist yet. |
+| 🟡 | NFR-10 Maintainability and testability | Lint, typecheck and build clean; 431 unit, 240 database and 149 browser tests pass (Stage 11, 2026-11-28). Messaging has database and browser tests but no coverage figure yet (Stage 13). |
 | ⏳ | NFR-11 Cost ($0 hosted, free plans) | **Pending**: no hosted services are in use yet (local only, $0). No paid AI service is used at runtime. Hosted billing is checked at deployment. |
 
 ## Also not in this release

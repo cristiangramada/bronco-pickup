@@ -174,6 +174,11 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
                 <Icon name="edit" /> Edit game
               </ButtonLink>
             ) : null}
+            {game.viewer?.isMember || game.viewer?.isOrganizer ? (
+              <ButtonLink href={`/games/${game.id}/room`} variant="secondary" className="mt-3 w-full">
+                <Icon name="message" /> Open game room
+              </ButtonLink>
+            ) : null}
             <p className="mt-4 text-xs leading-relaxed text-muted">{PARTICIPATION_NOTE[participation]}</p>
           </section>
 

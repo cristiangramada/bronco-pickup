@@ -406,7 +406,7 @@ describe("authorization and bypass attempts", () => {
     );
     expect(tablePrivs).toEqual([{ role: "authenticated", priv: "SELECT" }]);
 
-    // The message-permission helpers are internal until phase 10 wires them into policies.
+    // The message-permission helpers are internal; only the security-definer RPCs are exposed.
     const { rows: helpers } = await privileged.query<{ n: number }>(
       `select count(*)::int as n
          from unnest(array['anon', 'authenticated', 'service_role']) as r (role)
@@ -483,7 +483,7 @@ describe("message permission follows membership immediately (D08)", () => {
     expect(await messagePermission(organizer, game.id)).toEqual({ read: false, post: false });
   });
 
-  it("messages stay default-deny for every API role until phase 10", async () => {
+  it("messages stay default-deny for every API role; RPCs provide the participant path", async () => {
     expect((await pool[0].db.from("messages").select("id").limit(1)).error?.code).toBe("42501");
   });
 });

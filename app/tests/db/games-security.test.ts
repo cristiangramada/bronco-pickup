@@ -123,12 +123,13 @@ describe("signed-in students", () => {
     expect(del.error?.code).toBe("42501");
   });
 
-  it("cannot read or write messages and reports yet (default deny)", async () => {
-    for (const table of ["messages", "reports"] as const) {
-      expect((await b.db.from(table).select("*").limit(1)).error?.code, table).toBe("42501");
+  it("cannot read or write messages and reports directly; RPCs own message access", async () => {
+    for (const db of [b.db, c.db]) {
+      const read = await db.from("messages").select("id, body").eq("game_id", gameId);
+      expect(read.error?.code).toBe("42501");
+      const write = await db.from("messages").insert({ game_id: gameId, author_id: b.id, body: "no", request_id: newRequestId() });
+      expect(write.error?.code).toBe("42501");
     }
-    const msg = await b.db.from("messages").insert({ game_id: gameId, author_id: b.id, body: "hi", request_id: newRequestId() });
-    expect(msg.error?.code).toBe("42501");
     const rep = await b.db.from("reports").insert({ reporter_id: b.id, game_id: gameId, reason: "spam" });
     expect(rep.error?.code).toBe("42501");
   });

@@ -13,7 +13,7 @@ All requirements are specified; implementation and verification are pending for 
 - FR-07 → UC-07; implementation phases 07; planned original tests TC-05, TC-06, TC-09, TC-10, TC-11, TC-16. Status: specified; implementation and verification pending.
 - FR-08 → UC-08; implementation phases 08; planned original tests TC-09, TC-10, TC-11, TC-16. Status: specified; implementation and verification pending.
 - FR-09 → UC-09; implementation phases 02,08; planned original tests TC-08, TC-09, TC-10, TC-11, TC-16. Status: specified; implementation and verification pending.
-- FR-10 → UC-10; implementation phases 10; planned original tests TC-12, TC-13, TC-16. Status: specified; implementation and verification pending.
+- FR-10 → UC-10; implementation phase 10 / Stage 11; planned original tests TC-12, TC-13, TC-16. Status: implemented locally; database and browser verification recorded in `docs/phase-handoffs/stage-11.md`.
 - FR-11 → UC-11; implementation phases 09; planned original tests TC-06, TC-09, TC-11, TC-14, TC-16. Status: specified; implementation and verification pending.
 - FR-12 → UC-12; implementation phases 11; planned original tests TC-15. Status: specified; implementation and verification pending.
 
@@ -184,3 +184,13 @@ Evidence: [`acceptance-report.md`](acceptance-report.md) (measured pass/fail/pen
 - FR-03/FR-04: the active discovery contract has five filters (sport, date, location, skill and open spots). URL parsing, filtering, cards, details, My Games, create/edit forms, fixtures and tests no longer expose atmosphere.
 - Database: migration `app/supabase/migrations/20261123100000_remove_atmosphere.sql` removes the `games.atmosphere` column and constraint and rewrites the dependent trigger, parser, game write/detail, discovery and My Games functions. The discovery RPC no longer accepts an atmosphere argument.
 - Validation (2026-11-24, local stack and CI): `npm run check` clean with 431 unit tests; generated types match the migrations; 237/237 database tests; 145/145 browser tests. Details: [`phase-handoffs/stage-10.md`](phase-handoffs/stage-10.md).
+
+## Status update — Stage 11, 2026-11-28
+
+Evidence: `app/tests/db/game-rpcs.test.ts` ("game-room messaging"), the default-deny checks in `app/tests/db/games-security.test.ts`, `participation.test.ts` and `reference-data.test.ts`, and `app/e2e/messaging.spec.ts`. Recorded in [`phase-handoffs/stage-11.md`](phase-handoffs/stage-11.md).
+
+- FR-10: implemented and verified locally. Current participants, including the organizer, read and send saved messages in `/games/[id]/room`; history is paged and ordered by `(created_at, id)`; new messages reach the other player by 4-second polling; a retried send posts once. Posting stops at the start; history stays readable.
+- NFR-06: the `messages` table stays default-deny to every API role; only `list_game_messages` and `send_message` (authenticated, membership checked on every call) reach it. Visitors, nonparticipants and players who left get no message bodies. A direct insert with a forged timestamp is refused.
+- NFR-07: retries reuse one request id per message, so a repeated send returns the saved message instead of a duplicate.
+- Pending for Stage 13: a removed-message test, an HTML-looking-text test, the three-account workflow with the message step (NFR-08), axe/responsive checks of the room (NFR-01/NFR-05) and messaging coverage (NFR-10).
+- Validation (2026-11-28, local stack and CI): `npm run check` clean with 431 unit tests; generated types match; 240/240 database tests; 149/149 browser tests.

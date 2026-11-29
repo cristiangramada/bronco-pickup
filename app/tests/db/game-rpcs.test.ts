@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createGameRepository, createParticipationRepository } from "@/data/game-repository";
+import { createMessageRepository } from "@/data/message-repository";
 import { campusDate, codeOf, createStudent, gameInput, newRequestId, privileged, rawPayload, type Student } from "./helpers";
 
 let a: Student;
@@ -197,5 +198,45 @@ describe("join_game / leave_game", () => {
     const detail = await createGameRepository(b.db).getGame(game.id);
     expect(detail.status).toBe("past");
     expect(detail.viewer?.isMember).toBe(true);
+  });
+});
+
+describe("game-room messaging", () => {
+  it("persists an exchange for participants and makes retry idempotent", async () => {
+    const game = await createGameRepository(a.db).createGame(gameInput({ title: "Message room", maxPlayers: 4 }), newRequestId());
+    await createParticipationRepository(b.db).joinGame(game.id);
+    const organizer = createMessageRepository(a.db);
+    const participant = createMessageRepository(b.db);
+    const requestId = newRequestId();
+
+    const first = await organizer.sendMessage(game.id, "  Bring water.  ", requestId);
+    const retry = await organizer.sendMessage(game.id, "Bring water.", requestId);
+    expect(first).toMatchObject({ gameId: game.id, body: "Bring water.", unchanged: false });
+    expect(retry).toMatchObject({ id: first.id, unchanged: true });
+    await participant.sendMessage(game.id, "I will bring a ball.", newRequestId());
+
+    const page = await organizer.listMessages(game.id);
+    expect(page.items.map((message) => message.body)).toEqual(["Bring water.", "I will bring a ball."]);
+    expect(page.items.every((message) => message.author.id)).toBe(true);
+  });
+
+  it("does not disclose message history to a nonparticipant and stops posting after leave", async () => {
+    const game = await createGameRepository(a.db).createGame(gameInput({ title: "Private room" }), newRequestId());
+    const organizer = createMessageRepository(a.db);
+    await organizer.sendMessage(game.id, "Private text", newRequestId());
+    await expect(createMessageRepository(c.db).listMessages(game.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await createParticipationRepository(b.db).joinGame(game.id);
+    await createParticipationRepository(b.db).leaveGame(game.id);
+    await expect(createMessageRepository(b.db).listMessages(game.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(createMessageRepository(b.db).sendMessage(game.id, "after leaving", newRequestId())).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("allows reading history after start but refuses new posts", async () => {
+    const game = await createGameRepository(a.db).createGame(gameInput({ title: "Past room" }), newRequestId());
+    const organizer = createMessageRepository(a.db);
+    await organizer.sendMessage(game.id, "Before kickoff", newRequestId());
+    await privileged.shiftGameStart(game.id, "-1 minute");
+    expect((await organizer.listMessages(game.id)).items.map((message) => message.body)).toEqual(["Before kickoff"]);
+    await expect(organizer.sendMessage(game.id, "After kickoff", newRequestId())).rejects.toMatchObject({ code: "STARTED" });
   });
 });

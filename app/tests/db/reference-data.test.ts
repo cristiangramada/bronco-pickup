@@ -13,7 +13,7 @@ describe("schema from migrations", () => {
     expect(rows.every((r) => r.rowsecurity)).toBe(true);
   });
 
-  it("grants nothing on messages/reports to API roles (default deny until their phases)", async () => {
+  it("grants nothing on messages/reports to API roles; RPCs keep message access default-deny", async () => {
     const { rows } = await privileged.query(
       `select grantee, table_name, privilege_type from information_schema.role_table_grants
         where table_schema = 'public' and table_name in ('messages', 'reports')
