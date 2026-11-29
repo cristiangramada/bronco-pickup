@@ -195,6 +195,16 @@ Evidence: `app/tests/db/game-rpcs.test.ts` ("game-room messaging"), the default-
 - Pending for Stage 13: a removed-message test, an HTML-looking-text test, the three-account workflow with the message step (NFR-08), axe/responsive checks of the room (NFR-01/NFR-05) and messaging coverage (NFR-10).
 - Validation (2026-11-28, local stack and CI): `npm run check` clean with 431 unit tests; generated types match; 240/240 database tests; 149/149 browser tests.
 
+## Status update — Stage 14a, 2026-11-28 (staging deployment)
+
+Evidence: [`phase-handoffs/stage-14a.md`](phase-handoffs/stage-14a.md); setup and inventory in [`deployment-runbook.md`](deployment-runbook.md). Staging: `https://bronco-pickup-staging.vercel.app` on hosted Supabase `bronco-pickup-staging` with all 13 migrations.
+
+- FR-01: registration, confirmation, sign-in and password reset work on staging with a real `@cpp.edu` inbox; ineligible domains (including `@student.cpp.edu`) are refused by the hosted Auth hook. A10 email delivery: SPF, DKIM and DMARC pass, but cpp.edu put the confirmation email in quarantine and the reset email in Junk. Inbox placement and the second inbox's folder are pending.
+- FR-03, FR-06–FR-11 (hosted smoke): one two-account run on staging (create, discover, nonparticipant blocked from the room, join, messages both ways, My Games, leave, room access revoked) passed, reported by the owner.
+- NFR-06: on staging, a visitor reading `public.messages` through the Data API is refused; no secret key appears in the browser scripts checked.
+- NFR-03, NFR-11: still pending (Stage 14b): no uptime checks run, billing dashboards not reviewed. Staging uses free plans only.
+- NFR-02, NFR-04, NFR-09: still pending (Stage 13), now possible against the staging URL.
+
 
 ## Status update — Stage 12, 2026-11-28
 
