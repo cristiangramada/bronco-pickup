@@ -13,7 +13,7 @@ JENNIFER (first)             GARRISON (second)                 CRISTIAN (last)
 ──────────────────────────   ───────────────────────────────   ─────────────────────────────
 Stage 10  Remove atmosphere  Stage 12  Reporting & moderation  Stage 14b Production deploy
           (done, PR #17)
-Stage 11  Messaging          Stage 13  Final acceptance                  + final handoff
+Stage 11  Messaging (done)   Stage 13  Final acceptance                  + final handoff
                                                                Polish
                                                                Final package + submission
           ▲
@@ -30,7 +30,7 @@ CRISTIAN, early: Stage 14a  Staging deploy (alongside Jennifer; Stage 13 needs a
 | Stage | Item | Owner | Status | Depends on | Task description |
 |---|---|---|---|---|---|
 | 10 | Remove atmosphere (FR-04 filter, FR-05 create field) | Jennifer (`jen-exe`) | done (PR #17) | — | Team decision 2026-11-08, decision-log A13. New migration, form/filter/details/card removal, seed, tests and docs. Handoff: `docs/phase-handoffs/stage-10.md`. |
-| 11 | Game-room messaging (FR-10) | Jennifer (`jen-exe`) | in progress on `feat/stage-11-messaging` | 10 | `implementation-prompts/10-game-room-messaging.md` |
+| 11 | Game-room messaging (FR-10) | Jennifer (`jen-exe`) | done (PR #19) | 10 | `implementation-prompts/10-game-room-messaging.md`. Handoff: `docs/phase-handoffs/stage-11.md`. |
 | 14a | Staging deployment | Cristian (`cristiangramada`) | not started | hosted accounts | `implementation-prompts/13-deployment-and-handoff.md`, deployment parts. Hosted Supabase + Vercel; hosted email per decision A10. Runs alongside Stage 11. |
 | 12 | Reporting and moderation (FR-12), including message reports | Garrison (`Gibson74`) | not started | 11 | `implementation-prompts/11-reporting-and-moderation.md` |
 | 13 | Final acceptance (what Stage 9 left pending) | Garrison (`Gibson74`), with the whole team as study participants | not started | 12, 14a | `implementation-prompts/12-quality-and-acceptance.md`: <ul><li>NFR-02 load test (25 simulated users, scripted);</li><li>NFR-04 usability study with the 3 team members (decision-log A14; no outside participants);</li><li>NFR-09 real Chrome/Edge/Firefox/Safari and phones;</li><li>NFR-10 messaging coverage;</li><li>the message steps of NFR-01/05/06/08.</li></ul> |

@@ -22,7 +22,7 @@ Order, owners and dependencies: [roadmap](roadmap.md). Agents' rules: [`AGENTS.m
 In order: Jennifer (Stages 10–11), then Garrison (Stages 12–13), then Cristian (14b, polish, package). Cristian's staging deploy (14a) runs alongside Jennifer's stages. Owners reassigned by the team on 2026-11-24.
 
 - [x] Stage 10 — Remove atmosphere (2026-11-24; FR-04 filter and FR-05 create field; decision-log A13; Jennifer (`jen-exe`); merged to `main` via PR #17)
-- [~] Stage 11 — Game-room messaging (FR-10; phase prompt 10) — Jennifer (`jen-exe`); implementation on `feat/stage-11-messaging`, validation and PR pending
+- [x] Stage 11 — Game-room messaging (2026-11-28; FR-10; phase prompt 10; 4-second polling, default-deny messages table; Jennifer (`jen-exe`); merged to `main` via PR #19)
 - [ ] Stage 14a — Staging deployment (phase prompt 13, deployment parts; hosted email: Resend + student-pack domain, decision-log A10), alongside 10–11 — Cristian (`cristiangramada`)
 - [ ] Stage 12 — Reporting & moderation, including message reports (FR-12; phase prompt 11) — Garrison (`Gibson74`)
 - [ ] Stage 13 — Final acceptance (phase prompt 12, the parts Stage 9 left pending): NFR-02 load (25 simulated users), NFR-04 usability (3 team members, decision-log A14), NFR-09 browsers, NFR-10 messaging coverage; message steps of NFR-01/05/06/08 (implemented scope measured in Stage 9: `acceptance-report.md`) — Garrison (`Gibson74`), whole team as usability participants
@@ -43,6 +43,6 @@ In order: Jennifer (Stages 10–11), then Garrison (Stages 12–13), then Cristi
 - [Stage 9](phase-handoffs/stage-09.md)
 - [Stage 10](phase-handoffs/stage-10.md)
 - [Stage 11](phase-handoffs/stage-11.md)
-- Next stage: Stage 11 (see the [roadmap](roadmap.md)). New handoffs use [`phase-handoffs/TEMPLATE.md`](phase-handoffs/TEMPLATE.md) and are named by stage number, not phase-prompt number.
+- Next stage: Stage 12 (see the [roadmap](roadmap.md)). New handoffs use [`phase-handoffs/TEMPLATE.md`](phase-handoffs/TEMPLATE.md) and are named by stage number, not phase-prompt number.
 
 Release status: [acceptance report](acceptance-report.md) · [implemented vs pending](implemented-vs-pending.md)

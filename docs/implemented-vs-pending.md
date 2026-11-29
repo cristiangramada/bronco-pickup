@@ -1,6 +1,6 @@
 # Bronco Pickup — implemented versus pending (Assignment 2 initial release)
 
-As of 2026-11-24 (Stage 10 merged). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app; **nothing is deployed** and nothing has been submitted to Canvas.
+As of 2026-11-28 (Stage 11 merged). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app; **nothing is deployed** and nothing has been submitted to Canvas.
 
 Key: ✅ implemented and verified locally · 🟡 partly verified (what's missing is named) · ⏳ pending (final project)
 
@@ -17,7 +17,7 @@ Key: ✅ implemented and verified locally · 🟡 partly verified (what's missin
 | ✅ | FR-07 Game details | Implemented | Details, organizer, player list, spots left, capacity and status (open / full / started). Visitors see counts only. |
 | ✅ | FR-08 Join and leave | Implemented | Join while spots are open, leave (with confirmation) before the start; organizers count as a player and can't leave. |
 | ✅ | FR-09 Capacity management | Implemented | Enforced in the database under a row lock: exactly one of 20+ simultaneous requests gets the last spot. |
-| 🟡 | FR-10 Game-room messaging | **Implemented on Stage 11 branch; awaiting final validation/PR** | `/games/[id]/room` provides participant-only persisted messaging, four-second polling, cursor pagination, safe plain-text rendering and browser retry-safe sends. Direct message-table access remains denied; the Stage 11 handoff records evidence before merge. |
+| ✅ | FR-10 Game-room messaging | Implemented (Stage 11) | `/games/[id]/room`: current players (including the organizer) read and send saved messages; new ones appear within about 4 seconds without reloading; older messages load in pages; plain text only; a retried send posts once. Posting closes at the start; history stays readable. Nonparticipants and players who left get no messages; the messages table can't be read or written directly. Message reporting comes with FR-12. |
 | ✅ | FR-11 My Games | Implemented | Upcoming games you host or joined, once each, with a Hosting view; reflects joins, leaves, edits and starts at once. |
 | ⏳ | FR-12 Content reporting and moderation | **Pending** | Not built. `/admin/reports` checks the administrator role and shows a labelled placeholder; there is no Report button yet. |
 
@@ -30,11 +30,11 @@ Key: ✅ implemented and verified locally · 🟡 partly verified (what's missin
 | ⏳ | NFR-03 Availability during demos | **Pending**: needs a deployment and once-per-minute health checks during the demo sessions. `/api/health` and `/api/health/ready` exist. |
 | ⏳ | NFR-04 Usability study (3 team members, decision-log A14; originally 5 students) | **Pending** (Stage 13). No results have been collected or invented. |
 | 🟡 | NFR-05 Accessibility | Existing workflow checks pass; the message room has labels, keyboard controls, plain text and live updates. A dedicated axe/manual screen-reader pass remains for Stage 13. |
-| 🟡 | NFR-06 Security and authorization | Existing operations and Stage 11 message RLS/RPC authorization are covered locally. Reporting authorization remains pending with FR-12; final acceptance still needs the complete matrix. |
+| 🟡 | NFR-06 Security and authorization | Existing operations and Stage 11 message authorization (default-deny table, participant-only RPCs) are covered locally. Reporting authorization remains pending with FR-12; final acceptance still needs the complete matrix. |
 | ✅ | NFR-07 Data integrity and concurrency | Exactly 1 of 20 (and of 25) simultaneous final-slot joins succeeds, never over capacity; 58 of 58 cross-view checks agree (details, discovery, My Games, committed rows). |
 | 🟡 | NFR-08 Reliability (20 runs, 3 accounts) | The prior workflow has 20 passing runs; Stage 11 adds persisted/retry-safe messaging. The fixed three-account end-to-end acceptance run remains pending. |
 | ⏳ | NFR-09 Browser compatibility | **Pending**: only Playwright's Chromium 158 was used. Real Chrome, Edge, Firefox and Safari have not been tested. |
-| 🟡 | NFR-10 Maintainability and testability | Stage 11 code passes the local check suite; messaging database/browser evidence and coverage are recorded only after the new migration is reset and the full suites are rerun. |
+| 🟡 | NFR-10 Maintainability and testability | Lint, typecheck and build clean; 431 unit, 240 database and 149 browser tests pass (Stage 11, 2026-11-28). Messaging has database and browser tests but no coverage figure yet (Stage 13). |
 | ⏳ | NFR-11 Cost ($0 hosted, free plans) | **Pending**: no hosted services are in use yet (local only, $0). No paid AI service is used at runtime. Hosted billing is checked at deployment. |
 
 ## Also not in this release
