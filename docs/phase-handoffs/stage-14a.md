@@ -1,6 +1,6 @@
 # Stage 14a Handoff — Staging deployment
 
-Date: 2026-11-28 · Owner: `cristiangramada` · Phase prompt: `implementation-prompts/13-deployment-and-handoff.md` (deployment parts, items 1–3 and the staging runbook parts of 4–5) · Branch: `docs/stage-14a-staging` (from `main` at `9420a64`) · Status: **complete, waiting for the owner's review**
+Date: 2026-11-28 · Owner: `cristiangramada` · Phase prompt: `implementation-prompts/13-deployment-and-handoff.md` (deployment parts, items 1–3 and the staging runbook parts of 4–5) · Branch: `docs/stage-14a-staging` (from `main` at `9420a64`) · Status: **merged via PR #20**
 
 ## Completed work
 
@@ -65,7 +65,7 @@ Run 2026-11-28 (evening, Pacific time) against the hosted staging environment.
 - **New migrations aren't automatic:** Stage 12's migration must be pushed to staging with `npx supabase db push --remote` after it merges, or the deployed code will call functions staging doesn't have.
 - **Supabase pauses after 7 days idle.** Use staging every few days until Stage 13 is done, or restore it from the dashboard (free).
 - **Email limits for Stage 13:** Resend free allows 100 emails a day; Supabase allows about 30 auth emails an hour. The 25-user load test should use accounts created ahead of time, not 25 sign-ups at once.
-- No administrator exists on staging yet. Stage 12 testing needs one: `select app_private.set_administrator('<address>@cpp.edu', true);` in the staging SQL editor.
+- ~~No administrator exists on staging yet.~~ Resolved 2026-11-28: Stage 12's migration is on staging and the owner's account is a staging administrator (see the Stage 12 handoff).
 
 ## How to review
 
