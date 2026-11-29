@@ -197,7 +197,7 @@ Evidence: `app/tests/db/game-rpcs.test.ts` ("game-room messaging"), the default-
 
 ## Status update — Stage 14a, 2026-11-28 (staging deployment)
 
-Evidence: [`phase-handoffs/stage-14a.md`](phase-handoffs/stage-14a.md); setup and inventory in [`deployment-runbook.md`](deployment-runbook.md). Staging: `https://bronco-pickup-staging.vercel.app` on hosted Supabase `bronco-pickup-staging` with all 13 migrations.
+Evidence: [`phase-handoffs/stage-14a.md`](phase-handoffs/stage-14a.md); setup and inventory in [`deployment-runbook.md`](deployment-runbook.md). Staging: `https://bronco-pickup-staging.vercel.app` on hosted Supabase `bronco-pickup-staging` with all 13 migrations (14 after Stage 12, see below).
 
 - FR-01: registration, confirmation, sign-in and password reset work on staging with a real `@cpp.edu` inbox; ineligible domains (including `@student.cpp.edu`) are refused by the hosted Auth hook. A10 email delivery: SPF, DKIM and DMARC pass, but cpp.edu put the confirmation email in quarantine and the reset email in Junk. Inbox placement and the second inbox's folder are pending.
 - FR-03, FR-06–FR-11 (hosted smoke): one two-account run on staging (create, discover, nonparticipant blocked from the room, join, messages both ways, My Games, leave, room access revoked) passed, reported by the owner.
@@ -214,4 +214,4 @@ Evidence: `app/tests/db/moderation.test.ts` and `app/e2e/moderation.spec.ts`. Re
 - NFR-07: a repeated resolution returns `unchanged`; the opposite resolution returns `VERSION_CONFLICT`; removal locks the game row. Two administrators resolving at the same moment isn't tested.
 - NFR-05: the report and review dialogs use the shared native dialog and labelled fields; axe, responsive and keyboard checks of these screens are pending (Stage 13).
 - NFR-10: `npm run check` clean with 431 unit tests; generated types match; 247/247 database tests; 151/151 browser tests (2026-11-28, local stack).
-- Staging: the migration isn't applied there yet; it's pushed when this stage merges.
+- Staging (after merge, 2026-11-28): migration applied; the three RPCs and the `reports` table refuse visitors; the owner, as a staging administrator, reported a message and removed it through `/admin/reports`.

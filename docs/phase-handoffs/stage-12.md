@@ -1,6 +1,6 @@
 # Stage 12 Handoff — Reporting and moderation
 
-Date: 2026-11-28 · Owner: `Gibson74` (validation, fixes and tests: `cristiangramada`, at the owner's request) · Phase prompt: `implementation-prompts/11-reporting-and-moderation.md` · Branch: `feat/stage-12-moderation` (from `main` at `9420a64`, `main` merged in at `9004027`) · Status: **complete locally, waiting for review**
+Date: 2026-11-28 · Owner: `Gibson74` (validation, fixes and tests: `cristiangramada`, at the owner's request) · Phase prompt: `implementation-prompts/11-reporting-and-moderation.md` · Branch: `feat/stage-12-moderation` (from `main` at `9420a64`, `main` merged in at `9004027`) · Status: **merged via PR #21**
 
 ## Completed work
 
@@ -19,7 +19,7 @@ FR-12: signed-in students report games and messages; administrators review repor
 
 - New: the migration; `src/application/moderation.ts`; `src/data/moderation-repository.ts`; `src/features/moderation/actions.ts`, `report-dialog.tsx`, `moderation-queue.tsx`; `app/tests/db/moderation.test.ts`; `app/e2e/moderation.spec.ts`.
 - Changed: `src/app/(app)/admin/reports/page.tsx`; `src/app/(app)/games/[id]/page.tsx`; `src/features/messages/message-room.tsx`; `src/data/database.types.ts` (regenerated); `app/e2e/auth.spec.ts` (admin page heading check); `app/e2e/support/local-stack.ts` (test cleanup deletes run-owned reports first); `app/supabase/README.md`; `docs/data-and-api-contracts.md`; `docs/requirements-traceability.md`; `docs/progress-checklist.md`; `docs/roadmap.md`.
-- Migrations: applied to the local stack (`npm run db:reset`) and by CI. **Not yet applied to staging**: push it with `npx supabase db push --remote` when this merges (see `docs/deployment-runbook.md`).
+- Migrations: applied to the local stack (`npm run db:reset`) and by CI; applied to staging `bronco-pickup-staging` on 2026-11-28 after the merge (`npx supabase db push --remote`; 14/14 migrations match).
 
 ## Decisions and deviations
 
@@ -43,6 +43,9 @@ Run 2026-11-28 on Windows 11, Node v24.18.0, Docker Desktop 29.9.3 with the loca
 | `npm run test:db` | 247/247 passed (17 files) |
 | `npx playwright test` | 151/151 passed |
 | `npx playwright test e2e/moderation.spec.ts --repeat-each=3` | 6/6 passed |
+| CI on PR #21 (commit `7472bf7`) | `app` and `integration` passed: types match, all database test files, 151/151 browser tests |
+
+On staging after the merge (2026-11-28): the Vercel deploy of `da64b16` completed; `/api/health/ready` reported `ready`; a visitor calling `submit_report`, `list_reports` or `resolve_report`, or reading `reports`, is refused (permission denied). Reported by the owner (`cristiangramada`): after being made a staging administrator, they reported a teammate's message in a game room, saw it on `/admin/reports`, reviewed it and removed it.
 
 New tests:
 
@@ -54,7 +57,7 @@ New tests:
 - Reporting a whole game from the details page in the browser (the database side is tested); the dismiss button in the browser.
 - Two administrators resolving the same report at the same moment (the row lock and the conflict response are in the code; only the sequential conflict is tested).
 - Axe, responsive and keyboard checks of the report dialog and the admin queue (Stage 13, NFR-01/NFR-05); messaging and moderation coverage figures (NFR-10).
-- Anything on staging: the migration isn't pushed there yet.
+- On staging, only the message report → review → remove flow was tried (below); game reports and dismiss weren't.
 
 ## Open issues
 
@@ -68,5 +71,5 @@ From `app/` with Docker running: `npm run db:reset`, `npm run db:seed`, `npm run
 
 ## Next
 
-- After merge: push the migration to staging, check the Vercel deploy wasn't blocked, and make an administrator on staging (`select app_private.set_administrator('<address>@cpp.edu', true);` in the staging SQL editor). Steps: `docs/deployment-runbook.md`.
-- Stage 13 (final acceptance) can start once that's done.
+- Done after merge: the migration is on staging, the deploy wasn't blocked, and staging has an administrator. More administrators: `select app_private.set_administrator('<address>@cpp.edu', true);` in the staging SQL editor.
+- Stage 13 (final acceptance) can start.

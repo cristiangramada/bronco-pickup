@@ -25,7 +25,8 @@ Plan terms were checked on 2026-11-28 (re-check before relying on them):
 | Sending domain | `broncopickup.me` (Namecheap, Student Pack, registered 2026-11-28; verified in Resend `us-east-1` the same day). Staging only sends email from it; the website address `broncopickup.me` is kept for production (Stage 14b, owner decision 2026-11-28). Its `@` A records and `www` CNAME still point at GitHub Pages (Namecheap's default) |
 | Vercel environment variables (Production only) | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` |
 | Not on Vercel, on purpose | `SUPABASE_SECRET_KEY` (only test/setup scripts use it), `LOCAL_SEED_PASSWORD` (local only), the Resend API key (only in Supabase SMTP settings) |
-| Migrations applied | the 13 files in `app/supabase/migrations/` up to `20261127120000_game_room_messages.sql` — update when new ones are pushed |
+| Migrations applied | all 14 files in `app/supabase/migrations/`, up to `20261128120000_reporting_moderation.sql` (pushed 2026-11-28 after PR #21). Update when new ones are pushed |
+| Administrators | one staging administrator (the owner's `@cpp.edu` account), set 2026-11-28 with `app_private.set_administrator` in the SQL editor |
 
 ## Order
 
