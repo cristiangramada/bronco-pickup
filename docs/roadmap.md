@@ -1,6 +1,6 @@
 # Bronco Pickup — roadmap
 
-Last updated: 2026-11-24 (owners of Stages 11–13 reassigned by the team). Every stage updates this file when it starts (status → in progress, branch) and when its PR merges (status → done, PR number).
+Last updated: 2026-11-28 (Stage 14a staging deployed, in review). Every stage updates this file when it starts (status → in progress, branch) and when its PR merges (status → done, PR number).
 
 Final-project deadline: **TBD** (add it here when known).
 
@@ -31,7 +31,7 @@ CRISTIAN, early: Stage 14a  Staging deploy (alongside Jennifer; Stage 13 needs a
 |---|---|---|---|---|---|
 | 10 | Remove atmosphere (FR-04 filter, FR-05 create field) | Jennifer (`jen-exe`) | done (PR #17) | — | Team decision 2026-11-08, decision-log A13. New migration, form/filter/details/card removal, seed, tests and docs. Handoff: `docs/phase-handoffs/stage-10.md`. |
 | 11 | Game-room messaging (FR-10) | Jennifer (`jen-exe`) | done (PR #19) | 10 | `implementation-prompts/10-game-room-messaging.md`. Handoff: `docs/phase-handoffs/stage-11.md`. |
-| 14a | Staging deployment | Cristian (`cristiangramada`) | not started | hosted accounts | `implementation-prompts/13-deployment-and-handoff.md`, deployment parts. Hosted Supabase + Vercel; hosted email per decision A10. Runs alongside Stage 11. |
+| 14a | Staging deployment | Cristian (`cristiangramada`) | in review (branch `docs/stage-14a-staging`) | hosted accounts | `implementation-prompts/13-deployment-and-handoff.md`, deployment parts. Staging: `https://bronco-pickup-staging.vercel.app` (hosted Supabase `bronco-pickup-staging`, Vercel Hobby, Resend from `broncopickup.me`). Handoff: `docs/phase-handoffs/stage-14a.md`; runbook: `docs/deployment-runbook.md`. Open: cpp.edu files the emails as spam. |
 | 12 | Reporting and moderation (FR-12), including message reports | Garrison (`Gibson74`) | not started | 11 | `implementation-prompts/11-reporting-and-moderation.md` |
 | 13 | Final acceptance (what Stage 9 left pending) | Garrison (`Gibson74`), with the whole team as study participants | not started | 12, 14a | `implementation-prompts/12-quality-and-acceptance.md`: <ul><li>NFR-02 load test (25 simulated users, scripted);</li><li>NFR-04 usability study with the 3 team members (decision-log A14; no outside participants);</li><li>NFR-09 real Chrome/Edge/Firefox/Safari and phones;</li><li>NFR-10 messaging coverage;</li><li>the message steps of NFR-01/05/06/08.</li></ul> |
 | 14b | Production deployment and final handoff | Cristian (`cristiangramada`) | not started | 13 | `implementation-prompts/13-deployment-and-handoff.md`: NFR-03 uptime, NFR-11 cost, final handoff. |
@@ -51,7 +51,8 @@ CRISTIAN, early: Stage 14a  Staging deploy (alongside Jennifer; Stage 13 needs a
 ## Decisions needed
 
 - **Deadline:** the final-project due date, so the order above can get dates.
-- **Hosted accounts for Stage 14:** Cristian creates and holds the Supabase, Vercel and email-domain accounts. Hosted secrets are never committed; they live in each service's dashboard.
+- **Hosted accounts for Stage 14:** Cristian creates and holds the Supabase, Vercel and email-domain accounts. Hosted secrets are never committed; they live in each service's dashboard. Staging accounts exist since 2026-11-28 (inventory in `docs/deployment-runbook.md`).
+- **After Stage 12 merges:** push its migration to staging (`npx supabase db push --remote`) and check the Vercel deploy wasn't blocked (Hobby plan: only Cristian's commits deploy automatically).
 
 ## Done (Assignment 2 initial release)
 
