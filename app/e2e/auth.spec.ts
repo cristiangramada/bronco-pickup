@@ -276,7 +276,7 @@ test.describe("roles", () => {
     await sql("select app_private.set_administrator($1, true)", [adminUser.email]);
     await signOut(page);
     await signInViaForm(page, adminUser.email, adminUser.password, "/admin/reports");
-    await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Reports", exact: true })).toBeVisible();
     await expect(page.locator(SIDEBAR).getByText("Signed in · Administrator")).toBeVisible();
   });
 

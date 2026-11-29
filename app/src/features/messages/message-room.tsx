@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, Notice } from "@/components/ui/feedback";
 import { formatCampusDate, formatCampusTime } from "@/lib/campus-time";
 import { loadLatestMessagesAction, loadOlderMessagesAction, sendGameMessageAction } from "./actions";
+import { ReportDialog } from "@/features/moderation/report-dialog";
 
 const POLL_MS = 4_000;
 
@@ -14,6 +15,15 @@ function mergeMessages(current: GameMessage[], incoming: GameMessage[]): GameMes
   const byId = new Map(current.map((message) => [message.id, message]));
   for (const message of incoming) byId.set(message.id, message);
   return [...byId.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+}
+
+function syncLatestMessages(current: GameMessage[], incoming: GameMessage[], hasOlder: boolean): GameMessage[] {
+  if (incoming.length === 0 && !hasOlder) return [];
+  if (incoming.length === 0) return current;
+  const firstIncoming = incoming[0].createdAt;
+  const visibleIds = new Set(incoming.map((message) => message.id));
+  const retained = current.filter((message) => message.createdAt < firstIncoming || visibleIds.has(message.id));
+  return mergeMessages(retained, incoming);
 }
 
 function formatMessageTime(iso: string): string {
@@ -33,7 +43,7 @@ export function MessageRoom({ gameId, initialMessages, initialNextCursor, canPos
     const refresh = async () => {
       const result = await loadLatestMessagesAction(gameId);
       if (!active || !result.ok) return;
-      setMessages((current) => mergeMessages(current, result.page.items));
+      setMessages((current) => syncLatestMessages(current, result.page.items, result.page.nextCursor !== null));
       setNextCursor((current) => current ?? result.page.nextCursor);
     };
     const timer = window.setInterval(refresh, POLL_MS);
@@ -106,6 +116,7 @@ export function MessageRoom({ gameId, initialMessages, initialNextCursor, canPos
                   <time className="text-xs text-muted" dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
                 </div>
                 <p className="mt-1 whitespace-pre-wrap break-words">{message.body}</p>
+                <div className="mt-1 flex justify-end"><ReportDialog targetType="message" targetId={message.id} targetLabel="this message" /></div>
               </div>
             </li>
           ))}

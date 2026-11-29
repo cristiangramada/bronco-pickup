@@ -17,6 +17,7 @@ import { locationLabel, skillLevelLabel, sportLabel } from "@/domain/vocabulary"
 import { BackToGames } from "@/features/discovery/last-search";
 import { MEETING_POINT_NOTICE } from "@/features/games/copy";
 import { ParticipationControl, type ParticipationState } from "@/features/participation/participation-control";
+import { ReportDialog } from "@/features/moderation/report-dialog";
 import { GameLoadError, GameNotFound } from "@/features/games/game-unavailable";
 import { formatCampusDate, formatCampusTime } from "@/lib/campus-time";
 import { getViewer } from "@/server/session";
@@ -179,6 +180,7 @@ async function GameDetails({ params, searchParams }: Pick<PageProps<"/games/[id]
                 <Icon name="message" /> Open game room
               </ButtonLink>
             ) : null}
+            {viewer.status === "student" && game.status !== "past" ? <div className="mt-2 flex justify-end"><ReportDialog targetType="game" targetId={game.id} targetLabel="this game" /></div> : null}
             <p className="mt-4 text-xs leading-relaxed text-muted">{PARTICIPATION_NOTE[participation]}</p>
           </section>
 

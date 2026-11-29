@@ -204,3 +204,14 @@ Evidence: [`phase-handoffs/stage-14a.md`](phase-handoffs/stage-14a.md); setup an
 - NFR-06: on staging, a visitor reading `public.messages` through the Data API is refused; no secret key appears in the browser scripts checked.
 - NFR-03, NFR-11: still pending (Stage 14b): no uptime checks run, billing dashboards not reviewed. Staging uses free plans only.
 - NFR-02, NFR-04, NFR-09: still pending (Stage 13), now possible against the staging URL.
+
+## Status update — Stage 12, 2026-11-28
+
+Evidence: `app/tests/db/moderation.test.ts` and `app/e2e/moderation.spec.ts`. Recorded in [`phase-handoffs/stage-12.md`](phase-handoffs/stage-12.md).
+
+- FR-12: implemented and verified locally. Signed-in students report active games and messages they can read through `submit_report` (one report per student and target); administrators review `/admin/reports` and dismiss or remove through `list_reports` and `resolve_report`. A removed message disappears from an open room on the next poll; a removed game leaves details and discovery.
+- NFR-06: the administrator role is read from the protected profile row; students and visitors can't list or resolve reports; reports stay default-deny to every API role; a student can't report a message they can't read.
+- NFR-07: a repeated resolution returns `unchanged`; the opposite resolution returns `VERSION_CONFLICT`; removal locks the game row. Two administrators resolving at the same moment isn't tested.
+- NFR-05: the report and review dialogs use the shared native dialog and labelled fields; axe, responsive and keyboard checks of these screens are pending (Stage 13).
+- NFR-10: `npm run check` clean with 431 unit tests; generated types match; 247/247 database tests; 151/151 browser tests (2026-11-28, local stack).
+- Staging: the migration isn't applied there yet; it's pushed when this stage merges.

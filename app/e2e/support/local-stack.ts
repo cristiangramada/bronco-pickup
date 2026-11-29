@@ -121,6 +121,16 @@ async function deleteAvatarObjects(pattern: string): Promise<void> {
 export async function deleteRunData(run: string): Promise<void> {
   const pattern = `bp-e2e-${run}-%`;
   await deleteAvatarObjects(pattern);
+  // Reports first: they reference users, games and messages with "on delete restrict".
+  await sql(
+    `with u as (select id from auth.users where email like $1),
+          g as (select id from public.games where organizer_id in (select id from u)),
+          m as (select id from public.messages where author_id in (select id from u) or game_id in (select id from g))
+     delete from public.reports
+      where reporter_id in (select id from u) or resolved_by in (select id from u)
+         or game_id in (select id from g) or message_id in (select id from m)`,
+    [pattern],
+  );
   await sql(
     `with u as (select id from auth.users where email like $1),
           g as (select id from public.games where organizer_id in (select id from u))

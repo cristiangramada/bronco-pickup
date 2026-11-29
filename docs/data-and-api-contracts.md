@@ -246,3 +246,13 @@ Records how My Games was implemented against the contracts above (FR-11, D03, D0
 
 - Games no longer store or expose `atmosphere` (decision-log A13). The create/update payload, game DTOs, discovery cards, My Games cards, details page and URL filters omit it.
 - Migration `app/supabase/migrations/20261123100000_remove_atmosphere.sql` drops the column and rewrites the functions that used it. `list_games` now takes 10 arguments (no `p_atmosphere`); grants are unchanged (`anon`, `authenticated`). `database.types.ts` was regenerated.
+
+
+# Amendment — Stage 12 implementation, 2026-11-28
+
+Records the reporting and moderation implementation for FR-12 and NFR-05/NFR-06/NFR-07/NFR-10.
+
+- **RPCs:** `submit_report(target_type,target_id,reason)` derives the reporter from `auth.uid()`, validates active games or currently readable nonremoved messages, and returns only an acknowledgement id. `list_reports(status,limit)` and `resolve_report(report_id,action)` are administrator-only.
+- **Privacy and lifecycle:** reports and retained target evidence remain default-deny to API roles. Resolution records status, actor and time. Remove locks the game row, soft-removes the game or message, and repeated identical resolution is unchanged; conflicting resolution returns `VERSION_CONFLICT`.
+- **Routes/UI:** students report from active game details and participant message history. `/admin/reports` loads the protected pending queue and requires confirmation before dismissal or removal.
+- **Visibility:** removed games are already excluded by discovery/My Games/details and lose room access; removed messages are excluded by the message RPC and are reportable only while visible.
