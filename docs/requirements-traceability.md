@@ -194,3 +194,12 @@ Evidence: `app/tests/db/game-rpcs.test.ts` ("game-room messaging"), the default-
 - NFR-07: retries reuse one request id per message, so a repeated send returns the saved message instead of a duplicate.
 - Pending for Stage 13: a removed-message test, an HTML-looking-text test, the three-account workflow with the message step (NFR-08), axe/responsive checks of the room (NFR-01/NFR-05) and messaging coverage (NFR-10).
 - Validation (2026-11-28, local stack and CI): `npm run check` clean with 431 unit tests; generated types match; 240/240 database tests; 149/149 browser tests.
+
+
+## Status update — Stage 12, 2026-11-28
+
+- FR-12: implemented in progress. Authenticated eligible students can submit immutable game/message reports through `submit_report`; administrators can review `/admin/reports` and dismiss or remove through trusted RPCs.
+- NFR-06: administrator role is read from the protected profile row; reports, evidence and resolution RPCs are not directly writable/readable by ordinary API roles.
+- NFR-05: report dialog and moderation confirmation use labelled controls and the existing native dialog focus handling. Full accessibility/browser verification remains pending.
+- NFR-07: moderation removal serializes on the game lock and is designed to agree with participation/message authorization. Local database concurrency verification is pending because Docker is unavailable in this environment.
+- NFR-10: lint and typecheck pass; unit, database and browser checks remain pending.

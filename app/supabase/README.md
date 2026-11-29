@@ -36,8 +36,7 @@ Local services: API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, M
   membership rows; call `create_game`, `update_game`, `join_game`, `leave_game`, `ensure_profile`
   and `list_my_games` (Stage 8: their own upcoming hosted and joined games; it takes no user id).
   No direct inserts/updates/deletes on games or participations.
-- **Messages and reports**: tables exist with constraints; no grants or policies yet (default deny)
-  until the messaging and moderation phases add tested policy paths.
+- **Messages and reports**: tables remain default-deny; Stage 11 message RPCs and Stage 12 reporting/moderation RPCs are the only ordinary API paths.
 - **Locking protocol**: every membership/capacity operation locks the game row first
   (`select … for update`). Triggers repeat the capacity, lifecycle and organizer checks for any
   writer, including the database owner.

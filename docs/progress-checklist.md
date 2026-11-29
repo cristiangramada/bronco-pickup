@@ -24,7 +24,7 @@ In order: Jennifer (Stages 10–11), then Garrison (Stages 12–13), then Cristi
 - [x] Stage 10 — Remove atmosphere (2026-11-24; FR-04 filter and FR-05 create field; decision-log A13; Jennifer (`jen-exe`); merged to `main` via PR #17)
 - [x] Stage 11 — Game-room messaging (2026-11-28; FR-10; phase prompt 10; 4-second polling, default-deny messages table; Jennifer (`jen-exe`); merged to `main` via PR #19)
 - [ ] Stage 14a — Staging deployment (phase prompt 13, deployment parts; hosted email: Resend + student-pack domain, decision-log A10), alongside 10–11 — Cristian (`cristiangramada`)
-- [ ] Stage 12 — Reporting & moderation, including message reports (FR-12; phase prompt 11) — Garrison (`Gibson74`)
+- [~] Stage 12 — Reporting & moderation, including message reports (FR-12; phase prompt 11) — Garrison (`Gibson74`); branch `feat/stage-12-moderation`
 - [ ] Stage 13 — Final acceptance (phase prompt 12, the parts Stage 9 left pending): NFR-02 load (25 simulated users), NFR-04 usability (3 team members, decision-log A14), NFR-09 browsers, NFR-10 messaging coverage; message steps of NFR-01/05/06/08 (implemented scope measured in Stage 9: `acceptance-report.md`) — Garrison (`Gibson74`), whole team as usability participants
 - [ ] Stage 14b — Production deployment & final handoff (NFR-03 uptime, NFR-11 cost) — Cristian (`cristiangramada`)
 - [ ] Polish, then a final full re-run of the checks — Cristian (`cristiangramada`)
