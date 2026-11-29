@@ -1,6 +1,6 @@
 # Bronco Pickup — implemented versus pending (Assignment 2 initial release)
 
-As of 2026-11-28 (Stage 11 merged). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app; **nothing is deployed** and nothing has been submitted to Canvas.
+As of 2026-11-28 (Stage 11 merged; Stage 14a staging deployed). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app, unless it says staging. A **staging** copy runs at `https://bronco-pickup-staging.vercel.app` (Stage 14a: one hosted two-account workflow passed; see [`phase-handoffs/stage-14a.md`](phase-handoffs/stage-14a.md)); production isn't deployed and nothing has been submitted to Canvas.
 
 Key: ✅ implemented and verified locally · 🟡 partly verified (what's missing is named) · ⏳ pending (final project)
 
@@ -35,10 +35,10 @@ Key: ✅ implemented and verified locally · 🟡 partly verified (what's missin
 | 🟡 | NFR-08 Reliability (20 runs, 3 accounts) | The prior workflow has 20 passing runs; Stage 11 adds persisted/retry-safe messaging. The fixed three-account end-to-end acceptance run remains pending. |
 | ⏳ | NFR-09 Browser compatibility | **Pending**: only Playwright's Chromium 158 was used. Real Chrome, Edge, Firefox and Safari have not been tested. |
 | 🟡 | NFR-10 Maintainability and testability | Lint, typecheck and build clean; 431 unit, 240 database and 149 browser tests pass (Stage 11, 2026-11-28). Messaging has database and browser tests but no coverage figure yet (Stage 13). |
-| ⏳ | NFR-11 Cost ($0 hosted, free plans) | **Pending**: no hosted services are in use yet (local only, $0). No paid AI service is used at runtime. Hosted billing is checked at deployment. |
+| ⏳ | NFR-11 Cost ($0 hosted, free plans) | **Pending**: staging runs on free plans only (Supabase Free, Vercel Hobby, Resend Free, Student Pack domain free for the first year), but the billing dashboards haven't been reviewed yet (Stage 14b). No paid AI service is used at runtime. |
 
 ## Also not in this release
 
-- Deployment (Vercel + hosted Supabase) and real email delivery (decision-log A10): final project.
+- Production deployment: Stage 14b. Staging is deployed (Stage 14a). Real email delivery (decision-log A10) works on staging, but cpp.edu currently files the emails as spam; open in the Stage 14a handoff.
 - Game cancellation by the organizer (decision-log A05), and notifications when a game you joined is edited.
 - Everything the requirements' scope boundary excludes (friends, feeds, reservations, calendar sync, push notifications, direct messages, rankings, native apps).
