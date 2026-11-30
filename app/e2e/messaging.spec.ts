@@ -122,4 +122,15 @@ test.describe("game-room messaging (FR-10)", () => {
     await expect(page.locator("ol").getByText("Retry this safely", { exact: true })).toHaveCount(1);
     await expect.poll(async () => (await sql<{ n: string }>("select count(*) as n from public.messages where game_id = $1 and body = $2", [gameId, "Retry this safely"]))[0].n).toBe("1");
   });
+
+  test("renders HTML-looking message text as text", async ({ page }) => {
+    const organizer = await createConfirmedUser("message-escaping");
+    const gameId = await createGame(organizer);
+    const body = '<img src=x onerror="alert(1)">';
+    await signIn(page, organizer, `/games/${gameId}/room`);
+    await page.getByLabel("Message players").fill(body);
+    await page.getByRole("button", { name: "Send message", exact: true }).click();
+    await expect(page.getByText(body, { exact: true })).toBeVisible();
+    await expect(page.locator("img[onerror]")).toHaveCount(0);
+  });
 });

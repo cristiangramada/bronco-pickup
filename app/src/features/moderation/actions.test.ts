@@ -42,8 +42,8 @@ describe("moderation actions", () => {
 
   it("maps validation and unavailable errors", async () => {
     expect(await submitReportAction("message", "m1", "")).toMatchObject({ ok: false, code: "VALIDATION" });
-    submitReport.mockRejectedValueOnce(new AppError("CONFLICT", "Already reported."));
-    expect(await submitReportAction("message", "m1", "spam")).toMatchObject({ ok: false, code: "CONFLICT" });
+    submitReport.mockRejectedValueOnce(new AppError("VERSION_CONFLICT", "Already reported."));
+    expect(await submitReportAction("message", "m1", "spam")).toMatchObject({ ok: false, code: "VERSION_CONFLICT" });
     viewer.mockResolvedValueOnce(admin);
     resolveReport.mockRejectedValueOnce(new Error("offline"));
     expect(await resolveReportAction("r1", "remove")).toMatchObject({ ok: false, code: "UNAVAILABLE" });
