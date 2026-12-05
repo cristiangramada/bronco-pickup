@@ -6,8 +6,9 @@ import { createConfirmedUser, runId, sql, stack, studentClient } from "./support
  * Stage 9 security review (NFR-06; phase 12 step 7, initial-release scope) at the HTTP level of the
  * production build. The database-level bypass matrix (RLS, RPC grants, forged JWTs, direct table
  * writes, storage) is in tests/db/; these tests cover what only the running app can show:
- *  - cache isolation: personalized responses are never shared-cacheable, and nothing one student
- *    sees is served to another student or a visitor;
+ *  - cache isolation: personalized responses (including the game room and the administrator page,
+ *    added in Stage 13) are never shared-cacheable, and nothing one student sees is served to
+ *    another student or a visitor;
  *  - auth expiry: a session that ends while pages are open can't write anything;
  *  - secret handling: no script the browser loads contains the secret key or its name.
  */
@@ -60,10 +61,14 @@ test.describe("cache isolation", () => {
     const other = await createConfirmedUser("sec-other", "Other Student");
     const title = `${T} Private schedule`;
     const gameId = await createGame(host, title);
+    // Stage 13: the game room and the administrator page are personalized too.
+    const secretMessage = `${T} room-only message`;
+    const sent = await (await studentClient(host)).rpc("send_message", { p_game_id: gameId, p_body: secretMessage, p_request_id: randomUUID() });
+    if (sent.error) throw new Error(`send_message: ${sent.error.message}`);
 
     const hostPage = await newSession(browser, host, "/my-games");
     await expect(hostPage.getByRole("main").getByRole("article").filter({ hasText: title })).toHaveCount(1);
-    const personalized = ["/games", `/games/${gameId}`, `/games/${gameId}/edit`, "/games/new", "/my-games", "/my-games?view=hosting", "/profile"];
+    const personalized = ["/games", `/games/${gameId}`, `/games/${gameId}/edit`, "/games/new", "/my-games", "/my-games?view=hosting", "/profile", `/games/${gameId}/room`, "/admin/reports"];
     for (const path of personalized) {
       for (const rsc of [false, true]) {
         // A bare RSC request is first sent to ?_rsc (Next's cache-busting redirect); follow it.
@@ -84,6 +89,9 @@ test.describe("cache isolation", () => {
     expect(mine).not.toContain(host.displayName);
     const edit = await (await otherPage.request.get(`/games/${gameId}/edit`)).text();
     expect(edit).not.toContain('name="version"');
+    const otherRoom = await (await otherPage.request.get(`/games/${gameId}/room`)).text();
+    expect(otherRoom).toContain("Participants only");
+    expect(otherRoom).not.toContain(secretMessage);
     const visitor = await (await browser.newContext()).newPage();
     const details = await (await visitor.request.get(`/games/${gameId}`)).text();
     expect(details).toContain(title); // public game facts
@@ -91,6 +99,9 @@ test.describe("cache isolation", () => {
     const visitorMine = await visitor.request.get("/my-games", { maxRedirects: 0 });
     expect(visitorMine.status()).toBe(307);
     expect(await visitorMine.text()).not.toContain(title);
+    const visitorRoom = await visitor.request.get(`/games/${gameId}/room`, { maxRedirects: 0 });
+    expect(visitorRoom.status()).toBe(307);
+    expect(await visitorRoom.text()).not.toContain(secretMessage);
 
     for (const p of [hostPage, otherPage, visitor]) await p.context().close();
   });

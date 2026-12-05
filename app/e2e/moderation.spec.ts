@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { axeSerious, layoutProblems } from "./support/layout";
 import { createConfirmedUser, sql, studentClient } from "./support/local-stack";
 
 type User = Awaited<ReturnType<typeof createConfirmedUser>>;
@@ -78,5 +79,79 @@ test.describe("reporting and moderation (FR-12)", () => {
     const page = await newSession(browser, student, "/admin/reports");
     await expect(page.getByRole("heading", { name: "You don't have access to this page" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Review" })).toHaveCount(0);
+  });
+
+  test("a student can report a game and an administrator can dismiss it", async ({ browser }) => {
+    const organizer = await createConfirmedUser("mod-game-host", "Game Host");
+    const player = await createConfirmedUser("mod-game-player", "Game Player");
+    const admin = await createConfirmedUser("mod-game-admin", "Game Admin");
+    await sql("select app_private.set_administrator($1, true)", [admin.email]);
+    const gameId = await gameWithMessage(organizer, player, `Game report evidence ${randomUUID().slice(0, 8)}`);
+    const reason = `Game report ${randomUUID().slice(0, 8)}`;
+
+    const playerPage = await newSession(browser, player, `/games/${gameId}`);
+    await playerPage.getByRole("button", { name: "Report" }).first().click();
+    const reportDialog = playerPage.getByRole("dialog", { name: "Report this game" });
+    await reportDialog.getByLabel(/^Reason/).fill(reason);
+    await reportDialog.getByRole("button", { name: "Submit report" }).click();
+    await expect(reportDialog.getByText("Report submitted")).toBeVisible();
+    await reportDialog.getByRole("button", { name: "Done" }).click();
+
+    const adminPage = await newSession(browser, admin, "/admin/reports");
+    const row = adminPage.getByRole("listitem").filter({ hasText: reason });
+    await row.getByRole("button", { name: "Review" }).click();
+    const reviewDialog = adminPage.getByRole("dialog", { name: "Review report" });
+    await reviewDialog.getByRole("button", { name: "Dismiss report" }).click();
+    await expect(adminPage.getByText(reason)).toHaveCount(0);
+    await expect(playerPage.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(playerPage.getByText("Game report")).toHaveCount(0);
+  });
+
+  test("message report and review screens pass layout and axe checks at every acceptance width", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const organizer = await createConfirmedUser("mod-a11y-host", "A11y Host");
+    const player = await createConfirmedUser("mod-a11y-player", "A11y Player");
+    const admin = await createConfirmedUser("mod-a11y-admin", "A11y Admin");
+    await sql("select app_private.set_administrator($1, true)", [admin.email]);
+    const body = `A11y report message ${randomUUID().slice(0, 8)}`;
+    const reason = `A11y report ${randomUUID().slice(0, 8)}`;
+    const gameId = await gameWithMessage(organizer, player, body);
+    const widths = [375, 768, 1024, 1440];
+
+    const playerPage = await newSession(browser, player, `/games/${gameId}/room`);
+    for (const width of widths) {
+      await playerPage.setViewportSize({ width, height: width < 500 ? 812 : width === 768 ? 1024 : width === 1024 ? 768 : 900 });
+      await playerPage.goto(`/games/${gameId}/room`);
+      await expect(playerPage.getByText(body)).toBeVisible();
+      expect(await layoutProblems(playerPage), `room at ${width}px`).toEqual([]);
+      expect(await axeSerious(playerPage), `room at ${width}px`).toEqual([]);
+      await playerPage.getByRole("listitem").filter({ hasText: body }).getByRole("button", { name: "Report" }).click();
+      const dialog = playerPage.getByRole("dialog", { name: "Report this message" });
+      expect(await layoutProblems(playerPage), `report dialog at ${width}px`).toEqual([]);
+      expect(await axeSerious(playerPage), `report dialog at ${width}px`).toEqual([]);
+      await playerPage.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+    await playerPage.getByRole("listitem").filter({ hasText: body }).getByRole("button", { name: "Report" }).click();
+    const submitDialog = playerPage.getByRole("dialog", { name: "Report this message" });
+    await submitDialog.getByLabel(/^Reason/).fill(reason);
+    await submitDialog.getByRole("button", { name: "Submit report" }).click();
+    await expect(submitDialog.getByText("Report submitted")).toBeVisible();
+    await submitDialog.getByRole("button", { name: "Done" }).click();
+
+    const adminPage = await newSession(browser, admin, "/admin/reports");
+    for (const width of widths) {
+      await adminPage.setViewportSize({ width, height: width < 500 ? 812 : width === 768 ? 1024 : width === 1024 ? 768 : 900 });
+      await adminPage.goto("/admin/reports");
+      await expect(adminPage.getByText(reason)).toBeVisible();
+      expect(await layoutProblems(adminPage), `admin queue at ${width}px`).toEqual([]);
+      expect(await axeSerious(adminPage), `admin queue at ${width}px`).toEqual([]);
+      await adminPage.getByRole("listitem").filter({ hasText: reason }).getByRole("button", { name: "Review" }).click();
+      const reviewDialog = adminPage.getByRole("dialog", { name: "Review report" });
+      expect(await layoutProblems(adminPage), `review dialog at ${width}px`).toEqual([]);
+      expect(await axeSerious(adminPage), `review dialog at ${width}px`).toEqual([]);
+      await adminPage.keyboard.press("Escape");
+      await expect(reviewDialog).toBeHidden();
+    }
   });
 });

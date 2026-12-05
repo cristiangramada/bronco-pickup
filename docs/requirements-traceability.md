@@ -215,3 +215,19 @@ Evidence: `app/tests/db/moderation.test.ts` and `app/e2e/moderation.spec.ts`. Re
 - NFR-05: the report and review dialogs use the shared native dialog and labelled fields; axe, responsive and keyboard checks of these screens are pending (Stage 13).
 - NFR-10: `npm run check` clean with 431 unit tests; generated types match; 247/247 database tests; 151/151 browser tests (2026-11-28, local stack).
 - Staging (after merge, 2026-11-28): migration applied; the three RPCs and the `reports` table refuse visitors; the owner, as a staging administrator, reported a message and removed it through `/admin/reports`.
+
+## Status update — Stage 13, 2026-12-05 (final acceptance, local part)
+
+Evidence: [`phase-handoffs/stage-13.md`](phase-handoffs/stage-13.md) and the Stage 13 part of [`acceptance-report.md`](acceptance-report.md). Local stack, except NFR-02, which ran against staging.
+
+- FR-10, FR-12: re-verified in the three-account workflow (`app/e2e/acceptance.spec.ts`): messages both ways with polling, report → administrator removal, removed message leaves open rooms. HTML-looking message text stays text (database, browser and component tests). The Stage 11 pending items (removed-message, HTML-looking text, three-account run, room axe/responsive, coverage) are done.
+- NFR-01: the four-width workflow (`app/e2e/release.spec.ts`) now includes the game room; 15 screens per width, 0 layout problems; report dialog, admin queue and review dialog checked at four widths (`app/e2e/moderation.spec.ts`). Pass locally (Chromium, emulated viewports).
+- NFR-02: measured on staging, 25 simultaneous users × 8 rounds (`app/scripts/load-test/run.mjs`), 0 errors in 1,800 checked requests. With functions in `pdx1` next to the database, every request group is 100% within 2 s; initial page loads on throttled broadband: 29/30 within 3 s, 1 at 7.8 s at the 26-user start. **Fail** (one page load). The first run, with functions in `iad1`, failed both parts.
+- NFR-04: pending (no sessions; materials not written). Scope per decision-log A14.
+- NFR-05: 0 serious/critical axe findings on all workflow screens, room and moderation screens included; keyboard-only run sends a message and files a report. Pass for the automated and keyboard checks; manual screen-reader pass pending.
+- NFR-06: messaging/moderation bypass tests pass; cache isolation extended to the room and `/admin/reports`; no unsafe rendering; no secrets in browser code. Pass.
+- NFR-07: 20-way final-slot races and 58/58 cross-view checks re-run on the current code. Pass.
+- NFR-08: 20/20 consecutive three-account runs (`app/e2e/acceptance.spec.ts --repeat-each=20 --workers=1 --retries=0`) with game, participant and message rows checked at each step, account switches and the report → removal flow. Pass (local).
+- NFR-09: Real Chrome 158.0.8127.108 and Edge 158.0.4370.61 pass the workflow locally (18/18). Firefox, Safari (macOS and iPhone) and the hosted run pending.
+- NFR-10: lint, typecheck and build clean; all suites pass; messaging 86.7% unit / 96.7% combined statements, every critical module ≥ 80%. Pass.
+- NFR-03, NFR-11: Stage 14b.

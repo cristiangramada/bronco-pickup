@@ -1,15 +1,204 @@
-# Bronco Pickup — acceptance report (Assignment 2 initial release)
+# Bronco Pickup — acceptance report
+
+- **Final project (Stage 13, 2026-12-05):** this first part. Branch `feat/stage-13-acceptance` (Garrison's branch from `main` at `048f506`, finished by Cristian). Phase prompt: `implementation-prompts/12-quality-and-acceptance.md`, the parts Stage 9 left pending.
+- **Assignment 2 initial release (Stage 9, 2026-11-08):** the second part, [Stage 9 results](#stage-9-results-assignment-2-initial-release-2026-11-08), unchanged. Stage 13 re-ran its checks on the current code; the figures in that part are from 2026-11-08.
+
+Every Stage 13 result below was **measured** on 2026-12-04/05: on the local stack (production build, local Supabase in Docker), and for NFR-02 on the hosted staging app. Nothing was estimated, simulated or copied from another build. Criteria that need real browsers other than this laptop's, or people, are **Pending**, with what's left to do listed under [What's left](#whats-left-for-the-final-release).
+
+## Release recommendation (final project)
+
+- **Not ready for the final release yet.** Every criterion that can run locally passes, including the message and moderation steps that were pending after Stage 9. **NFR-02 fails on staging:** all request timings pass after moving the functions next to the database, but 1 of 30 initial page loads took 7.8 s when all 26 users started at once. The final release also still needs evidence for NFR-03 and NFR-11 (Stage 14b), NFR-04 (the three-person study, decision-log A14) and NFR-09 (Firefox, Safari on macOS and iPhone, and Chrome/Edge against the hosted app).
+- **Open:** the NFR-02 page-load outlier (see [NFR-02](#nfr-02-load-test-on-staging-25-simultaneous-users)). The CI failure on this branch was a test bug, fixed (see [Fixes](#fixes-made-in-stage-13)).
+
+## Environment (Stage 13)
+
+| | |
+|---|---|
+| Machine | Windows 11 Home 25H2 (10.0.26200), one developer laptop |
+| Runtime | Node.js 24.18.0, npm 11.19.0 |
+| App | Next.js 16.4.5 production build (`next build` + `next start`), React 19.3.0, TypeScript 5.9.3 |
+| Data | Local Supabase stack via Supabase CLI 3.0.0 in Docker 29.9.3 (PostgreSQL 17, Auth, Storage, Mailpit), all 14 migrations from a fresh `npm run db:reset` |
+| Browser automation | Playwright 1.65.0 with its bundled Chromium (build 1254); axe-core 4.14.0 via `@axe-core/playwright`. Real browsers for NFR-09: installed Google Chrome 158.0.8127.108 and Microsoft Edge 158.0.4370.61 (Playwright `chrome`/`msedge` channels, headless) |
+| Unit tests | Vitest 5.1.0 (jsdom), V8 coverage |
+| Data sets | Local: isolated throwaway accounts (`bp-e2e-*`, `bp-test-*`) and games created per test and removed by the global teardown. Staging (NFR-02 only): 26 `bp-loadtest-NN@cpp.edu` accounts and 10 "LOAD TEST" games, removed afterwards with `cleanup.sql`. |
+
+## Criteria (final project)
+
+| Criterion | Result | Evidence (Stage 13 unless noted) |
+|---|---|---|
+| FR-01–FR-09, FR-11 | **Pass** | Full suites re-run on the current code: 464 unit, 248 database, 155 browser tests |
+| FR-10 Messaging | **Pass** | `e2e/messaging.spec.ts` (incl. Garrison's new HTML-looking-text test), `tests/db/game-rpcs.test.ts` (incl. the new escaping test), the new room component test, and the message steps of `e2e/acceptance.spec.ts` and `e2e/release.spec.ts` |
+| FR-12 Reporting and moderation | **Pass** | `e2e/moderation.spec.ts` (Garrison's new game-report → dismiss test and four-width checks), `tests/db/moderation.test.ts`, the report → removal step of every NFR-08 run |
+| NFR-01 Responsive | **Pass (local, Chromium)** | `e2e/release.spec.ts`: create → discover → join → **message** → My Games → leave at 375/768/1024/1440, now 15 screens per width (4 game-room screens added), 0 layout problems; report dialog, admin queue and review dialog at all four widths (`e2e/moderation.spec.ts`) |
+| NFR-02 Performance | **Fail (1 of 30 page loads over 3 s); request timings pass** | Staging, 25 simultaneous users × 8 rounds, 1,800 checked requests, 0 errors. Run 2 (functions in `pdx1`): every group **100%** within 2 s (worst p95: game list 1.28 s). Page loads on throttled broadband: 29 of 30 within 3 s (0.23–1.2 s); the first Discover load at the 26-user start took 7.8 s. Run 1 (`iad1`) failed both parts. See [NFR-02](#nfr-02-load-test-on-staging-25-simultaneous-users). |
+| NFR-03 Availability | **Pending (Stage 14b)** | |
+| NFR-04 Usability (3 team members, A14) | **Pending** | No sessions run; nothing collected or invented. Script and recording sheet not written yet. |
+| NFR-05 Accessibility | **Pass for the automated and keyboard checks (local, Chromium)** | 0 serious/critical axe findings on all 60 workflow screen checks (15 × 4 widths) plus the room, report dialog, admin queue and review dialog at four widths; keyboard-only run now sends a message and files a report, with a visible focus indicator on every focused control. Manual screen-reader pass: not done. |
+| NFR-06 Security | **Pass** | Database bypass matrix incl. messaging and moderation (`tests/db/`), cache-isolation test extended to the game room and `/admin/reports`, auth-expiry and secret checks re-run (see [Security](#security-re-check-nfr-06-messaging-and-moderation)) |
+| NFR-07 Concurrency | **Pass** | `npm run test:db`: 20-way final-slot races and **58/58** cross-view agreement checks, re-run on the current code |
+| NFR-08 Reliability (20 runs, 3 accounts) | **Pass** | **20/20 consecutive runs** of the three-account workflow with messages, account switches and report → removal, committed rows checked at every step (details below) |
+| NFR-09 Browsers (Chrome, Edge, Firefox, Safari) | **Partial: Chrome and Edge pass locally; Firefox, Safari and the hosted run pending** | Real Chrome 158.0.8127.108 and Edge 158.0.4370.61 on Windows 11: the four-width workflow with messages, the keyboard-only runs and the three-account workflow, **18/18** (local production build). Firefox isn't installed on this laptop. Safari not tested yet (Cristian has a MacBook and an iPhone for it). |
+| NFR-10 Maintainability | **Pass** | Lint 0 warnings, typecheck clean, build OK, all suites pass; every critical module ≥ 80% statements, messaging **86.7% unit / 96.7% combined** (table below) |
+| NFR-11 Cost | **Pending (Stage 14b)** | No paid AI runtime dependency (`app/package.json`). Hosted billing not reviewed in this stage. |
+
+## Commands and results (Stage 13)
+
+All in `app/` with Docker Desktop running, after `npm run db:reset`.
+
+| Command | Result |
+|---|---|
+| `npm run check` | exit 0: ESLint 0 warnings, typecheck clean, **464/464 unit tests** (48 files), production build |
+| `npm run db:reset` + `npx supabase gen types typescript --local --schema public \| diff - src/data/database.types.ts` | all 14 migrations apply; no difference |
+| `npm run test:db -- --silent=false` | **248/248** (17 files); `[participation] cross-view agreement checks passed: 58` |
+| `npx playwright test` | **155/155** (1.4 min), on the final code |
+| `npx playwright test e2e/acceptance.spec.ts --repeat-each=20 --workers=1 --retries=0` | **20/20** passed, 8.9 min (00:10–00:19 Pacific, 2026-12-05), 24.6–26.5 s per run |
+| `E2E_REAL_BROWSERS=1 npx playwright test e2e/release.spec.ts e2e/acceptance.spec.ts --project=chrome --project=msedge` | **18/18** in Chrome 158.0.8127.108 and Edge 158.0.4370.61 (9 tests each), 1.3 min |
+| `npx vitest run --coverage` and `npx vitest run --config vitest.db.config.mts --coverage` (JSON reporters, merged per file) | table below |
+| Secret-key value, `SUPABASE_SECRET_KEY`, `sb_secret_…`, `LOCAL_SEED_PASSWORD` in `.next/static` | 0 / 0 / 0 / 0 files |
+| `dangerouslySetInnerHTML` / `.innerHTML` in `src/` (non-test) | 0 files |
+| `node scripts/load-test/make-accounts-sql.mjs`, then the SQL in the staging SQL editor | 26 accounts, 26 profiles, 26 confirmed (also tried twice locally: re-running skips existing accounts) |
+| `node scripts/load-test/run.mjs` against `http://localhost:3200` (2 rounds, dry run), then `cleanup.sql` locally | all groups 100% within 2 s, 0 errors; clean-up left 0 accounts, games, messages |
+| `node scripts/load-test/run.mjs` against staging, run 1 (`iad1`) / run 2 (`pdx1`) | 0 errors in 1,800 requests each; run 1 fails requests and page loads; run 2 passes every request group, fails 1 of 30 page loads (details below) |
+
+## NFR-02: load test on staging (25 simultaneous users)
+
+**Result: requests pass, initial page loads fail on 1 of 30 samples, so NFR-02 is not met yet.**
+
+- **Target:** `https://bronco-pickup-staging.vercel.app` (Vercel Hobby) with hosted Supabase `bronco-pickup-staging` (Free plan, `us-west-2`), `main` at `048f506`. The test ran from the laptop above, over its own internet connection.
+- **Script:** `app/scripts/load-test/run.mjs`, which replaces Garrison's draft. Steps in `docs/deployment-runbook.md` → "Load test".
+- **Accounts:** 26 confirmed `bp-loadtest-NN@cpp.edu` accounts, created beforehand in the SQL editor (`create-accounts.template.sql`, a bcrypt hash only, no email). 25 are the simulated users; the 26th is the page-load browser's account. Removed afterwards with `cleanup.sql`. The secret key was never used.
+- **Dataset:** the staging data plus 10 "LOAD TEST" games (10 sports, 4 locations, 3–6 days ahead, capacity 30), each with one message.
+- **Workload:** all 25 users start at once. Each runs 8 rounds on another organizer's game, as the app's own HTTP requests with the student's session cookie: game list (`GET /games`) → details (`GET /games/[id]`) → join (the `joinGameAction` Server Action, as the browser sends it) → game room (`GET /games/[id]/room`) → send a message → 2 polls 1 s apart → My Games (`GET /my-games`) → leave. Think time is 250–1000 ms between steps.
+- **Checks:** every response is checked: HTTP 200, the expected content (game title, message box, the user's game in My Games) and `"ok":true` with the right outcome for actions. 1,800 requests per run.
+- **Page loads:** measured in Chromium at the same time as the load: empty cache, 1440 × 900, throttled to **25 Mbit/s down, 3 Mbit/s up, 40 ms minimum latency** (Chrome DevTools network emulation), timed to the `load` event. 6 pages × 5 samples, signed in as the 26th account where needed.
+
+Two runs on 2026-12-05 (Pacific):
+
+1. **Run 1, 00:42–00:44, functions in `iad1` (Washington, D.C., Vercel's default):** 131 s, 0 errors. **Failed:** game list 90.0% and join/leave 91.8% within 2 s (leave p95 8.3 s); Discover page loads up to 8.3 s. Slow requests came in bursts (at 0–3 s, 20–24 s, about 45 s and 100 s); between bursts every request finished under 2 s. One database call from staging cost about 130 ms (`/api/health` median 155 ms against 293 ms for `/api/health/ready`, which makes one database call), and each page makes several in a row.
+2. **Cristian moved the staging functions to `pdx1` (Portland, next to `us-west-2`) and redeployed.** This was a Vercel setting; no code changed (now in the runbook).
+3. **Run 2, 00:55–00:57, functions in `pdx1`:** 79 s, 0 errors. **Every request group 100% within 2 s.** One page load, the first Discover (visitor) sample at the moment all 26 users started, took 7.8 s (time to first byte 7.3 s); the other 29 took 0.23–1.2 s. Run 1's first sample was the same: 7.3 s to the first byte.
+   - The delay did not happen on an idle site (first loads 230–320 ms, with and without throttling). The likely cause is Vercel starting a new server instance when 26 requests arrive in the same second. That isn't proven: the response headers don't show instance starts.
+
+Run 2, per endpoint:
+
+| Endpoint | Requests | Errors | p50 ms | p95 ms | p99 ms | max ms | ≤ 2 s |
+|---|---|---|---|---|---|---|---|
+| game-list | 200 | 0 | 259 | 1280 | 1840 | 1863 | 100.0% |
+| game-details | 200 | 0 | 255 | 720 | 857 | 1278 | 100.0% |
+| my-games | 200 | 0 | 217 | 476 | 532 | 621 | 100.0% |
+| join | 200 | 0 | 338 | 505 | 608 | 625 | 100.0% |
+| leave | 200 | 0 | 329 | 454 | 521 | 591 | 100.0% |
+| game-room | 200 | 0 | 293 | 736 | 845 | 886 | 100.0% |
+| message-send | 200 | 0 | 218 | 307 | 371 | 458 | 100.0% |
+| message-poll | 400 | 0 | 213 | 293 | 343 | 459 | 100.0% |
+
+| Criterion group | Run 1 (`iad1`) ≤ 2 s | Run 2 (`pdx1`) ≤ 2 s | Gate ≥ 95% (run 2) |
+|---|---|---|---|
+| Game list (200 requests) | 90.0% (fail) | 100.0% | Pass |
+| Game details (200 requests) | 96.5% | 100.0% | Pass |
+| My Games (200 requests) | 98.5% | 100.0% | Pass |
+| Join/leave (400 requests) | 91.8% (fail) | 100.0% | Pass |
+| Messages (room page, send, poll) (800 requests) | 98.1% | 100.0% | Pass |
+
+| Page | Run 1 median / max ms | Run 2 median / max ms | ≤ 3 s (run 2) |
+|---|---|---|---|
+| Discover (visitor) | 529 / 8313 | 380 / 7791 | **Fail** (1 of 5) |
+| Sign in (visitor) | 570 / 730 | 425 / 432 | Pass |
+| Discover (signed in) | 812 / 7141 | 290 / 513 | Pass |
+| Game details | 1140 / 2345 | 687 / 870 | Pass |
+| Game room | 1338 / 2213 | 667 / 1167 | Pass |
+| My Games | 728 / 1031 | 502 / 761 | Pass |
+
+**Limitations:**
+
+- The test ran from one laptop over its own internet connection. Vercel Hobby and Supabase Free are shared infrastructure, so results can vary between runs; two runs were made, both reported.
+- The requests are the app's real HTTP requests, but the client is a script, so browser rendering time isn't included (the page-load part covers it).
+- 25 users all starting in the same second is harsher than classroom use. The failing sample is exactly that moment.
+- The raw results (`results.json`, every sample) stayed on the laptop; this table is copied from the script's `summary.md`.
+
+## NFR-08: three-account workflow, 20 consecutive runs
+
+`e2e/acceptance.spec.ts`, production build, Playwright Chromium, one worker, no retries. Each run uses three fresh student accounts (organizer, player A, player B), plus an administrator account for the moderation step and a fourth student for the account switch. Each run:
+
+1. The organizer creates a game through the form. The database has exactly one game with that title and organizer.
+2. Players A and B each find it by search on Discover, open it and join. The database has 3 participations.
+3. The organizer opens the game room and posts. A and B open the room and see the message. A replies, and the organizer's open room shows the reply by polling, without a reload. The database has exactly those 2 messages, in order, with the right authors.
+4. A and B each see the game in My Games.
+5. **Account switch** in one browser: sign in as A (game listed), sign out, sign in as a student with no games (game not listed), sign out, sign in as B (game listed).
+6. **Report and removal:** B reports A's reply from the room; an administrator opens `/admin/reports`, reviews it (the message text is shown) and removes it. The reply disappears from the organizer's and B's open rooms without a reload; the organizer's message stays. The database shows the report as `removed` and the message with `removed_at` set.
+7. A and B leave through the confirmation dialog. The database has 1 participation (the organizer).
+
+Result: **20/20 passed in a row** (8.9 min, 24.6–26.5 s per run). No unhandled error, no retry. The same test also passed in real Chrome and Edge, and in the full suite on the final code.
+
+## Coverage of the critical modules (NFR-10)
+
+Statement coverage, measured 2026-12-05 with the same method and module boundaries as Stage 9 (the script reproduces Stage 9's 81.4% / 88.2% for authentication):
+
+- **Unit:** Vitest unit/component suite (464 tests).
+- **Combined:** the unit suite plus the database integration suite (real local stack), merged per file.
+
+Pages under `src/app/` are excluded from coverage (configured since Stage 1) and are exercised by the Playwright suite, which doesn't report coverage.
+
+| Module (files) | Unit | Combined | Gate ≥ 80% |
+|---|---|---|---|
+| Authentication (21) | 81.4% | 88.2% (417/473) | Pass |
+| Game creation and editing (9) | 86.3% | 95.2% (376/395) | Pass |
+| Filtering and discovery (7) | 81.2% | 85.3% (186/218) | Pass |
+| Participation (3) | 98.6% | 98.6% (71/72) | Pass |
+| My Games (5) | 100% | 100% (61/61) | Pass |
+| **Messaging:** `application/messages`, `data/message-repository`, `features/messages/*` (4) | **86.7%** | **96.7% (116/120)** | **Pass** |
+| Reporting and moderation (not an NFR-10 critical module): `application/moderation`, `data/moderation-repository`, `features/moderation/*` (5) | 68.4% | 90.8% (89/98) | (reported for information) |
+
+- **Messaging was at 26.7% (unit) before this stage.** `message-room.tsx`, the room's whole client logic (74 statements), had no unit test. The new `src/features/messages/message-room.test.tsx` (7 tests) checks:
+  - messages render as plain text, in order (an HTML-looking message stays text);
+  - an empty message is refused without a server call;
+  - a failed or thrown send keeps the text and **reuses the same request id** on retry, and the next message gets a new one;
+  - polling every 4 seconds adds new messages, **drops removed ones**, keeps older loaded history, and stops after unmount;
+  - older pages load in order and a failed load is reported;
+  - each message can be reported from the room.
+- Garrison's new unit tests (`application/messages.test.ts`, `application/moderation.test.ts`, `features/messages/actions.test.ts`, `features/moderation/actions.test.ts`) cover the validation and the Server Actions.
+- `src/features/moderation/moderation-components.test.tsx` (3 tests) covers the report dialog's error path and the admin queue (evidence shown, conflict error kept on screen, dismiss and remove).
+- Changes since Stage 9 in the other modules: Stage 10 removed atmosphere, so game creation and discovery have fewer statements; their percentages moved by under 1 point.
+
+## Security re-check (NFR-06, messaging and moderation)
+
+| Area | What was checked | Result |
+|---|---|---|
+| Database authorization | `npm run test:db` (messaging, moderation, games-security, participation, my-games, profiles, storage, integrity) | All pass: visitors can't message or report; nonparticipants and players who left can't read or post; only administrators list and resolve reports; `messages` and `reports` stay default-deny to every API role |
+| Cache isolation | `e2e/security.spec.ts`, extended: the game room and `/admin/reports` added to the personalized pages; the host posts a message first | Both answer `private`/`no-store` (HTML and RSC). Right after the host's requests, another student gets "Participants only" and no message text; a visitor gets `307` to sign-in and no message text |
+| Unsafe rendering | `grep` for `dangerouslySetInnerHTML`/`innerHTML`; new tests with `<img src=x onerror=…>` as a message (database round trip, browser, component) | none in `src/`; the text is stored as-is and shown as text; no `img[onerror]` in the page |
+| Auth expiry | `e2e/security.spec.ts` re-run | unchanged from Stage 9: writes refused after the session ends |
+| Secret handling | `.next/static` searched for the secret-key value, its variable name, `sb_secret_` and `LOCAL_SEED_PASSWORD` | 0 matches |
+
+## Fixes made in Stage 13
+
+- **CI failure on Garrison's branch (test bug, not an app bug).** In `e2e/acceptance.spec.ts`, a fourth tab opened My Games *before* the game was created and was never reloaded, so the card could never appear; CI failed it twice (run `46360286489`). The test now opens the tab after the game exists. Garrison's earlier run (`46311619885`) failed a typecheck in `features/moderation/actions.test.ts`, which his second commit had already fixed.
+- **Message assertions could pass early.** `getByText(body)` also matched the message box while it still held the typed text, so a test could go on before the message was saved. The new and extended tests check the saved message's list item and an emptied box instead.
+- **Staging function region (configuration, not code):** Vercel's default `iad1` put every database call across the country (about 130 ms each), which failed the first load test. Cristian moved the functions to `pdx1` and redeployed; the runbook now has this setting, and production (Stage 14b) needs it too.
+- No application code changed in this stage.
+
+## What's left for the final release
+
+- **NFR-02 page loads.** Find out why the first page load took 7.3 s to the first byte when 26 users started at once (both runs), then re-run `app/scripts/load-test/run.mjs` (runbook → "Load test"). Options: confirm a Vercel cold start (Vercel's logs or Observability for that minute); or, if the team agrees, a dated decision-log entry on how initial page loads are judged (for example a percentile, like the request clause). A Vercel plan with warm instances is a paid option, ruled out by NFR-11.
+- **NFR-04 study (three team members, A14).** Write the moderator script and recording sheet, then run three moderated sessions on staging (each moderated by another teammate): create or find a game, join, send a message, find it in My Games, unassisted within 10 minutes; then a 1–5 ease rating. Pass: all three finish, average rating ≥ 4. Report the limitation that the participants built the app.
+- **NFR-09.** Run the workflow on the latest stable **Firefox**, and on **Safari** on Cristian's MacBook and iPhone (record macOS/iOS and Safari versions; a two-account run with the Mac as one student and the iPhone as the other covers both). Also run Chrome, Edge and Firefox against **staging** rather than the local build. The local Chrome/Edge result is in the table above. Playwright's WebKit isn't evidence for Safari.
+- **NFR-01/NFR-05 on real devices.** Only emulated viewports were checked; no manual screen-reader pass.
+- **NFR-03, NFR-11:** Stage 14b.
+
+---
+
+## Stage 9 results (Assignment 2 initial release, 2026-11-08)
 
 Date: 2026-11-08 · Stage 9 · Branch `feat/stage-09-quality-package` (from `main` at `6da4a16`) · Phase prompt: `implementation-prompts/12-quality-and-acceptance.md`, parts relevant to the initial release.
 
 Every result below was **measured** in this stage on the local stack. Nothing here was estimated, simulated or copied from another build. Criteria that need a deployment, real browsers, real participants or features that don't exist yet are **Pending**, not passed.
 
-## Release recommendation
+### Release recommendation
 
 - **Assignment 2 initial release: ready to submit**, with the pending items disclosed (see [`implemented-vs-pending.md`](implemented-vs-pending.md)). FR-01–FR-09 and FR-11 work end to end with real persistence, authorization and concurrency control. Every executable local check passes.
 - **Final project release: not ready.** FR-10 messaging and FR-12 moderation are not built. NFR-02, NFR-03, NFR-04, NFR-09 and NFR-11 have no evidence yet. NFR-01, NFR-05, NFR-06, NFR-08 and NFR-10 are verified only for the implemented scope.
 
-## Environment
+### Environment
 
 | | |
 |---|---|
@@ -20,7 +209,7 @@ Every result below was **measured** in this stage on the local stack. Nothing he
 | Browser automation | Playwright 1.65.0 with its bundled **Chromium 158.0.8127.18** only; axe-core 4.14.0 via `@axe-core/playwright` |
 | Data sets | Tests create isolated throwaway accounts (`bp-e2e-*`, `bp-test-*`) and games and remove them afterwards. Screenshots use the labelled local demo seed (`npm run db:seed`: 4 accounts, 11 games). |
 
-## Criteria
+### Criteria
 
 | Criterion | Result | Evidence (measured 2026-11-08) |
 |---|---|---|
@@ -45,7 +234,7 @@ Every result below was **measured** in this stage on the local stack. Nothing he
 | NFR-10 Maintainability | **Pass for the implemented modules**; messaging module pending | Lint 0 warnings, typecheck clean, build OK; 432/432 unit, 237/237 database, 144/144 browser tests; coverage table below |
 | NFR-11 Cost | **Pending (no hosted services yet)** | Local only, $0. No paid AI service at runtime (`app/package.json` dependencies). Hosted billing is checked at deployment. |
 
-## Commands and results
+### Commands and results
 
 All in `app/`, Docker Desktop running, after `npm run db:reset`.
 
@@ -63,7 +252,7 @@ All in `app/`, Docker Desktop running, after `npm run db:reset`.
 | After the final runs: test users, games, avatar objects, test triggers | 0 / 0 / 0 / 0; then `npm run db:seed` restored 4 demo accounts and 11 games |
 | `npm audit` | the same 8 moderate dev-tooling advisories as Stages 1–8 |
 
-## Responsive layout and accessibility (NFR-01, NFR-05)
+### Responsive layout and accessibility (NFR-01, NFR-05)
 
 `e2e/release.spec.ts`, production build, Chromium. Viewports 375×812, 768×1024, 1024×768, 1440×900.
 
@@ -95,7 +284,7 @@ On each of the 11 screens per width (organizer: empty My Games, create form, det
 - **Keyboard only** (375 and 1440): sign in, Discover, search, open the game, Join, My Games, open it, Leave, confirm in the dialog. Done with Tab, typing and Enter only. Every element focused on the way has a ≥ 2 px outline or a focus ring. Committed rows are checked.
 - **Not covered:** manual screen-reader passes; browsers other than Chromium.
 
-## Coverage of the critical modules (NFR-10)
+### Coverage of the critical modules (NFR-10)
 
 Statement coverage, measured 2026-11-08:
 
@@ -122,7 +311,7 @@ Pages under `src/app/` are excluded from coverage (configured since Stage 1) and
 - **What the new tests check:** off-site `next` values are refused; the recovery marker is bound to the user; cookies are cleared even when Auth is down; passwords are never echoed.
 - **Lowest-covered files:** `require-auth.tsx` and `account-area.tsx` (async server components, 0% unit; covered in the browser), `confirm-link-form.tsx`, `forgot-password-form.tsx` and `reset-password-form.tsx` (0% unit; covered in `e2e/auth.spec.ts`).
 
-## Concurrency and agreement (NFR-07)
+### Concurrency and agreement (NFR-07)
 
 Re-run on the final code (`tests/db/concurrency.test.ts`, `tests/db/participation.test.ts`, real local database, students' own sessions):
 
@@ -144,7 +333,7 @@ Re-run on the final code (`tests/db/concurrency.test.ts`, `tests/db/participatio
   - **Old check** (applied temporarily): the edit returned `ok: true`.
   - **Fix:** `STARTED`, the row unchanged, and the game shows as started.
 
-## Security review (NFR-06, phase 12 step 7, implemented scope)
+### Security review (NFR-06, phase 12 step 7, implemented scope)
 
 | Area | What was checked | Result |
 |---|---|---|
@@ -160,13 +349,13 @@ Re-run on the final code (`tests/db/concurrency.test.ts`, `tests/db/participatio
 
 No further defects were found by these checks. Removing a game (moderation) has no user interface yet; when FR-12 is built, its action must revalidate pages like the other mutations do (noted since Stage 8).
 
-## Other fixes made in this stage
+### Other fixes made in this stage
 
 - **Game details on phones and tablets:** the availability card with Join/Leave now comes right after the game's key facts, before the description and player list. At 375 px, Join was at y = 1347 below "About this game"; now it is above it, the first block after the facts. The facts use two columns on phones.
   - Desktop (≥ 1024 px) is unchanged: the facts and description still form one card on the left, with the availability column on the right (checked in the test and by eye in the 1440 px screenshots).
 - **Sidebar account name:** a long display name is truncated with an ellipsis inside the sidebar, and the full name is in a `title` tooltip. The cause was the grid's auto column growing to the name's width; it is now `grid-cols-1` (`minmax(0, 1fr)`).
 
-## Artifacts
+### Artifacts
 
 - **Screenshots:** `deliverables/assignment-2/screenshots/` (56 PNGs: 28 screens at desktop 1440 px and phone 375 px, with an index `README.md`). Each image has a caption bar:
   - **LOCAL DEMO DATA:** seeded sample data;
@@ -176,7 +365,7 @@ No further defects were found by these checks. Removing a game (moderation) has 
 - **Source package:** `deliverables/assignment-2/` (ZIPs and guide); contents and checks are in `phase-handoffs/stage-09.md`.
 - **Browser test reports:** `app/playwright-report/` (local, not committed).
 
-## Residual defects and limitations
+### Residual defects and limitations
 
 - Pending features and criteria as listed above (FR-10, FR-12, NFR-02/03/04/09/11; message steps of NFR-01/05/06/08/10).
 - Only Chromium was automated. Mobile layouts were checked in emulated viewports, not on physical phones.

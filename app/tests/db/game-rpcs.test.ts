@@ -231,6 +231,14 @@ describe("game-room messaging", () => {
     await expect(createMessageRepository(b.db).sendMessage(game.id, "after leaving", newRequestId())).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
+  it("stores HTML-looking message text as data rather than markup", async () => {
+    const game = await createGameRepository(a.db).createGame(gameInput({ title: "Escaping room" }), newRequestId());
+    const body = '<img src=x onerror="alert(1)">';
+    await createMessageRepository(a.db).sendMessage(game.id, body, newRequestId());
+    const page = await createMessageRepository(a.db).listMessages(game.id);
+    expect(page.items[0]?.body).toBe(body);
+  });
+
   it("allows reading history after start but refuses new posts", async () => {
     const game = await createGameRepository(a.db).createGame(gameInput({ title: "Past room" }), newRequestId());
     const organizer = createMessageRepository(a.db);

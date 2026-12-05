@@ -18,7 +18,7 @@ Plan terms were checked on 2026-11-28 (re-check before relying on them):
 | Item | Value |
 |---|---|
 | Staging URL | `https://bronco-pickup-staging.vercel.app` |
-| Vercel project | `bronco-pickup-staging` (Hobby, account `cristiangramada`); Root Directory `app`; Node.js 24.x; production branch `main`; Ignored Build Step "Only build production" |
+| Vercel project | `bronco-pickup-staging` (Hobby, account `cristiangramada`); Root Directory `app`; Node.js 24.x; production branch `main`; Ignored Build Step "Only build production"; Function Region **Portland, USA (West) `pdx1`** (since 2026-12-05, Stage 13) |
 | Supabase project | `bronco-pickup-staging` (Free, owner's organization); project ref `heiawjooyxhukzqwxccw`; region `us-west-2`; Postgres 17. Data API on, automatic grants and automatic RLS for new tables off |
 | Resend | Free plan, owner's account; API key `supabase-staging` (sending access, `broncopickup.me` only), stored only in Supabase SMTP settings |
 | Email sender | `no-reply@<domain>`, name "Bronco Pickup", via Resend SMTP |
@@ -94,7 +94,9 @@ npx supabase migration list --remote
 3. **Settings → Build and Deployment → Node.js Version**: 24.x.
 4. **Settings → Build and Deployment → Ignored Build Step**, Behavior: "Only build production", so pull requests don't build previews with no database configured.
 5. Don't add Vercel's Supabase integration when the import screen offers it: it creates a separate Supabase project and copies server keys (including the secret key) into Vercel.
-6. `NEXT_PUBLIC_*` values are built into the pages: after changing any of them, **Deployments → ⋯ → Redeploy**.
+6. **Settings → Functions → Function Region**: Portland, USA (West), `pdx1`, next to the Supabase region `us-west-2`, then **Deployments → ⋯ → Redeploy**. Check: the `x-vercel-id` response header of `/api/health` ends its route with `::pdx1::`.
+   - Why: the default `iad1` (Washington, D.C.) adds about 130 ms to every database call from the server. A page makes several in a row. The Stage 13 load test failed with `iad1` and its request timings passed with `pdx1` (`docs/acceptance-report.md`, NFR-02). Production (Stage 14b) needs the same: functions in the database's region.
+7. `NEXT_PUBLIC_*` values are built into the pages: after changing any of them, **Deployments → ⋯ → Redeploy**.
 
 ### 6. Supabase Auth settings
 
@@ -128,6 +130,15 @@ On the staging URL, in a private window:
 Record date, time, browser and result of each step in the stage handoff.
 
 **Spam check:** if an email lands in Junk or quarantine, open its headers (Outlook: ⋯ → View → View message details) and read `Authentication-Results` and `X-Forefront-Antispam-Report`. SPF, DKIM and DMARC must all say `pass`; if they do and the verdict is `CAT:SPM`, the cause is the sender's reputation, not the setup. The first staging test (2026-11-28, a same-day domain) gave exactly that: all pass, `SCL:5`, quarantine and Junk.
+
+## Load test (NFR-02)
+
+Scripts in `app/scripts/load-test/` (Stage 13). Never with the secret key; never through email sign-up.
+
+1. Put `BP_LOAD_PASSWORD` (a new random value) and `BP_LOAD_PUBLISHABLE_KEY` (the project's `sb_publishable_…` key) in `app/.env.local`.
+2. With the local stack running, `node scripts/load-test/make-accounts-sql.mjs <file outside the repo>.sql 26`. Run that file in the hosted project's **SQL Editor**: it creates 26 confirmed `bp-loadtest-NN@cpp.edu` accounts with only a bcrypt hash (no email sent). Expect 26 / 26 / 26. Delete the file afterwards.
+3. From `app/`: `BP_LOAD_BASE_URL=<site> BP_LOAD_SUPABASE_URL=https://<ref>.supabase.co BP_LOAD_OUT=<folder outside the repo> node scripts/load-test/run.mjs` (about 3 minutes; 10 "LOAD TEST" games appear on Discover meanwhile). It writes `summary.md` and `results.json` to the output folder.
+4. Run `app/scripts/load-test/cleanup.sql` in the SQL Editor. Expect 0 / 0 / 0.
 
 ## Keeping staging alive
 
