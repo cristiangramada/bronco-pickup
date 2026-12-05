@@ -5,7 +5,7 @@ const baseURL = `http://localhost:${PORT}`;
 
 /**
  * Browser tests run against a production build (`next build` + `next start`).
- * Only Chromium is installed for Stage 1; Firefox/WebKit projects are added for later acceptance runs.
+ * CI installs and runs Playwright's Chromium only; real Chrome and Edge are opt-in (see projects).
  * The server reads .env.local, so it talks to the local Supabase stack.
  */
 export default defineConfig({
@@ -17,7 +17,17 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL, trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // NFR-09 acceptance runs: E2E_REAL_BROWSERS=1 adds the locally installed, stable
+    // Google Chrome and Microsoft Edge. Run with --project=chrome --project=msedge. Off in CI.
+    ...(process.env.E2E_REAL_BROWSERS
+      ? [
+          { name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
+          { name: "msedge", use: { ...devices["Desktop Edge"], channel: "msedge" } },
+        ]
+      : []),
+  ],
   webServer: {
     command: `npm run build && npm run start -- -p ${PORT}`,
     url: `${baseURL}/api/health`,

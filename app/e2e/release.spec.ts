@@ -4,9 +4,10 @@ import { axeSerious, layoutProblems } from "./support/layout";
 import { createConfirmedUser, runId, sql } from "./support/local-stack";
 
 /**
- * Stage 9 quality pass (NFR-01, NFR-05; phase 12 steps 2–3, initial-release scope): the whole
- * create → discover → join → My Games → leave workflow through the production build against the
- * local Supabase stack, at 375, 768, 1024 and 1440 px, by clicking the app's own controls.
+ * Stage 9 quality pass (NFR-01, NFR-05; phase 12 steps 2–3), with the game-room step added in
+ * Stage 13: the whole create → discover → join → message → My Games → leave workflow through the
+ * production build against the local Supabase stack, at 375, 768, 1024 and 1440 px, by clicking
+ * the app's own controls.
  *
  * On every screen of the flow: no horizontal scrolling, no control past the viewport's edge, no two
  * controls overlapping, no control whose text is cut off, zero serious/critical axe findings
@@ -51,6 +52,10 @@ async function newSession(browser: Browser, viewport: { width: number; height: n
   return page;
 }
 
+async function messageRows(gameId: string): Promise<{ body: string; author_id: string }[]> {
+  return sql<{ body: string; author_id: string }>("select body, author_id from public.messages where game_id = $1 and removed_at is null order by created_at", [gameId]);
+}
+
 async function members(gameId: string): Promise<string[]> {
   return (await sql<{ user_id: string }>("select user_id from public.participations where game_id = $1 order by user_id", [gameId])).map((r) => r.user_id);
 }
@@ -79,7 +84,7 @@ async function expectOnScreen(page: Page, target: Locator, step: string) {
 
 test.describe("whole workflow at each width (NFR-01, NFR-05)", () => {
   for (const vp of VIEWPORTS) {
-    test(`create → discover → join → My Games → leave at ${vp.width}px`, async ({ browser }) => {
+    test(`create → discover → join → message → My Games → leave at ${vp.width}px`, async ({ browser }) => {
       test.setTimeout(120_000);
       const organizer = await createConfirmedUser(`rel-org-${vp.width}`, LONG_NAME);
       const student = await createConfirmedUser(`rel-player-${vp.width}`, `Rel Player ${vp.width}`);
@@ -116,6 +121,18 @@ test.describe("whole workflow at each width (NFR-01, NFR-05)", () => {
       expect(await members(gameId)).toEqual([organizer.id]);
       await checkScreen(org, "organizer's details after publishing");
 
+      // 1b. The organizer opens the game room from the details page and posts first.
+      await main(org).getByRole("link", { name: "Open game room" }).click();
+      await expect(org).toHaveURL(new RegExp(`/games/${gameId}/room$`));
+      await expect(main(org).getByText("No messages yet")).toBeVisible();
+      await checkScreen(org, "organizer's empty game room");
+      const welcome = `Welcome ${vp.width}: bring a light and a dark shirt.`;
+      await main(org).getByLabel("Message players").fill(welcome);
+      await main(org).getByRole("button", { name: "Send message", exact: true }).click();
+      await expect(main(org).getByRole("listitem").filter({ hasText: welcome })).toBeVisible();
+      await expect(main(org).getByLabel("Message players")).toHaveValue("");
+      expect(await messageRows(gameId)).toEqual([{ body: welcome, author_id: organizer.id }]);
+
       // 2. Another student discovers it by search and opens it.
       const p = await newSession(browser, vp, student, "/profile");
       await navLink(p, "Discover").click();
@@ -149,6 +166,24 @@ test.describe("whole workflow at each width (NFR-01, NFR-05)", () => {
       await expect(availability.getByText("2 / 4 players")).toBeVisible();
       expect(await members(gameId)).toEqual([organizer.id, student.id].sort());
       await checkScreen(p, "details after joining");
+
+      // 3b. The player opens the room from the details page, reads the welcome and replies.
+      const roomLink = main(p).getByRole("link", { name: "Open game room" });
+      await expectOnScreen(p, roomLink, "room link");
+      await roomLink.click();
+      await expect(p).toHaveURL(new RegExp(`/games/${gameId}/room$`));
+      await expect(main(p).getByRole("listitem").filter({ hasText: welcome })).toBeVisible();
+      await checkScreen(p, "player's game room");
+      const reply = `Count me in at ${vp.width}px!`;
+      await main(p).getByLabel("Message players").fill(reply);
+      await main(p).getByRole("button", { name: "Send message", exact: true }).click();
+      await expect(main(p).getByRole("listitem").filter({ hasText: reply })).toBeVisible();
+      await expect(main(p).getByLabel("Message players")).toHaveValue("");
+      expect(await messageRows(gameId)).toEqual([{ body: welcome, author_id: organizer.id }, { body: reply, author_id: student.id }]);
+      await checkScreen(p, "player's game room after replying");
+      // The organizer's open room receives the reply by polling, without a reload.
+      await expect(main(org).getByRole("listitem").filter({ hasText: reply })).toBeVisible({ timeout: 10_000 });
+      await checkScreen(org, "organizer's game room with the reply");
 
       // 4. My Games lists it once, as Joined, with the committed count.
       await navLink(p, "My Games").click();
@@ -189,7 +224,7 @@ test.describe("whole workflow at each width (NFR-01, NFR-05)", () => {
 
 test.describe("keyboard only (NFR-05)", () => {
   for (const vp of [VIEWPORTS[0], VIEWPORTS[3]]) {
-    test(`sign in → discover → join → My Games → leave with the keyboard alone at ${vp.width}px`, async ({ browser }) => {
+    test(`sign in → discover → join → message → report → My Games → leave with the keyboard alone at ${vp.width}px`, async ({ browser }) => {
       test.setTimeout(120_000);
       const organizer = await createConfirmedUser(`rel-key-org-${vp.width}`, "Keyboard Host");
       const student = await createConfirmedUser(`rel-key-${vp.width}`, "Keyboard Player");
@@ -252,6 +287,32 @@ test.describe("keyboard only (NFR-05)", () => {
       await page.keyboard.press("Enter");
       await expect(availability.getByRole("status").filter({ hasText: "You're in" })).toBeVisible();
       expect(await members(gameId)).toContain(student.id);
+
+      // Game room: send a message, then report it, with the keyboard alone.
+      await tabTo(main(page).getByRole("link", { name: "Open game room" }));
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(new RegExp(`/games/${gameId}/room$`));
+      const body = `Keyboard message ${vp.width}`;
+      await tabTo(main(page).getByLabel("Message players"));
+      await page.keyboard.type(body);
+      await tabTo(main(page).getByRole("button", { name: "Send message", exact: true }));
+      await page.keyboard.press("Enter");
+      const item = main(page).getByRole("listitem").filter({ hasText: body });
+      await expect(item).toBeVisible();
+      expect(await messageRows(gameId)).toEqual([{ body, author_id: student.id }]);
+      await tabTo(item.getByRole("button", { name: "Report" }));
+      await page.keyboard.press("Enter");
+      const report = page.getByRole("dialog", { name: "Report this message" });
+      await expect(report).toBeVisible();
+      await tabTo(report.getByLabel(/^Reason/), 10);
+      await page.keyboard.type("Keyboard report check");
+      await tabTo(report.getByRole("button", { name: "Submit report" }), 10);
+      await page.keyboard.press("Enter");
+      await expect(report.getByText("Report submitted")).toBeVisible();
+      await tabTo(report.getByRole("button", { name: "Done" }), 10);
+      await page.keyboard.press("Enter");
+      await expect(report).toBeHidden();
+      expect(await sql<{ status: string }>("select r.status from public.reports r join public.messages m on m.id = r.message_id where m.game_id = $1", [gameId])).toEqual([{ status: "pending" }]);
 
       await tabTo(navLink(page, "My Games"), 120);
       await page.keyboard.press("Enter");
