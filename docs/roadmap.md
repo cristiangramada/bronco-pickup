@@ -1,6 +1,6 @@
 # Bronco Pickup — roadmap
 
-Last updated: 2026-11-28 (Stages 14a and 12 merged; Stage 12 on staging). Every stage updates this file when it starts (status → in progress, branch) and when its PR merges (status → done, PR number).
+Last updated: 2026-12-05 (Stage 13 local acceptance done on `feat/stage-13-acceptance`, PR pending; hosted and human criteria pending). Every stage updates this file when it starts (status → in progress, branch) and when its PR merges (status → done, PR number).
 
 Final-project deadline: **TBD** (add it here when known).
 
@@ -14,6 +14,7 @@ JENNIFER (first)             GARRISON (second)                 CRISTIAN (last)
 Stage 10  Remove atmosphere  Stage 12  Reporting & moderation  Stage 14b Production deploy
           (done, PR #17)               (done, PR #21)
 Stage 11  Messaging (done)   Stage 13  Final acceptance                  + final handoff
+                                       (local part done; finished by Cristian)
                                                                Polish
                                                                Final package + submission
           ▲
@@ -33,7 +34,7 @@ CRISTIAN, early: Stage 14a  Staging deploy (done, PR #20; Stage 13 needs a hoste
 | 11 | Game-room messaging (FR-10) | Jennifer (`jen-exe`) | done (PR #19) | 10 | `implementation-prompts/10-game-room-messaging.md`. Handoff: `docs/phase-handoffs/stage-11.md`. |
 | 14a | Staging deployment | Cristian (`cristiangramada`) | done (PR #20) | hosted accounts | `implementation-prompts/13-deployment-and-handoff.md`, deployment parts. Staging: `https://bronco-pickup-staging.vercel.app` (hosted Supabase `bronco-pickup-staging`, Vercel Hobby, Resend from `broncopickup.me`). Handoff: `docs/phase-handoffs/stage-14a.md`; runbook: `docs/deployment-runbook.md`. Open: cpp.edu files the emails as spam. |
 | 12 | Reporting and moderation (FR-12), including message reports | Garrison (`Gibson74`) | done (PR #21; validation fixes and tests by Cristian) | 11 | `implementation-prompts/11-reporting-and-moderation.md`. Handoff: `docs/phase-handoffs/stage-12.md`. |
-| 13 | Final acceptance (what Stage 9 left pending) | Garrison (`Gibson74`), with the whole team as study participants | not started | 12, 14a | `implementation-prompts/12-quality-and-acceptance.md`: <ul><li>NFR-02 load test (25 simulated users, scripted);</li><li>NFR-04 usability study with the 3 team members (decision-log A14; no outside participants);</li><li>NFR-09 real Chrome/Edge/Firefox/Safari and phones;</li><li>NFR-10 messaging coverage;</li><li>the message steps of NFR-01/05/06/08.</li></ul> |
+| 13 | Final acceptance (what Stage 9 left pending) | Garrison (`Gibson74`), finished by Cristian (`cristiangramada`) with Garrison's agreement; whole team as study participants | local part and NFR-02 run done, PR pending (branch `feat/stage-13-acceptance`); NFR-02 page loads, NFR-04 and NFR-09 open | 12, 14a | `implementation-prompts/12-quality-and-acceptance.md`: <ul><li>NFR-02 load test (25 simulated users, scripted);</li><li>NFR-04 usability study with the 3 team members (decision-log A14; no outside participants);</li><li>NFR-09 real Chrome/Edge/Firefox/Safari and phones;</li><li>NFR-10 messaging coverage;</li><li>the message steps of NFR-01/05/06/08.</li></ul>Done locally 2026-12-05: NFR-10 coverage, NFR-08 20 three-account runs, message steps of NFR-01/05/06, NFR-07 re-run. NFR-02 on staging: requests pass, 1 of 30 page loads over 3 s (open); staging functions moved to `pdx1`. Handoff: `docs/phase-handoffs/stage-13.md`; results: `docs/acceptance-report.md`. |
 | 14b | Production deployment and final handoff | Cristian (`cristiangramada`) | not started | 13 | `implementation-prompts/13-deployment-and-handoff.md`: NFR-03 uptime, NFR-11 cost, final handoff. |
 | — | Polish | Cristian (`cristiangramada`) | not started | 13 | The optional items below, plus anything the acceptance results turn up. Re-run the full checks afterwards. |
 | — | Final-project package and submission | Cristian, with the team | not started | everything above | Like the Assignment 2 package, plus the hosted link. |

@@ -25,7 +25,11 @@ In order: Jennifer (Stages 10–11), then Garrison (Stages 12–13), then Cristi
 - [x] Stage 11 — Game-room messaging (2026-11-28; FR-10; phase prompt 10; 4-second polling, default-deny messages table; Jennifer (`jen-exe`); merged to `main` via PR #19)
 - [x] Stage 14a — Staging deployment (2026-11-28; phase prompt 13, deployment parts; `https://bronco-pickup-staging.vercel.app`, hosted Supabase `bronco-pickup-staging`, Resend from `broncopickup.me` per decision-log A10; hosted workflow passed; open: cpp.edu files the emails as spam; runbook `deployment-runbook.md`) — Cristian (`cristiangramada`); merged to `main` via PR #20
 - [x] Stage 12 — Reporting & moderation, including message reports (2026-11-28; FR-12; phase prompt 11; 247 database and 151 browser tests pass; validation fixes and tests by Cristian at Garrison's request; migration on staging and the report → remove flow checked there) — Garrison (`Gibson74`); merged to `main` via PR #21
-- [ ] Stage 13 — Final acceptance (phase prompt 12, the parts Stage 9 left pending): NFR-02 load (25 simulated users), NFR-04 usability (3 team members, decision-log A14), NFR-09 browsers, NFR-10 messaging coverage; message steps of NFR-01/05/06/08 (implemented scope measured in Stage 9: `acceptance-report.md`) — Garrison (`Gibson74`), whole team as usability participants
+- [~] Stage 13 — Final acceptance (phase prompt 12, the parts Stage 9 left pending) — Garrison (`Gibson74`), finished by Cristian (`cristiangramada`) with Garrison's agreement; whole team as usability participants
+  - [x] Local part (2026-12-05, branch `feat/stage-13-acceptance`, PR pending): CI fix, NFR-10 messaging coverage (86.7% unit / 96.7% combined), NFR-08 20 consecutive three-account runs with messages and moderation, message steps of NFR-01/05/06, NFR-07 re-run
+  - [~] NFR-02 load test on staging (2026-12-05): requests pass (100% within 2 s after moving staging functions to `pdx1`), 1 of 30 page loads over 3 s → not met; re-run after checking the cold start
+  - [ ] NFR-04 usability study with the 3 team members (decision-log A14)
+  - [~] NFR-09 browsers: real Chrome and Edge pass locally; Firefox, Safari (Cristian's MacBook and iPhone) and the staging runs pending
 - [ ] Stage 14b — Production deployment & final handoff (NFR-03 uptime, NFR-11 cost) — Cristian (`cristiangramada`)
 - [ ] Polish, then a final full re-run of the checks — Cristian (`cristiangramada`)
 - [ ] Final-project package and submission — Cristian, with the team
@@ -45,6 +49,7 @@ In order: Jennifer (Stages 10–11), then Garrison (Stages 12–13), then Cristi
 - [Stage 11](phase-handoffs/stage-11.md)
 - [Stage 12](phase-handoffs/stage-12.md)
 - [Stage 14a](phase-handoffs/stage-14a.md) (staging deployment; runbook: [deployment-runbook.md](deployment-runbook.md))
-- Next stage: Stage 13 (see the [roadmap](roadmap.md)). New handoffs use [`phase-handoffs/TEMPLATE.md`](phase-handoffs/TEMPLATE.md) and are named by stage number, not phase-prompt number.
+- [Stage 13](phase-handoffs/stage-13.md) (final acceptance, local part)
+- Next: the pending Stage 13 criteria and Stage 14b (see the [roadmap](roadmap.md)). New handoffs use [`phase-handoffs/TEMPLATE.md`](phase-handoffs/TEMPLATE.md) and are named by stage number, not phase-prompt number.
 
 Release status: [acceptance report](acceptance-report.md) · [implemented vs pending](implemented-vs-pending.md)
