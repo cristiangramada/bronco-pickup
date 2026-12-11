@@ -13,7 +13,7 @@ Every Stage 13 result below was **measured** between 2026-12-04 and 2026-12-10: 
   - NFR-09 passes under A15 (Chrome, Edge, Safari; Firefox not tested).
   - NFR-04 is out of scope (A16).
 - **Stage 14b (2026-12-10):** production runs at `https://broncopickup.me` (decision-log A18: it is the staging environment under its production address). NFR-03: passes for one 30-minute test session (31 of 31 checks; the workflow passed 35 minutes before it). There is no live demo: the professor replaced the live presentations with a recorded one (about 2026-12-03, because of a rain hazard).. NFR-11 passes: every hosted service shows $0 and usage far inside the free plans.
-- **Still before the final release:** the final full re-run of the checks after polish (roadmap).
+- **Final re-run:** polish was skipped (2026-12-10) and no application code changed after Stage 13, so the final re-run is CI's full run on `main` at `890d9a2`: both CI jobs passed on 2026-12-10: `app` (lint, typecheck, unit tests, build) and `integration` (database and browser tests), run 48711970201.
 - The CI failure on Garrison's branch was a test bug, fixed (see [Fixes](#fixes-made-in-stage-13)).
 
 ## Environment (Stage 13)
@@ -235,7 +235,7 @@ Pages under `src/app/` are excluded from coverage (configured since Stage 1) and
 
 - **NFR-01/NFR-05 on real devices.** One physical phone, an iPhone with Safari, passed the workflow (portrait and the details page sideways). Otherwise only emulated viewports were checked. No manual screen-reader pass.
 - **NFR-03, NFR-11:** done in Stage 14b (below).
-- **Final full re-run** of the checks after polish.
+- ~~Final full re-run of the checks after polish.~~ Polish skipped; CI on `main` at `890d9a2`: both CI jobs passed on 2026-12-10: `app` (lint, typecheck, unit tests, build) and `integration` (database and browser tests), run 48711970201.
 
 ## Stage 14b results (production, 2026-12-10)
 
