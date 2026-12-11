@@ -1,6 +1,9 @@
 # Bronco Pickup
 
-A responsive web app for Cal Poly Pomona students to create, find and join pickup games on campus. CS 4800.02 (Fall 2026) team project; this is the **Assignment 2 initial release**, a working application that runs entirely on your own machine (local Supabase in Docker). Nothing is deployed yet.
+A responsive web app for Cal Poly Pomona students to create, find and join pickup games on campus, talk in a game room, and see their upcoming games. CS 4800.02 (Fall 2026) team project; this is the **final project release (1.0, 2026-12-10)**.
+
+- **Live:** https://broncopickup.me (Vercel + Supabase, free plans). The steps below run the same app on your own machine with a local Supabase stack in Docker.
+- **Final-project documents:** [project charter](docs/project-charter.md), [technical design](docs/technical-design-specification.md), [domain model](docs/domain-model.md), [test plan and results](docs/test-plan-and-results.md), [build and deployment](docs/build-and-deployment.md), [release notes](docs/release-notes.md).
 
 - What works and what is still pending: [`docs/implemented-vs-pending.md`](docs/implemented-vs-pending.md)
 - Measured results of the quality checks: [`docs/acceptance-report.md`](docs/acceptance-report.md)
@@ -108,9 +111,10 @@ The test suites create their own throwaway `bp-e2e-*` / `bp-test-*` accounts and
 
 ```
 app/                      Next.js app: src/, database migrations (supabase/), tests (tests/, e2e/), scripts/
-docs/                     Consolidated SRS, use cases, contracts, decision log, traceability, stage handoffs,
-                          acceptance report, implemented-vs-pending checklist
+docs/                     Final-project documents, SRS, use cases, contracts, decision log, traceability, stage
+                          handoffs, acceptance report, implemented-vs-pending checklist, diagrams/
 implementation-prompts/   The phased prompts used to build the app with an AI coding assistant
+scripts/final-package/    Draws docs/diagrams/ and builds the final submission package
 *.pdf, *.docx, *.html,    Original project materials: business plan, backlogs, test case specification,
 *.svg, functional-…md     architecture specification and diagram, UML diagrams, UI reference, Assignment 1 prototype
 ```

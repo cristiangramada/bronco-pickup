@@ -2,6 +2,8 @@
 
 Version 1.0 implementation baseline, November 5, 2026. Prepared for CS 4800.02 Fall 2026. This specification consolidates the existing project requirements into a development reference for a responsive, customer-facing CPP pickup sports application.
 
+> **As built (final project, 2026-12-10).** The wording below is kept as the historical baseline. Changes decided later, each in `decision-log.md`: atmosphere was removed from FR-04 and FR-05 (A13); NFR-04 is out of scope (A16); NFR-09 is judged on Chrome, Edge and Safari (A15); NFR-02 page loads are judged at 95% within 3 seconds (A17). Hosting is Vercel and Supabase as planned; the app runs at `https://broncopickup.me`. Results: `test-plan-and-results.md`.
+
 ## Purpose and users
 
 Students create, discover and join informal campus games, coordinate in a participant room and track upcoming activities. Visitors browse; authenticated students manage their own activity; organizers edit owned games; trusted administrators review reported content. Supabase provides authentication and persistent data; Vercel is the planned hosting platform.

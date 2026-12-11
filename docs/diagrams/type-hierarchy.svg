@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="820" viewBox="0 0 1180 820" role="img" aria-label="Bronco Pickup: type hierarchy and relationships (TypeScript, app/src)">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  <marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#374151" stroke-width="1.3"/></marker>
+  <marker id="triangle" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12 z" fill="#ffffff" stroke="#374151" stroke-width="1.2"/></marker>
+  <marker id="diamond" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="14" markerHeight="10" orient="auto-start-reverse"><path d="M1,5 L7,1 L13,5 L7,9 z" fill="#374151"/></marker>
+</defs>
+<rect width="1180" height="820" fill="#ffffff"/>
+<title>Bronco Pickup: type hierarchy and relationships (TypeScript, app/src)</title><text x="20" y="30" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#1f2937">Bronco Pickup: type hierarchy and relationships (TypeScript, app/src)</text>
+<text x="20.0" y="52.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" font-weight="normal" fill="#4b5563">The code uses modules, functions and TypeScript types, not class hierarchies. AppError is the only class. Arrows show how the types build on each other.</text>
+<rect x="40.0" y="80.0" width="220.0" height="66.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="150.0" y="99.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#1f2937">Error</text>
+<text x="50.0" y="118.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">(JavaScript built-in)</text>
+<rect x="40.0" y="200.0" width="220.0" height="120.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="150.0" y="215.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«class» application/errors.ts</text>
+<rect x="41.0" y="216.0" width="218.0" height="24" fill="#1e4d36"/>
+<text x="150.0" y="232.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">AppError</text>
+<text x="50.0" y="258.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">code: ErrorCode</text>
+<text x="50.0" y="274.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">fieldErrors?: FieldErrors</text>
+<text x="50.0" y="290.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">get status(): number</text>
+<polyline points="150.0,200.0 150.0,146.0" fill="none" stroke="#374151" stroke-width="1.3" marker-end="url(#triangle)"/>
+<rect x="169.4" y="166.0" width="51.1" height="18.0" fill="#ffffff" opacity="0.92"/>
+<text x="195.0" y="178.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563">extends</text>
+<rect x="40.0" y="360.0" width="220.0" height="130.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="150.0" y="375.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«type»</text>
+<rect x="41.0" y="376.0" width="218.0" height="24" fill="#1e4d36"/>
+<text x="150.0" y="392.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">ErrorCode</text>
+<text x="50.0" y="418.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">VALIDATION · UNAUTHENTICATED</text>
+<text x="50.0" y="434.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">FORBIDDEN · NOT_FOUND · FULL</text>
+<text x="50.0" y="450.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">STARTED · VERSION_CONFLICT</text>
+<text x="50.0" y="466.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">… (11 codes → HTTP status)</text>
+<polyline points="150.0,320.0 150.0,360.0" fill="none" stroke="#374151" stroke-width="1.3" marker-end="url(#open)"/>
+<rect x="330.0" y="80.0" width="250.0" height="150.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="455.0" y="95.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«interface» application/dto.ts</text>
+<rect x="331.0" y="96.0" width="248.0" height="24" fill="#1e4d36"/>
+<text x="455.0" y="112.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">GameSummary</text>
+<text x="340.0" y="138.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">id, title, sport, startsAt</text>
+<text x="340.0" y="154.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">location, skillLevel</text>
+<text x="340.0" y="170.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">participantCount, maxPlayers</text>
+<text x="340.0" y="186.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">status: DisplayGameStatus</text>
+<text x="340.0" y="202.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">organizerName: string | null</text>
+<rect x="330.0" y="290.0" width="250.0" height="96.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="455.0" y="305.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«type» = GameSummary &amp; {…}</text>
+<rect x="331.0" y="306.0" width="248.0" height="24" fill="#1e4d36"/>
+<text x="455.0" y="322.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">DiscoveryCard</text>
+<text x="340.0" y="348.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">status: open | full</text>
+<text x="340.0" y="364.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">spotsLeft: number</text>
+<rect x="330.0" y="440.0" width="250.0" height="82.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="455.0" y="455.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«type» = DiscoveryCard &amp; {…}</text>
+<rect x="331.0" y="456.0" width="248.0" height="24" fill="#1e4d36"/>
+<text x="455.0" y="472.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">MyGameCard</text>
+<text x="340.0" y="498.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">isOrganizer: boolean</text>
+<polyline points="455.0,290.0 455.0,230.0" fill="none" stroke="#374151" stroke-width="1.3" marker-end="url(#triangle)"/>
+<polyline points="455.0,440.0 455.0,386.0" fill="none" stroke="#374151" stroke-width="1.3" marker-end="url(#triangle)"/>
+<rect x="464.0" y="252.0" width="81.9" height="18.0" fill="#ffffff" opacity="0.92"/>
+<text x="505.0" y="264.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563">intersection</text>
+<rect x="464.0" y="406.0" width="81.9" height="18.0" fill="#ffffff" opacity="0.92"/>
+<text x="505.0" y="418.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563">intersection</text>
+<rect x="640.0" y="80.0" width="260.0" height="200.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="770.0" y="95.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«interface»</text>
+<rect x="641.0" y="96.0" width="258.0" height="24" fill="#1e4d36"/>
+<text x="770.0" y="112.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">GameDetail</text>
+<text x="650.0" y="138.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">id, title, sport, description</text>
+<text x="650.0" y="154.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">startsAt, location, skillLevel</text>
+<text x="650.0" y="170.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">maxPlayers, participantCount</text>
+<text x="650.0" y="186.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">spotsLeft, status</text>
+<text x="650.0" y="202.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">isUpdated, version</text>
+<text x="650.0" y="218.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">viewer: {isOrganizer, isMember} | null</text>
+<text x="650.0" y="234.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">organizer: PersonRef | null</text>
+<text x="650.0" y="250.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">participants: PersonRef[] | null</text>
+<rect x="640.0" y="360.0" width="260.0" height="96.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="770.0" y="375.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«interface»</text>
+<rect x="641.0" y="376.0" width="258.0" height="24" fill="#1e4d36"/>
+<text x="770.0" y="392.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">PersonRef</text>
+<text x="650.0" y="418.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">id, displayName</text>
+<text x="650.0" y="434.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">avatarPath: string | null</text>
+<polyline points="770.0,280.0 770.0,360.0" fill="none" stroke="#374151" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamond)"/>
+<rect x="778.6" y="306.0" width="112.7" height="32.0" fill="#ffffff" opacity="0.92"/>
+<text x="835.0" y="318.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563">organizer,</text>
+<text x="835.0" y="332.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563">participants 0..*</text>
+<rect x="950.0" y="80.0" width="210.0" height="150.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="1055.0" y="95.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«union» application/auth.ts</text>
+<rect x="951.0" y="96.0" width="208.0" height="24" fill="#1e4d36"/>
+<text x="1055.0" y="112.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">Viewer</text>
+<text x="960.0" y="138.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">visitor</text>
+<text x="960.0" y="154.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">| student {userId, email,</text>
+<text x="960.0" y="170.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">     profile}</text>
+<text x="960.0" y="186.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">| profile_missing {userId,</text>
+<text x="960.0" y="202.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">     email}</text>
+<rect x="950.0" y="270.0" width="210.0" height="82.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="1055.0" y="285.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«type» server/session.ts</text>
+<rect x="951.0" y="286.0" width="208.0" height="24" fill="#1e4d36"/>
+<text x="1055.0" y="302.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">SignedInViewer</text>
+<text x="960.0" y="328.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">Exclude&lt;Viewer, visitor&gt;</text>
+<polyline points="1055.0,270.0 1055.0,230.0" fill="none" stroke="#374151" stroke-width="1.3" marker-end="url(#triangle)"/>
+<rect x="950.0" y="390.0" width="210.0" height="96.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="1055.0" y="405.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«interface» Viewer.profile</text>
+<rect x="951.0" y="406.0" width="208.0" height="24" fill="#1e4d36"/>
+<text x="1055.0" y="422.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">OwnProfileSummary</text>
+<text x="960.0" y="448.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">displayName, avatarPath</text>
+<text x="960.0" y="464.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">role</text>
+<polyline points="1160.0,160.0 1172.0,160.0 1172.0,438.0 1160.0,438.0" fill="none" stroke="#374151" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamond)"/>
+<rect x="40.0" y="560.0" width="270.0" height="190.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="175.0" y="575.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«union» application/participation.ts</text>
+<rect x="41.0" y="576.0" width="268.0" height="24" fill="#1e4d36"/>
+<text x="175.0" y="592.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">ParticipationOutcome</text>
+<text x="50.0" y="618.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">ok: true, kind: joined | already_joined</text>
+<text x="50.0" y="634.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">          | left | not_member,</text>
+<text x="50.0" y="650.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">          result: ParticipationResult</text>
+<text x="50.0" y="666.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">| ok: false, kind: full | started</text>
+<text x="50.0" y="682.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">  | unavailable | forbidden</text>
+<text x="50.0" y="698.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">  | signed_out | uncertain</text>
+<rect x="340.0" y="560.0" width="250.0" height="118.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="465.0" y="575.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«interface»</text>
+<rect x="341.0" y="576.0" width="248.0" height="24" fill="#1e4d36"/>
+<text x="465.0" y="592.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">ParticipationResult</text>
+<text x="350.0" y="618.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">gameId, isMember, changed</text>
+<text x="350.0" y="634.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">participantCount, maxPlayers</text>
+<text x="350.0" y="650.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">spotsLeft, status</text>
+<polyline points="310.0,620.0 340.0,620.0" fill="none" stroke="#374151" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamond)"/>
+<rect x="640.0" y="520.0" width="260.0" height="130.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="770.0" y="535.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«interface» application/messages.ts</text>
+<rect x="641.0" y="536.0" width="258.0" height="24" fill="#1e4d36"/>
+<text x="770.0" y="552.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">GameMessage</text>
+<text x="650.0" y="578.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">id, gameId, body, createdAt</text>
+<text x="650.0" y="594.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">author: MessageAuthor</text>
+<text x="650.0" y="610.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">(MessagePage: items,</text>
+<text x="650.0" y="626.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937"> nextCursor)</text>
+<rect x="640.0" y="670.0" width="260.0" height="114.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="770.0" y="685.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«interface» application/moderation.ts</text>
+<rect x="641.0" y="686.0" width="258.0" height="24" fill="#1e4d36"/>
+<text x="770.0" y="702.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">ModerationReport</text>
+<text x="650.0" y="728.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">id, targetType, targetId, reason</text>
+<text x="650.0" y="744.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">status: pending | dismissed | removed</text>
+<text x="650.0" y="760.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">game or message evidence</text>
+<rect x="950.0" y="540.0" width="210.0" height="82.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="1055.0" y="555.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«interface» domain/discovery-rules</text>
+<rect x="951.0" y="556.0" width="208.0" height="24" fill="#1e4d36"/>
+<text x="1055.0" y="572.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">SortKey</text>
+<text x="960.0" y="598.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">startsAt, id</text>
+<rect x="950.0" y="680.0" width="210.0" height="96.0" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<text x="1055.0" y="695.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#4b5563" font-style="italic">«interface» extends SortKey</text>
+<rect x="951.0" y="696.0" width="208.0" height="24" fill="#1e4d36"/>
+<text x="1055.0" y="712.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff">DiscoveryCursor</text>
+<text x="960.0" y="738.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">direction, fingerprint</text>
+<text x="960.0" y="754.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" font-weight="normal" fill="#1f2937">(+ SortKey)</text>
+<polyline points="1055.0,680.0 1055.0,622.0" fill="none" stroke="#374151" stroke-width="1.3" marker-end="url(#triangle)"/>
+<text x="20.0" y="808.0" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="11.5" text-anchor="start" font-weight="normal" fill="#4b5563">Legend: hollow triangle = extends / builds on; diamond + arrow = contains (composition); open arrow = uses.</text>
+</svg>
