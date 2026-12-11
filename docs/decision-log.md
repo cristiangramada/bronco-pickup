@@ -201,3 +201,15 @@ Decided by the project owner (Cristian) on 2026-12-10, **after** three staging l
 - The request part is unchanged: at least 95% of game-list, details, My Games, join/leave and message requests within 2 seconds, each group on its own.
 - The original wording in `functional-requirements.md` and `software-requirements-specification.md` stays as the historical record; this entry is the record of the final project's scope.
 
+
+# Amendment — production environment, 2026-12-10
+
+## A18 Production reuses the staging environment (amends phase prompt 13, step 2)
+
+Decided by the project owner (Cristian) on 2026-12-10 for Stage 14b. Jennifer and Garrison weren't available to confirm it: Cristian is finishing the final project alone.
+
+- **One hosted environment.** Production is the Stage 14a environment: the Supabase project `bronco-pickup-staging` and the Vercel project `bronco-pickup-staging` (Function Region `pdx1`). It now answers at `https://broncopickup.me` (`www` redirects there); `https://bronco-pickup-staging.vercel.app` keeps working and reaches the same database.
+- **Effect:** one environment to set up, keep awake and review for cost; the Free plan's second active Supabase project stays unused. The Stage 13 load-test and Safari results were measured on this same environment.
+- **What changes:** phase prompt 13 asks for separate production data. There is none: data created while testing (the Stage 12 and Safari test games, earlier test accounts) stays visible on the production site. Load tests (`app/scripts/load-test/`) still run against this database, so run `cleanup.sql` after each one and don't run one during a demo.
+- **Still true:** pull requests build no previews ("Only build production"), so nothing untrusted points at this data; no secret key is on Vercel; `db reset` and `config push` are never run against it.
+- The runbook names the environment "production" from Stage 14b on; the project names keep the word "staging" (renaming changes nothing that matters and risks breaking links).
