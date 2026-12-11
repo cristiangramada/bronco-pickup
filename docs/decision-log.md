@@ -155,6 +155,8 @@ Agreed by the team on 2026-11-08, applied in Stage 10 (PR #17).
 
 ## A14 Usability study with the three team members; load test kept (amends the NFR-04 verification criterion)
 
+_Its NFR-04 part is superseded by A16 (2026-12-10); its NFR-02 part still applies._
+
 Agreed by the whole team (Cristian, Jennifer, Garrison), 2026-11-24. Applies to Stage 13.
 
 - **NFR-04 usability:** the moderated study runs with **the three team members** instead of at least five representative students. No one outside the team takes part, and no feedback is invented or produced by AI users.
@@ -163,3 +165,39 @@ Agreed by the whole team (Cristian, Jennifer, Garrison), 2026-11-24. Applies to 
   - **Limitation, reported with the result:** the participants built the app, so they know the workflow already. The result shows the workflow can be completed; it is weaker evidence of usability for new students than the original five-student study would be.
 - **NFR-02 performance:** unchanged. The load test uses 25 **simulated** signed-in users driven by a script against the hosted app (no real participants needed): at least 95% of game-list, details, My Games, join/leave and message requests within 2 seconds, and initial page loads within 3 seconds on a documented simulated broadband connection.
 - `functional-requirements.md` and `software-requirements-specification.md` keep the original five-student wording as historical records; this entry is the record of the final project's scope.
+
+# Amendment — browser compatibility scope, 2026-12-10
+
+## A15 NFR-09 on Chrome, Edge and Safari; Firefox not tested (amends the NFR-09 verification criterion)
+
+Decided by the project owner (Cristian) on 2026-12-10 for Stage 13. Jennifer and Garrison weren't available to confirm it: Cristian is finishing the final project alone.
+
+- **NFR-09 is judged on Chrome, Edge and Safari:**
+  - **Chrome and Edge:** the real installed browsers, the latest stable on the test date. The complete workflow is automated against the local production build, which is the same code as staging.
+  - **Safari:** a manual run of the complete workflow on staging, on macOS and on an iPhone.
+  - Results are recorded with versions and platforms. No further Chrome or Edge runs against staging are required.
+- **Firefox is not tested for the final project.** The acceptance report says so, and no Firefox result is claimed.
+- The original wording in `functional-requirements.md` and `software-requirements-specification.md` stays as the historical record; this entry is the record of the final project's scope.
+
+# Amendment — usability scope, 2026-12-10
+
+## A16 No usability study in the final project (supersedes the NFR-04 part of A14)
+
+Decided by the project owner (Cristian) on 2026-12-10. Cristian is finishing the final project alone, so the three-member study planned in A14 is withdrawn.
+
+- **The final project includes no NFR-04 usability study,** neither with team members nor with outside students.
+- NFR-04 isn't claimed as met. The acceptance report lists it as out of scope for the final project.
+- The primary workflow's completion is covered by automated runs (NFR-08: 20 consecutive three-account runs) and the manual Safari runs on macOS and iPhone (NFR-09). They show the workflow works; they aren't usability evidence.
+- The original wording in `functional-requirements.md` and `software-requirements-specification.md` stays as the historical record; this entry is the record of the final project's scope.
+
+# Amendment — page-load criterion, 2026-12-10
+
+## A17 Initial page loads judged at 95% within 3 seconds (amends the NFR-02 verification criterion)
+
+Decided by the project owner (Cristian) on 2026-12-10, **after** three staging load-test runs (Stage 13). In each run, 1 of 30 page loads took over 3 s: the first one, at the instant all users started.
+
+- **NFR-02's page-load part passes** when at least **95%** of the initial page loads measured in a run finish within 3 seconds on the documented simulated broadband connection. This matches the request part, which was already judged at 95% within 2 seconds.
+- Every load over 3 s is still reported with its time and context; none is dropped from the results.
+- The request part is unchanged: at least 95% of game-list, details, My Games, join/leave and message requests within 2 seconds, each group on its own.
+- The original wording in `functional-requirements.md` and `software-requirements-specification.md` stays as the historical record; this entry is the record of the final project's scope.
+

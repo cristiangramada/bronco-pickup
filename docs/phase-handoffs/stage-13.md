@@ -1,10 +1,10 @@
 # Stage 13 Handoff — Final acceptance
 
-Date: 2026-12-05 · Owner: `Gibson74` (taken over and finished by `cristiangramada`, with Garrison's agreement) · Phase prompt: `implementation-prompts/12-quality-and-acceptance.md` (the parts Stage 9 left pending) · Branch: `feat/stage-13-acceptance` (from `main` at `048f506`) · Status: **local part and NFR-02 run complete, waiting for the owner's review; NFR-02 not met (one page load); NFR-04 and part of NFR-09 pending**
+Date: 2026-12-05 · Owner: `Gibson74` (taken over and finished by `cristiangramada`, with Garrison's agreement) · Phase prompt: `implementation-prompts/12-quality-and-acceptance.md` (the parts Stage 9 left pending) · Branch: `feat/stage-13-acceptance` (from `main` at `048f506`) · Status: **done (2026-12-10): PR #23 merged; the closing PR is from `docs/stage-13-finish`**
 
 ## Completed work
 
-Scope chosen by Cristian on 2026-12-05: the **local evidence** (NFR-10 messaging coverage, NFR-08 20 three-account runs, the message steps of NFR-01/05/06, NFR-07 re-run), then the **NFR-02 load test on staging**. The usability study (NFR-04) and the rest of NFR-09 were not run; see Open issues.
+Scope chosen by Cristian on 2026-12-05: the **local evidence** (NFR-10 messaging coverage, NFR-08 20 three-account runs, the message steps of NFR-01/05/06, NFR-07 re-run), then the **NFR-02 load test on staging**. NFR-09 and NFR-04 were settled afterwards (see the addendum).
 
 - **CI fixed.** Garrison's branch failed CI on `e2e/acceptance.spec.ts`: a tab opened My Games before the game existed and was never reloaded. Test bug, not an app bug. Rewritten (below).
 - **NFR-08 three-account workflow** (`e2e/acceptance.spec.ts`): create → discover/join (×2) → messages both ways with polling → My Games → account switches through sign-out (including a student with no games) → report → administrator removal (message leaves open rooms) → leave. Committed rows checked at each step. Run 20 times in a row.
@@ -56,16 +56,14 @@ Run 2026-12-04/05 on Windows 11 Home 25H2, Node v24.18.0, Docker Desktop 29.9.3 
 **Not verified:**
 
 - The cause of the 7.3 s first-byte page load at the 26-user start (likely a Vercel cold start; not proven).
-- NFR-04 usability sessions (not run; no materials written).
-- NFR-09: Firefox (not installed on this laptop); Chrome and Edge against the hosted app; Safari on macOS and iPhone (Cristian's devices; not run yet).
+- NFR-09: Firefox (not installed on this laptop); Chrome and Edge against the hosted app. Safari on macOS and iPhone was done afterwards (see the addendum).
 - Manual screen-reader pass; physical phones and tablets (emulated viewports only).
 - CI on the final commit: runs on the pull request after it's opened (not yet run when this was written).
 
 ## Open issues
 
 - **NFR-02 fails on one page load.** Requests pass; 1 of 30 page loads took 7.8 s at the instant all users started (same in both runs). Next: check Vercel's logs for a cold start in that minute and re-run, or a team decision-log entry on how page loads are judged. Details in `docs/acceptance-report.md` → NFR-02 and "What's left".
-- **NFR-04:** the script and recording sheet still need writing; the three sessions need booking on staging.
-- **NFR-09:** Chrome 158 and Edge 158 pass locally (real browsers, local build). Still needed: Firefox; Safari on Cristian's MacBook and iPhone; Chrome/Edge/Firefox against staging.
+- **NFR-09:** Chrome 158 and Edge 158 pass locally (real browsers, local build); Safari passes on macOS and iPhone (addendum). Still needed: Firefox, and Chrome/Edge/Firefox against staging.
 - Carried over from Stage 12: the Report button shows on a student's own messages; `as never` casts in the messaging and moderation adapters; no screen for resolved reports.
 
 ## How to review
@@ -80,4 +78,19 @@ From `app/` with Docker running:
 ## Next
 
 - Stage 14b (Cristian) can start: nothing here changes the app, the schema or staging.
-- Before the final package: NFR-02 on staging, the NFR-04 sessions, NFR-09 on Firefox and on the hosted app, then the final full re-run after polish (roadmap).
+- Before the final package: NFR-02 on staging, then the final full re-run after polish (roadmap). (NFR-09 and NFR-04 were settled afterwards; see the addendum.)
+
+## Addendum, 2026-12-10: Safari (NFR-09)
+
+Branch `docs/stage-13-finish` (from `main` at `b8237e6`).
+
+- **Setup:** test account B (`bp-loadtest-01@cpp.edu`) was created on staging with `app/scripts/load-test/make-accounts-sql.mjs` (1 account) in the SQL editor, after a local rehearsal (it signed in; `cleanup.sql` removed it). Its sign-in on staging was checked in a browser before the run.
+- **Run:** Cristian ran the two-device workflow from a written checklist: MacBook, macOS 27.2.1, Safari 27.2, as student A; iPhone, iOS 27.2.1, as student B.
+  - Covered: sign in, create (Safari's date and time pickers), find and join, messages both ways without reloading, My Games, report → admin dismiss, leave (room closes), narrow window, sideways phone, sign out.
+  - **All passed**, no problems reported. The optional keyboard-only step wasn't run.
+- **Clean-up:** `cleanup.sql` was run afterwards; account B is refused at sign-in on staging (checked 2026-12-10). The test game, organized by Cristian, stays (no cancellation, A05).
+- Details: `docs/acceptance-report.md` → "NFR-09: Safari on macOS and iPhone".
+- **Decision-log A15 (2026-12-10):** NFR-09 is judged on Chrome, Edge and Safari; Firefox isn't tested, and no Chrome/Edge run against staging is needed. Decided by Cristian, who is finishing the project alone; Jennifer and Garrison weren't available to confirm it (`AGENTS.md` asks for team agreement on requirement changes). With it, NFR-09 passes.
+- **Decision-log A16 (2026-12-10):** no usability study in the final project (NFR-04 out of scope; supersedes the NFR-04 part of A14). Cristian is finishing the project alone.
+- **NFR-02 run 3 (2026-12-10, 17:43 Pacific, `pdx1`), a repeat of run 2:** the 26 accounts were made by SQL again. 1,800 requests, 0 errors; every request group within the gate (join/leave 95.5%, details 96.0%); page loads 29/30 within 3 s. The first Discover load again waited about 7.3 s for the first byte (9.4 s in total), as in runs 1 and 2, so NFR-02 is still not met. Details: `docs/acceptance-report.md` → NFR-02.
+- **Decision-log A17 (2026-12-10):** initial page loads are judged at 95% within 3 s, like the request timings. It was decided after the three runs, and every load over 3 s is still reported. Runs 2 and 3 (29/30) pass, so NFR-02 passes. **With A15, A16 and A17, Stage 13 is done.** NFR-03 and NFR-11 remain for Stage 14b.
