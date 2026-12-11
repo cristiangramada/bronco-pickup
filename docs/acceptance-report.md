@@ -12,7 +12,7 @@ Every Stage 13 result below was **measured** between 2026-12-04 and 2026-12-10: 
   - NFR-02 passes on staging under decision-log A17, with every page load over 3 s still reported.
   - NFR-09 passes under A15 (Chrome, Edge, Safari; Firefox not tested).
   - NFR-04 is out of scope (A16).
-- **Stage 14b (2026-12-10):** production runs at `https://broncopickup.me` (decision-log A18: it is the staging environment under its production address). NFR-03: passes for one 30-minute test session (31 of 31 checks; the workflow passed 35 minutes before it). There is no live demo: the professor replaced the live presentations with a recorded one (about 2026-12-03, because of a rain hazard).. NFR-11 passes: every hosted service shows $0 and usage far inside the free plans.
+- **Stage 14b (2026-12-10):** production runs at `https://broncopickup.me` (decision-log A18: it is the staging environment under its production address). NFR-03: passes for one 30-minute test session (31 of 31 checks; the workflow passed 35 minutes before it). There is no live demo: the professor replaced the live presentations with a recorded one (about 2026-12-03, because of a rain hazard). NFR-11 passes: every hosted service shows $0 and usage far inside the free plans.
 - **Final re-run:** polish was skipped (2026-12-10) and no application code changed after Stage 13, so the final re-run is CI's full run on `main` at `890d9a2`: both CI jobs passed on 2026-12-10: `app` (lint, typecheck, unit tests, build) and `integration` (database and browser tests), run 48711970201.
 - The CI failure on Garrison's branch was a test bug, fixed (see [Fixes](#fixes-made-in-stage-13)).
 
@@ -309,6 +309,8 @@ Dashboards viewed by Cristian on 2026-12-10, about 19:00; figures copied from hi
 ---
 
 ## Stage 9 results (Assignment 2 initial release, 2026-11-08)
+
+> **Historical: Assignment 2 results (2026-11-08).** Superseded by the final-project results above; kept as the record of the initial release. Statements below such as "Final project release: not ready" describe November 8, before Stages 10–14b added messaging (FR-10), moderation (FR-12) and the hosted app.
 
 Date: 2026-11-08 · Stage 9 · Branch `feat/stage-09-quality-package` (from `main` at `6da4a16`) · Phase prompt: `implementation-prompts/12-quality-and-acceptance.md`, parts relevant to the initial release.
 
