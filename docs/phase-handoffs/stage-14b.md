@@ -1,6 +1,6 @@
 # Stage 14b Handoff — Production deployment and final handoff
 
-Date: 2026-12-10 · Owner: `cristiangramada` · Phase prompt: `implementation-prompts/13-deployment-and-handoff.md` (the parts Stage 14a didn't do: production, NFR-03, NFR-11, recovery) · Branch: `docs/stage-14b-production` (from `main` at `5b4257f`) · Status: **complete, waiting for the owner's review (PR pending)**
+Date: 2026-12-10 · Owner: `cristiangramada` · Phase prompt: `implementation-prompts/13-deployment-and-handoff.md` (the parts Stage 14a didn't do: production, NFR-03, NFR-11, recovery) · Branch: `docs/stage-14b-production` (from `main` at `5b4257f`) · Status: **merged via PR #25** (2026-12-10)
 
 ## Completed work
 
@@ -79,6 +79,6 @@ No application code, route, RPC, table, migration or contract changed.
 
 ## Next
 
-- Polish (roadmap), then the final full re-run of the checks.
+- Polish: skipped (Cristian, 2026-12-10). The final re-run is CI on `main` after this PR (recorded in `docs/progress-checklist.md`).
 - No live demo is planned (recorded presentation instead). If one is scheduled after all: the runbook's "Before and during a demo", recorded in `docs/acceptance-report.md`.
 - The final package: add the hosted link `https://broncopickup.me`.

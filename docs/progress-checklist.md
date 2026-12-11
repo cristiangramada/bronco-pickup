@@ -30,12 +30,12 @@ In order: Jennifer (Stages 10–11), then Garrison (Stages 12–13), then Cristi
   - [x] NFR-02 load test on staging (runs 2026-12-05 and 2026-12-10): requests pass with staging functions in `pdx1`; page loads 29/30 within 3 s in runs 2 and 3, which passes under decision-log A17 (95%)
   - [x] NFR-04: out of scope for the final project (decision-log A16, 2026-12-10)
   - [x] NFR-09 browsers (decision-log A15, 2026-12-10): real Chrome and Edge pass locally; Safari on macOS and iPhone passes on staging; Firefox not tested
-- [~] Stage 14b — Production deployment & final handoff (NFR-03 uptime, NFR-11 cost) — Cristian (`cristiangramada`); branch `docs/stage-14b-production`, PR pending
+- [x] Stage 14b — Production deployment & final handoff (NFR-03 uptime, NFR-11 cost) — Cristian (`cristiangramada`); merged to `main` via PR #25 (2026-12-10)
   - [x] Production at `https://broncopickup.me` (2026-12-10): the staging environment under its own address (decision-log A18), functions in `pdx1`; checked from outside (DNS, HTTPS, `www` redirect, health, region, no secret in browser scripts)
   - [x] Three-account workflow on production, with report → dismiss and the `@cpp.edu`-only refusal (Cristian, Safari, 18:38–18:45)
   - [x] NFR-03 test session 1 (2026-12-10, 19:20–19:50 Pacific): 31/31 once-a-minute checks succeeded; workflow passed at 18:38–18:45. No live demo (the course switched to a recorded presentation)
   - [x] NFR-11 billing review (2026-12-10): $0 on every service, usage far inside the free plans
-- [ ] Polish, then a final full re-run of the checks — Cristian (`cristiangramada`)
+- [x] Polish: skipped (Cristian's decision, 2026-12-10). No application code changed after Stage 13, so the final full re-run is CI on `main` at `890d9a2` (after PR #25): both CI jobs passed on 2026-12-10: `app` (lint, typecheck, unit tests, build) and `integration` (database and browser tests), run 48711970201
 - [ ] Final-project package and submission — Cristian, with the team
 
 ## Handoffs
@@ -55,6 +55,6 @@ In order: Jennifer (Stages 10–11), then Garrison (Stages 12–13), then Cristi
 - [Stage 14a](phase-handoffs/stage-14a.md) (staging deployment; runbook: [deployment-runbook.md](deployment-runbook.md))
 - [Stage 13](phase-handoffs/stage-13.md) (final acceptance; addendum 2026-12-10)
 - [Stage 14b](phase-handoffs/stage-14b.md) (production; runbook: [deployment-runbook.md](deployment-runbook.md))
-- Next: polish, then the final package (see the [roadmap](roadmap.md)). New handoffs use [`phase-handoffs/TEMPLATE.md`](phase-handoffs/TEMPLATE.md) and are named by stage number, not phase-prompt number.
+- Next: the final package and submission (see the [roadmap](roadmap.md)). New handoffs use [`phase-handoffs/TEMPLATE.md`](phase-handoffs/TEMPLATE.md) and are named by stage number, not phase-prompt number.
 
 Release status: [acceptance report](acceptance-report.md) · [implemented vs pending](implemented-vs-pending.md)
