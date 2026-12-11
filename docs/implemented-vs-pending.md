@@ -1,6 +1,6 @@
 # Bronco Pickup — implemented versus pending (Assignment 2 initial release)
 
-As of 2026-11-28 (Stage 11 merged; Stage 14a staging deployed). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app, unless it says staging. A **staging** copy runs at `https://bronco-pickup-staging.vercel.app` (Stage 14a: one hosted two-account workflow passed; see [`phase-handoffs/stage-14a.md`](phase-handoffs/stage-14a.md)); production isn't deployed and nothing has been submitted to Canvas.
+As of 2026-12-10 (Stage 13 done; Stage 14a staging deployed). Requirement wording: [`../functional-requirements.md`](../functional-requirements.md). Evidence and measured results: [`acceptance-report.md`](acceptance-report.md). Everything below was run on a local Supabase stack (Docker) with a production build of the app, unless it says staging. A **staging** copy runs at `https://bronco-pickup-staging.vercel.app` (Stage 14a: one hosted two-account workflow passed; see [`phase-handoffs/stage-14a.md`](phase-handoffs/stage-14a.md)); production isn't deployed and nothing has been submitted to Canvas.
 
 Key: ✅ implemented and verified locally · 🟡 partly verified (what's missing is named) · ⏳ pending (final project)
 
@@ -25,16 +25,16 @@ Key: ✅ implemented and verified locally · 🟡 partly verified (what's missin
 
 | | Requirement | Status for this release |
 |---|---|---|
-| 🟡 | NFR-01 Responsive design | Create → discover → join → My Games → leave passes at 375, 768, 1024 and 1440 px. The message-room screen is implemented; responsive evidence remains part of Stage 13 acceptance. |
-| ⏳ | NFR-02 Performance (25 users, 95% < 2 s; pages < 3 s) | **Pending**, not run. Needs a load test against a representative deployment. |
+| ✅ | NFR-01 Responsive design | The whole workflow including the game room passes at 375, 768, 1024 and 1440 px (Stage 13), and on a real iPhone in Safari. |
+| ✅ | NFR-02 Performance (25 users, 95% < 2 s; pages < 3 s, judged at 95% per decision-log A17) | Staging load test (Stage 13): every request group within 2 s for ≥ 95%; page loads 29/30 within 3 s in runs 2 and 3. The one slow load (first request at the burst start) is reported. |
 | ⏳ | NFR-03 Availability during demos | **Pending**: needs a deployment and once-per-minute health checks during the demo sessions. `/api/health` and `/api/health/ready` exist. |
-| ⏳ | NFR-04 Usability study (3 team members, decision-log A14; originally 5 students) | **Pending** (Stage 13). No results have been collected or invented. |
-| 🟡 | NFR-05 Accessibility | Existing workflow checks pass; the message room has labels, keyboard controls, plain text and live updates. A dedicated axe/manual screen-reader pass remains for Stage 13. |
-| 🟡 | NFR-06 Security and authorization | Existing operations and Stage 11 message authorization (default-deny table, participant-only RPCs) are covered locally. Reporting authorization remains pending with FR-12; final acceptance still needs the complete matrix. |
+| — | NFR-04 Usability study | **Out of scope** for the final project (decision-log A16). No usability results were collected or invented. |
+| 🟡 | NFR-05 Accessibility | 0 serious/critical axe findings on every workflow screen, including the room and moderation screens; keyboard-only runs pass (Stage 13). No manual screen-reader pass. |
+| ✅ | NFR-06 Security and authorization | Database authorization tests for every operation, including messaging and moderation; cache isolation covers the room and admin page; no secrets in browser code (Stage 13). |
 | ✅ | NFR-07 Data integrity and concurrency | Exactly 1 of 20 (and of 25) simultaneous final-slot joins succeeds, never over capacity; 58 of 58 cross-view checks agree (details, discovery, My Games, committed rows). |
-| 🟡 | NFR-08 Reliability (20 runs, 3 accounts) | The prior workflow has 20 passing runs; Stage 11 adds persisted/retry-safe messaging. The fixed three-account end-to-end acceptance run remains pending. |
-| ⏳ | NFR-09 Browser compatibility | **Pending**: only Playwright's Chromium 158 was used. Real Chrome, Edge, Firefox and Safari have not been tested. |
-| 🟡 | NFR-10 Maintainability and testability | Lint, typecheck and build clean; 431 unit, 240 database and 149 browser tests pass (Stage 11, 2026-11-28). Messaging has database and browser tests but no coverage figure yet (Stage 13). |
+| ✅ | NFR-08 Reliability (20 runs, 3 accounts) | 20/20 consecutive three-account runs with messages, account switches and report → removal (Stage 13). |
+| ✅ | NFR-09 Browser compatibility (Chrome, Edge, Safari per decision-log A15) | Real Chrome and Edge pass the workflow; Safari passes on macOS and iPhone. Firefox not tested (A15). |
+| ✅ | NFR-10 Maintainability and testability | Lint, typecheck and build clean; all suites pass; every critical module ≥ 80% statements, messaging 96.7% combined (Stage 13). |
 | ⏳ | NFR-11 Cost ($0 hosted, free plans) | **Pending**: staging runs on free plans only (Supabase Free, Vercel Hobby, Resend Free, Student Pack domain free for the first year), but the billing dashboards haven't been reviewed yet (Stage 14b). No paid AI service is used at runtime. |
 
 ## Also not in this release
