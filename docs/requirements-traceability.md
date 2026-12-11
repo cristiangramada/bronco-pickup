@@ -241,3 +241,7 @@ Evidence: [`phase-handoffs/stage-14b.md`](phase-handoffs/stage-14b.md) and the S
 - NFR-03: test session 1 on production, 2026-12-10 19:20–19:50 Pacific: 31 of 31 once-a-minute checks of `/api/health/ready` succeeded (185–558 ms, `pdx1`); the three-account workflow passed at 18:38–18:45, about 35 minutes before (the start waited for the campus DNS). Pass. No live demonstration remains: the professor replaced the live presentations with a recorded one (about 2026-12-03, because of a rain hazard), so the final project has no live demonstration.
 - NFR-06: no secret key in the browser scripts on production; the secret key isn't on Vercel.
 - NFR-11: pass for the final sprint (2026-12-10): Supabase Free with spend cap and $0.00 invoices, Vercel Hobby, Resend $0/mo, domain free with auto-renew off; usage far inside the free plans (Supabase database 0.028 GB, egress 0.039 GB; Vercel transfer 133.85 MB of 100 GB). Namecheap and GitHub $0 as stated by Cristian. No paid AI at runtime.
+
+## Status update — final package, 2026-12-10
+
+The current, consolidated traceability matrix (FR → use case → Exercise 8 test cases → automated tests → hosted checks → status, and NFR → method → result) is in [`test-plan-and-results.md`](test-plan-and-results.md), sections 4–5. The status lines at the top of this file are the original plan; the dated updates above record how each stage changed it.

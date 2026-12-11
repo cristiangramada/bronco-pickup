@@ -36,7 +36,7 @@ In order: Jennifer (Stages 10–11), then Garrison (Stages 12–13), then Cristi
   - [x] NFR-03 test session 1 (2026-12-10, 19:20–19:50 Pacific): 31/31 once-a-minute checks succeeded; workflow passed at 18:38–18:45. No live demo (the course switched to a recorded presentation)
   - [x] NFR-11 billing review (2026-12-10): $0 on every service, usage far inside the free plans
 - [x] Polish: skipped (Cristian's decision, 2026-12-10). No application code changed after Stage 13, so the final full re-run is CI on `main` at `890d9a2` (after PR #25): both CI jobs passed on 2026-12-10: `app` (lint, typecheck, unit tests, build) and `integration` (database and browser tests), run 48711970201
-- [ ] Final-project package and submission — Cristian, with the team
+- [~] Final-project package and submission — Cristian, with the team. Documents and the build script on `docs/final-package` (2026-12-10): charter, domain model and ER diagram, technical design with ten diagrams, test plan and results, build and deployment guide, release notes; package in `deliverables/final/` (one folder per course deliverable, source ZIP, README index). Mark `[x]` with the date when uploaded to Canvas
 
 ## Handoffs
 
