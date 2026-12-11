@@ -85,6 +85,7 @@ Rules: pages call application services; domain modules stay framework-free; data
 - Skill filter rule: choosing Beginner, Intermediate or Advanced also shows games open to all levels; choosing All levels shows only those.
 - `/games/[id]` shows the full details; "Back to games" returns to the last search in this tab.
 - Performance baseline (local only): `node scripts/discovery-baseline.mjs [games]` adds temporary games, times `list_games` through the API, prints the query plans and removes everything it added.
+- Uptime check for a demo session (NFR-03): `BP_UPTIME_URL=<site> BP_UPTIME_OUT=<folder> node scripts/uptime/check.mjs` checks `/api/health/ready` once a minute for 30 minutes and logs every check. Steps: `docs/deployment-runbook.md` → "Before and during a demo".
 
 ## Join and leave (Stage 7, FR-08/FR-09)
 

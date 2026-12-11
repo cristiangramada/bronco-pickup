@@ -1,5 +1,6 @@
 # Bronco Pickup — acceptance report
 
+- **Production (Stage 14b, 2026-12-10):** [Stage 14b results](#stage-14b-results-production-2026-12-10): the production address, NFR-03 availability and NFR-11 cost. Branch `docs/stage-14b-production` (from `main` at `5b4257f`). Phase prompt: `implementation-prompts/13-deployment-and-handoff.md`, the parts Stage 14a didn't do.
 - **Final project (Stage 13, 2026-12-05 to 2026-12-10):** this first part. Branch `feat/stage-13-acceptance` (Garrison's branch from `main` at `048f506`, finished by Cristian). Phase prompt: `implementation-prompts/12-quality-and-acceptance.md`, the parts Stage 9 left pending.
 - **Assignment 2 initial release (Stage 9, 2026-11-08):** the second part, [Stage 9 results](#stage-9-results-assignment-2-initial-release-2026-11-08), unchanged. Stage 13 re-ran its checks on the current code; the figures in that part are from 2026-11-08.
 
@@ -11,14 +12,15 @@ Every Stage 13 result below was **measured** between 2026-12-04 and 2026-12-10: 
   - NFR-02 passes on staging under decision-log A17, with every page load over 3 s still reported.
   - NFR-09 passes under A15 (Chrome, Edge, Safari; Firefox not tested).
   - NFR-04 is out of scope (A16).
-- **Not ready for the final release yet:** NFR-03 (uptime) and NFR-11 (cost) belong to Stage 14b, and the checks need a final re-run after polish.
+- **Stage 14b (2026-12-10):** production runs at `https://broncopickup.me` (decision-log A18: it is the staging environment under its production address). NFR-03: passes for one 30-minute test session (31 of 31 checks; the workflow passed 35 minutes before it). There is no live demo: the professor replaced the live presentations with a recorded one (about 2026-12-03, because of a rain hazard).. NFR-11 passes: every hosted service shows $0 and usage far inside the free plans.
+- **Still before the final release:** the final full re-run of the checks after polish (roadmap).
 - The CI failure on Garrison's branch was a test bug, fixed (see [Fixes](#fixes-made-in-stage-13)).
 
 ## Environment (Stage 13)
 
 | | |
 |---|---|
-| Machine | Windows 11 Home 25H2 (10.0.26200), one developer laptop |
+| Machine | Windows 11 Home 25H2 (10.0.26200), one developer PC |
 | Runtime | Node.js 24.18.0, npm 11.19.0 |
 | App | Next.js 16.4.5 production build (`next build` + `next start`), React 19.3.0, TypeScript 5.9.3 |
 | Data | Local Supabase stack via Supabase CLI 3.0.0 in Docker 29.9.3 (PostgreSQL 17, Auth, Storage, Mailpit), all 14 migrations from a fresh `npm run db:reset` |
@@ -35,7 +37,7 @@ Every Stage 13 result below was **measured** between 2026-12-04 and 2026-12-10: 
 | FR-12 Reporting and moderation | **Pass** | `e2e/moderation.spec.ts` (Garrison's new game-report → dismiss test and four-width checks), `tests/db/moderation.test.ts`, the report → removal step of every NFR-08 run |
 | NFR-01 Responsive | **Pass (local, Chromium)** | `e2e/release.spec.ts`: create → discover → join → **message** → My Games → leave at 375/768/1024/1440, now 15 screens per width (4 game-room screens added), 0 layout problems; report dialog, admin queue and review dialog at all four widths (`e2e/moderation.spec.ts`) |
 | NFR-02 Performance (page loads judged at 95%, decision-log A17) | **Pass per A17 (runs 2 and 3)** | Staging, 25 simultaneous users × 8 rounds, 1,800 checked requests per run, 0 errors. With functions in `pdx1` (runs 2 and 3), every request group is within the 95% / 2 s gate (run 3: join/leave 95.5%, details 96.0%). Page loads on throttled broadband: 29/30 and 29/30 within 3 s; the first Discover load at the burst start took 7.8 s and 9.4 s. Run 1 (`iad1`) failed both parts. See [NFR-02](#nfr-02-load-test-on-staging-25-simultaneous-users). |
-| NFR-03 Availability | **Pending (Stage 14b)** | |
+| NFR-03 Availability | **Pass (Stage 14b test session, 2026-12-10)**; no live demonstration in the final project | Stage 14b, production: see [NFR-03](#nfr-03-availability-production). |
 | NFR-04 Usability | **Out of scope (decision-log A16)** | No usability study in the final project; NFR-04 isn't claimed as met. No usability results were collected or invented. |
 | NFR-05 Accessibility | **Pass for the automated and keyboard checks (local, Chromium)** | 0 serious/critical axe findings on all 60 workflow screen checks (15 × 4 widths) plus the room, report dialog, admin queue and review dialog at four widths; keyboard-only run now sends a message and files a report, with a visible focus indicator on every focused control. Manual screen-reader pass: not done. |
 | NFR-06 Security | **Pass** | Database bypass matrix incl. messaging and moderation (`tests/db/`), cache-isolation test extended to the game room and `/admin/reports`, auth-expiry and secret checks re-run (see [Security](#security-re-check-nfr-06-messaging-and-moderation)) |
@@ -43,7 +45,7 @@ Every Stage 13 result below was **measured** between 2026-12-04 and 2026-12-10: 
 | NFR-08 Reliability (20 runs, 3 accounts) | **Pass** | **20/20 consecutive runs** of the three-account workflow with messages, account switches and report → removal, committed rows checked at every step (details below) |
 | NFR-09 Browsers (decision-log A15: Chrome, Edge, Safari; Firefox not tested) | **Pass (per A15)** | Real Chrome 158.0.8127.108 and Edge 158.0.4370.61 on Windows 11: the four-width workflow with messages, the keyboard-only runs and the three-account workflow, **18/18** (local production build). Safari 27.2 on macOS 27.2.1 and Safari on iOS 27.2.1: the whole two-device workflow passed on staging, manually (2026-12-10; see [Safari](#nfr-09-safari-on-macos-and-iphone-manual-staging)). **Firefox: not tested** (A15). Chrome and Edge ran against the local production build, the same code as staging. |
 | NFR-10 Maintainability | **Pass** | Lint 0 warnings, typecheck clean, build OK, all suites pass; every critical module ≥ 80% statements, messaging **86.7% unit / 96.7% combined** (table below) |
-| NFR-11 Cost | **Pending (Stage 14b)** | No paid AI runtime dependency (`app/package.json`). Hosted billing not reviewed in this stage. |
+| NFR-11 Cost | **Pass (Stage 14b, 2026-12-10)** | Supabase Free (spend cap on, invoices $0.00), Vercel Hobby, Resend free ($0/mo), domain free through the Student Pack with auto-renew off; usage far inside the free plans; no paid AI runtime dependency. See [NFR-11](#nfr-11-cost-and-billing-production). |
 
 ## Commands and results (Stage 13)
 
@@ -74,7 +76,7 @@ All in `app/` with Docker Desktop running, after `npm run db:reset`.
 
 **Setup:**
 
-- **Target:** `https://bronco-pickup-staging.vercel.app` (Vercel Hobby) with hosted Supabase `bronco-pickup-staging` (Free plan, `us-west-2`). The test ran from the laptop above, over its own internet connection.
+- **Target:** `https://bronco-pickup-staging.vercel.app` (Vercel Hobby) with hosted Supabase `bronco-pickup-staging` (Free plan, `us-west-2`). The test ran from the PC above, over its own internet connection.
 - **Script:** `app/scripts/load-test/run.mjs`, which replaces Garrison's draft. Steps in `docs/deployment-runbook.md` → "Load test".
 - **Accounts:** 26 confirmed `bp-loadtest-NN@cpp.edu` accounts, created beforehand in the SQL editor (`create-accounts.template.sql`, a bcrypt hash only, no email). 25 are the simulated users; the 26th is the page-load browser's account. Removed after each run with `cleanup.sql`. The secret key was never used.
 - **Dataset:** the staging data plus 10 "LOAD TEST" games (10 sports, 4 locations, 3–6 days ahead, capacity 30), each with one message.
@@ -129,10 +131,10 @@ Run 3, per endpoint:
 
 **Limitations:**
 
-- The test ran from one laptop over its own internet connection. Vercel Hobby and Supabase Free are shared infrastructure, so results vary between runs; every run is reported.
+- The test ran from one PC over its own internet connection. Vercel Hobby and Supabase Free are shared infrastructure, so results vary between runs; every run is reported.
 - The requests are the app's real HTTP requests, but the client is a script, so browser rendering time isn't included (the page-load part covers it).
 - 25 users all starting in the same second is harsher than classroom use. The failing page load and the stalls happen at exactly that moment.
-- The raw results (`results.json`, every sample) stayed on the laptop; these tables are copied from them.
+- The raw results (`results.json`, every sample) stayed on the PC; these tables are copied from them.
 
 ## NFR-09: Safari on macOS and iPhone (manual, staging)
 
@@ -232,7 +234,77 @@ Pages under `src/app/` are excluded from coverage (configured since Stage 1) and
 ## What's left for the final release
 
 - **NFR-01/NFR-05 on real devices.** One physical phone, an iPhone with Safari, passed the workflow (portrait and the details page sideways). Otherwise only emulated viewports were checked. No manual screen-reader pass.
-- **NFR-03, NFR-11:** Stage 14b.
+- **NFR-03, NFR-11:** done in Stage 14b (below).
+- **Final full re-run** of the checks after polish.
+
+## Stage 14b results (production, 2026-12-10)
+
+Measured on 2026-12-10 (Pacific time; UTC in brackets where a script logged it). Production is the Stage 14a environment under its own address (decision-log A18): Vercel project `bronco-pickup-staging` (Hobby, Function Region `pdx1`) and Supabase project `bronco-pickup-staging` (`us-west-2`, Free), now at `https://broncopickup.me`. Steps: `docs/deployment-runbook.md` → "Production address".
+
+### Production address, checked from outside
+
+Run from a Windows 11 PC with `curl` and `nslookup`, about 18:30 (02:30 UTC on 2026-12-11), through Cloudflare's DNS (the campus DNS server still had the old answer cached, see below).
+
+| Check | Result |
+|---|---|
+| `nslookup broncopickup.me 1.1.1.1` and `8.8.8.8` | `216.198.79.1` (Vercel); `www` resolves to the same |
+| Certificate | Let's Encrypt, `CN=broncopickup.me`, valid until 2027-03-11 |
+| `https://www.broncopickup.me/` | `307` → `https://broncopickup.me/` |
+| `http://broncopickup.me/` | `308` → `https://broncopickup.me/` |
+| `GET /api/health/ready` | 200, `"status":"ready"`, database `ok`; `x-vercel-id: sfo1::pdx1::…` (functions in Portland, next to the database) |
+| `/` · `/games`, `/register` · `/my-games` signed out | `307` → `/games` · 200 · `307` → `/sign-in?next=%2Fmy-games` |
+| The 9 scripts loaded by `/register` | no `sb_secret_`, `service_role` or `SUPABASE_SECRET_KEY` |
+| `https://bronco-pickup-staging.vercel.app/api/health/ready` | still 200 `ready` (same deployment and database) |
+
+**DNS caching on campus:** for about an hour after the switch, the Cal Poly DNS server (`134.71.71.71`) still answered "no address" for `broncopickup.me` (cached from the minutes when the old records were deleted), so the site didn't open on campus Wi-Fi while it already worked elsewhere (Cristian's MacBook). Check the site on campus Wi-Fi before a demo there.
+
+### Primary workflow on production (Cristian, manual)
+
+MacBook, Safari, 18:38–18:45. Student A was Cristian's own account (an administrator); students B and C were `bp-loadtest-01@cpp.edu` and `bp-loadtest-02@cpp.edu`, created by SQL in the SQL editor (`app/scripts/load-test/make-accounts-sql.mjs … 2`; no email sent) and removed after the session with `cleanup.sql` (0 / 0 / 0, run by Cristian). As reported by Cristian:
+
+| Step | Result |
+|---|---|
+| Register with `someone@example.com` | refused: "Use your @cpp.edu email address. Other domains, including subdomains, are not accepted." |
+| A creates a tennis game; B and C find it on Discover and join | pass |
+| Messages in the game room, seen by the others without reloading | pass |
+| The game in My Games for A, B and C | pass |
+| B reports A's message; A dismisses it under Admin → Reports | pass |
+| C leaves; C's room link says "Participants only" | pass |
+| "Forgot password" for A | the reset email arrived from `no-reply@broncopickup.me` and the reset worked (which folder it landed in wasn't recorded) |
+
+### NFR-03: availability (production)
+
+NFR-03 criterion: during each scheduled 30-minute demonstration or test session, a once-a-minute automated check succeeds 100% of the time, and the complete primary workflow passes immediately before.
+
+**Test session 1, 2026-12-10, 19:20:36–19:50:36 Pacific (03:20:36–03:50:36 UTC on 2026-12-11):** `app/scripts/uptime/check.mjs` on Cristian's Windows 11 PC (Node v24.18.0) against `https://broncopickup.me/api/health/ready`, which also asks the database to answer.
+
+| | |
+|---|---|
+| Checks | **31 of 31 succeeded (100%)**: one at the session start (19:20:36), one each minute, one at the end (19:50:36); every one HTTP 200, `"status":"ready"` |
+| Answer times | 185–558 ms (median 244 ms); all 31 answered by functions in `pdx1` |
+| Workflow before the session | the three-account workflow above, 18:38–18:45 Pacific: **passed** |
+| Result | **Pass for this test session** |
+
+- **Gap:** the workflow finished about 35 minutes before the session started, not immediately before: the session was meant to start right after, but the PC's campus DNS server didn't find the new address until 19:20 (the script started on its own when it did). Nothing was deployed or changed in between.
+- The script printed and saved every check as it ran (`uptime-<start>.jsonl` and `summary-<start>.md`, kept outside the repository). Per-check times (ms), in order: 292, 447, 285, 219, 244, 333, 242, 264, 204, 261, 249, 558, 238, 259, 217, 271, 224, 218, 225, 231, 244, 248, 199, 215, 519, 185, 222, 416, 203, 297, 273.
+- **No live demonstration:** the professor replaced the live presentations with a recorded one (about 2026-12-03, because of a rain hazard), so the final project has no live demonstration. This test session is the NFR-03 record for the final project. If a live session is scheduled after all, it gets its own workflow run and logged 30 minutes (runbook → "Before and during a demo").
+
+### NFR-11: cost and billing (production)
+
+Dashboards viewed by Cristian on 2026-12-10, about 19:00; figures copied from his screenshots.
+
+| Service | Plan and charges | Usage (period) |
+|---|---|---|
+| Supabase (organization) | **Free Plan**; spend cap enabled ("You won't be charged any extra for usage"); past invoices shown: 2026-09-19 **$0.00**, 2026-08-19 **$0.00** (both paid) | Project `bronco-pickup-staging`, billing cycle 2026-11-20 to 2026-12-20: database 0.028 GB, egress 0.039 GB, cached egress 0.001 GB, storage 0 GB, 56 monthly active users, 0 Realtime messages and connections, 0 Edge Function invocations, log ingestion 0.031 GB. The database is 5.6% of the 500 MB Free-plan database limit and storage 0% of 1 GB (limits from the runbook, checked 2026-11-28); the other figures are close to zero |
+| Vercel | **Hobby**, team "Cristian Gramada's projects", Active (v0: Free) | Last 30 days (2026-11-10 to 2026-12-10): Fast Data Transfer 133.85 MB of 100 GB; Fast Origin Transfer 172.14 MB; CDN requests 16.6K; ISR reads 2.3K. Function invocations and duration weren't in the screenshot |
+| Resend | Transactional 3,000 emails **$0/mo**; Marketing 1,000 contacts **$0/mo** | Emails sent this month: not recorded. Free-plan limit 100/day, 3,000/month |
+| Namecheap (`broncopickup.me`) | Domain active 2026-11-28 to 2027-11-29; WithheldforPrivacy on until 2027-11-28; **auto-renew off** for both, so nothing renews automatically. Billing history: not found in the dashboard; **$0 stated by Cristian** (GitHub Student Developer Pack) | — |
+| GitHub | **$0 stated by Cristian**; the billing page wasn't viewed | — |
+| Paid AI at runtime | none: `app/package.json` has no AI SDK, and Vercel holds only the three `NEXT_PUBLIC_*` variables (runbook inventory) | — |
+
+**Result: pass.** Every hosted service shows (or, for Namecheap and GitHub, Cristian states) $0, and measured Supabase and Vercel usage is far inside the free plans. The criterion asks for this at the end of every sprint; this is the record for the final sprint, 2026-12-10.
+
+**Backups (phase prompt 13, step 5):** the Supabase dashboard (Database → Backups) says "Free Plan does not include project backups". Recovery is forward-only: fixing migrations (runbook step 4), and Vercel Instant Rollback for the app (not exercised in this stage).
 
 ---
 
@@ -251,7 +323,7 @@ Every result below was **measured** in this stage on the local stack. Nothing he
 
 | | |
 |---|---|
-| Machine | Windows 11 Home (10.0.26200), one developer laptop |
+| Machine | Windows 11 Home (10.0.26200), one developer PC |
 | Runtime | Node.js 24.18.0, npm 11.19.0 |
 | App | Next.js 16.4.5 production build (`next build` + `next start`), React 19.3, TypeScript 5.9.3 |
 | Data | Local Supabase stack via Supabase CLI 3.0.0 in Docker 29.9.2 (PostgreSQL, Auth, Storage, Mailpit). No hosted project. |

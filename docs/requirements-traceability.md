@@ -21,7 +21,7 @@ All requirements are specified; implementation and verification are pending for 
 
 - NFR-01 → phases 01,05–12; complete primary workflow at 375/768/1024/1440 pixels without clipping, overlap or horizontal scrolling. Evidence: screenshots and workflow results. Pending.
 - NFR-02 → phases 02,07–12; 25 simultaneous users, at least 95% of list/details/My Games/join/leave/message requests within 2 seconds; initial loads within 3 seconds on documented simulated broadband. Evidence: reproducible harness, environment and latency report. Pending.
-- NFR-03 → phase 13; full workflow immediately before each scheduled demonstration; 100% successful once-per-minute checks throughout each 30-minute demo/test session. Evidence: timestamped health logs. Pending.
+- NFR-03 → phase 13; full workflow immediately before each scheduled demonstration; 100% successful once-per-minute checks throughout each 30-minute demo/test session. Evidence: timestamped health logs. Test session passed (Stage 14b, 2026-12-10): 31/31 checks. No live demonstration in the final project (recorded presentation).
 - NFR-04 → phases 12–13; at least five representative students, at least 80% finish create/find/join/message/My Games unassisted within 10 minutes; average ease rating at least 4/5. Evidence: anonymized observed results. Amended by decision-log A14 (2026-11-24), then A16 (2026-12-10): no usability study in the final project. Out of scope; not claimed as met.
 - NFR-05 → phases 01,05–12; zero critical/serious automated accessibility violations, all controls keyboard operable, associated labels, appropriate alt text, WCAG 2.1 AA text contrast. Evidence: axe plus manual keyboard/contrast review. Pending.
 - NFR-06 → phases 02,03,05,06,08,10–12; deny every defined unauthorized operation through UI/API/direct database/Storage paths; original TC-02/03/08/13/15 plus expanded role/removed-game checks. Evidence: real authenticated RLS integration results. Pending.
@@ -29,7 +29,7 @@ All requirements are specified; implementation and verification are pending for 
 - NFR-08 → phases 04,08–12; original TC-16, 20 consecutive primary-workflow runs with three test accounts and correct game/membership/message records. Evidence: isolated run IDs and assertions. Pending.
 - NFR-09 → phases 12–13; full workflow on actual latest stable Chrome, Edge, Firefox and Safari at final execution. Record actual versions; WebKit automation alone is not Safari proof. Pending.
 - NFR-10 → phases 01–12; production build, TypeScript and lint with zero errors, all unit/integration tests pass, at least 80% statement coverage individually for authentication/creation/filtering/participation/messaging/My Games. Evidence: commands and coverage reports. Pending.
-- NFR-11 → phases 01–13 and every sprint end; hosted billing shows $0, measured usage within then-current Supabase/Vercel quotas, no paid AI runtime requirement. Evidence: dated dashboards/terms and configuration audit. Pending hosted access.
+- NFR-11 → phases 01–13 and every sprint end; hosted billing shows $0, measured usage within then-current Supabase/Vercel quotas, no paid AI runtime requirement. Evidence: dated dashboards/terms and configuration audit. Pass for the final sprint (Stage 14b, 2026-12-10).
 
 ## Test accounts and integration matrix
 
@@ -231,3 +231,13 @@ Evidence: [`phase-handoffs/stage-13.md`](phase-handoffs/stage-13.md) and the Sta
 - NFR-09: Real Chrome 158.0.8127.108 and Edge 158.0.4370.61 pass the workflow locally (18/18). Safari 27.2 on macOS 27.2.1 and Safari on iOS 27.2.1 pass the whole workflow on staging (manual two-device run, 2026-12-10). Amended by decision-log A15 (2026-12-10): judged on Chrome, Edge and Safari; Firefox not tested. **Pass per A15.**
 - NFR-10: lint, typecheck and build clean; all suites pass; messaging 86.7% unit / 96.7% combined statements, every critical module ≥ 80%. Pass.
 - NFR-03, NFR-11: Stage 14b.
+
+## Status update — Stage 14b, 2026-12-10 (production)
+
+Evidence: [`phase-handoffs/stage-14b.md`](phase-handoffs/stage-14b.md) and the Stage 14b part of [`acceptance-report.md`](acceptance-report.md). Production is the staging environment at `https://broncopickup.me` (decision-log A18), functions in `pdx1`.
+
+- FR-01: on production, an `@example.com` registration is refused with the readable message; the reset email arrives from `no-reply@broncopickup.me` and the reset works. Email links now use `https://broncopickup.me` (Supabase Site URL and `NEXT_PUBLIC_SITE_URL`).
+- FR-03, FR-05, FR-07–FR-12 (hosted): one manual three-account run on production (create a tennis game, two students join, room messages, My Games, report → administrator dismiss, leave → room closed) passed, reported by Cristian (MacBook, Safari, 18:38–18:45).
+- NFR-03: test session 1 on production, 2026-12-10 19:20–19:50 Pacific: 31 of 31 once-a-minute checks of `/api/health/ready` succeeded (185–558 ms, `pdx1`); the three-account workflow passed at 18:38–18:45, about 35 minutes before (the start waited for the campus DNS). Pass. No live demonstration remains: the professor replaced the live presentations with a recorded one (about 2026-12-03, because of a rain hazard), so the final project has no live demonstration.
+- NFR-06: no secret key in the browser scripts on production; the secret key isn't on Vercel.
+- NFR-11: pass for the final sprint (2026-12-10): Supabase Free with spend cap and $0.00 invoices, Vercel Hobby, Resend $0/mo, domain free with auto-renew off; usage far inside the free plans (Supabase database 0.028 GB, egress 0.039 GB; Vercel transfer 133.85 MB of 100 GB). Namecheap and GitHub $0 as stated by Cristian. No paid AI at runtime.
