@@ -2,7 +2,7 @@
 
 Version 1.0 implementation baseline, November 5, 2026. These scenarios expand the existing UML and preserve the UC identifiers in the original test specification. Each success outcome requires real persisted state. D01–D10 in decision-log.md define proposed product defaults.
 
-> **As built (final project, 2026-12-10).** All twelve use cases are implemented and tested (`test-plan-and-results.md`). UC-04 and UC-05 no longer include atmosphere (decision-log A13). Game-room messages (UC-10) arrive by polling every 4 seconds. Organizer cancellation stays out of the release (A05). The use-case and activity diagrams are in the team's UML document (`bronco-pickup-high-level-uml-diagrams.pdf`, Exercise 4); its "Create a Game" activity still shows the atmosphere field.
+> **As built (final project, 2026-12-10).** All twelve use cases are implemented and tested (`test-plan-and-results.md`). UC-04 and UC-05 no longer include atmosphere (decision-log A13). Game-room messages (UC-10) arrive by polling every 4 seconds. Organizer cancellation stays out of the release (A05). The use-case and activity diagrams are in the team's UML document from Exercise 4 (`Original-Ex4-UML-Use-Case-and-Activity-Diagrams.pdf` in the submission package; `bronco-pickup-high-level-uml-diagrams.pdf` in the repository and in the source ZIP's `project-materials/`); its "Create a Game" activity still shows the atmosphere field.
 
 ## Actors and common behavior
 
